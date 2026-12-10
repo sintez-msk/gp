@@ -472,7 +472,6 @@ tfoot .col-name{background:#f8fafc;color:#334155}
   <div class="rules-strip" id="rulesStrip">
     <div class="rule-chip"><div class="t">⏱ Минимум 5 минут</div><div class="d">День считается даже за короткое чтение вслух — без «идеального» сеанса.</div></div>
     <div class="rule-chip"><div class="t">❄️ 1 заморозка в неделю</div><div class="d">Спасает серию при реальном пропуске, но ритм не обесценивает.</div></div>
-    <div class="rule-chip"><div class="t">✏️ Мини-цель дня</div><div class="d">Короткий комментарий: «глава 3», «2 стр.», «читала Маша».</div></div>
     <div class="rule-chip"><div class="t">🎙 Отчёт в Telegram</div><div class="d">В группу: текст отчёта + аудио. Кнопка копирует текст, файл прикрепляете сами.</div></div>
   </div>
 
@@ -562,10 +561,6 @@ tfoot .col-name{background:#f8fafc;color:#334155}
       <div class="field">
         <label>Сегодня: страниц</label>
         <input id="meTodayPages" type="number" min="0" max="9999" placeholder="0">
-      </div>
-      <div class="field">
-        <label>Мини-цель дня</label>
-        <input id="meTodayNote" maxlength="80" placeholder="глава 3 / 2 стр. / читала Маша">
       </div>
       <div class="field" style="justify-content:flex-end">
         <label>&nbsp;</label>
@@ -1517,9 +1512,8 @@ function buildTelegramReport(p) {
   const dayNum = (!isBeforeStart() && !isRaidFinished()) ? raidDayNumber() : null;
   const today = todayIndex();
   const meta = (player.dayMeta && player.dayMeta[today]) || { pages: 0, note: '' };
-  const noteFromUi = document.getElementById('meTodayNote');
   const pagesFromUi = document.getElementById('meTodayPages');
-  const note = (noteFromUi ? noteFromUi.value.trim() : '') || meta.note || '';
+  const note = meta.note || '';
   const pages = pagesFromUi && pagesFromUi.value !== ''
     ? Math.max(0, Number(pagesFromUi.value) || 0)
     : (meta.pages || 0);
@@ -1578,7 +1572,6 @@ function renderMeCard() {
   const today = todayIndex();
   const meta = p.dayMeta[today] || { pages: 0, note: '' };
   document.getElementById('meTodayPages').value = meta.pages || '';
-  document.getElementById('meTodayNote').value = meta.note || '';
   const btn = document.getElementById('meMarkBtn');
   if (p.days[today] === 1) {
     btn.textContent = '✓ Уже отмечено · обновить';
@@ -2175,10 +2168,10 @@ function markMyselfToday() {
   const t = todayIndex();
   if (p.days[t] === 2) { toast('День заморожен', 'warn'); return; }
   const pages = Math.max(0, Number(document.getElementById('meTodayPages').value) || 0);
-  const note = document.getElementById('meTodayNote').value.trim();
+  const prevNote = (p.dayMeta[t] && p.dayMeta[t].note) || '';
   const prevPages = (p.dayMeta[t] && p.dayMeta[t].pages) || 0;
   p.days[t] = 1;
-  p.dayMeta[t] = { pages, note };
+  p.dayMeta[t] = { pages, note: prevNote };
   if (pages > prevPages) p.bookRead = Math.max(0, (p.bookRead || 0) + (pages - prevPages));
   saveState();
   renderAll();
