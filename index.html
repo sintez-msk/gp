@@ -186,6 +186,7 @@ body{
 .day-person.miss .st{color:var(--muted)}
 .day-person.risk{opacity:1;border-style:solid;border-color:#fb923c;background:#fff7ed}
 .day-person.risk .st{color:#c2410c}
+.day-panel-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 
 .rules-strip{
   display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;
@@ -479,28 +480,6 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     <div id="syncAlertText">Режим ПК: изменения сами появятся у всех на сайте.</div>
   </div>
 
-  <div class="alert" id="todayAlert">
-    <div id="todayAlertText">Сегодня ещё никто не отметился.</div>
-    <button class="btn btn-primary" id="todayAlertBtn" onclick="quickMarkSelf()">Отметить себя</button>
-  </div>
-
-  <div class="streak-risk" id="streakRisk">
-    <div class="streak-risk-title" id="streakRiskTitle">Серии под угрозой</div>
-    <div class="streak-risk-names" id="streakRiskNames"></div>
-  </div>
-
-  <div class="evening-ping" id="eveningPing">
-    <div class="evening-ping-head">
-      <div class="evening-ping-title" id="eveningPingTitle">Вечерний пинг</div>
-      <div class="evening-ping-sub">без штрафов · просто напоминание</div>
-    </div>
-    <div class="evening-ping-names" id="eveningPingNames"></div>
-    <div class="evening-ping-actions">
-      <button class="btn btn-primary" onclick="copyChatReminder()">💬 Текст в Telegram</button>
-      <button class="btn" onclick="shareBoard()">↗ Только ссылка</button>
-    </div>
-  </div>
-
   <section class="day-panel" id="dayPanel">
     <div class="day-panel-main">
       <div class="day-panel-kicker">Сейчас идёт</div>
@@ -508,8 +487,12 @@ tfoot .col-name{background:#f8fafc;color:#334155}
       <div class="day-panel-sub" id="dayPanelSub">день челленджа</div>
     </div>
     <div class="day-panel-people">
-      <h3 id="dayPanelPeopleTitle">Кто уже отмечен сегодня</h3>
+      <h3 id="dayPanelPeopleTitle">Кто отметился сегодня</h3>
       <div class="day-people" id="dayPeople"></div>
+      <div class="day-panel-actions" id="dayPanelActions" style="display:none">
+        <button class="btn btn-primary" id="dayPanelMarkBtn" onclick="quickMarkSelf()">Отметить себя</button>
+        <button class="btn" id="dayPanelTgBtn" onclick="copyChatReminder()" style="display:none">💬 Напоминание в Telegram</button>
+      </div>
     </div>
   </section>
 
@@ -1328,9 +1311,6 @@ function renderAll() {
 
   renderIdentity();
   renderHero();
-  renderAlert();
-  renderStreakRisk();
-  renderEveningPing();
   updateCloudUi(getCloudUrl() ? 'ok' : (isOrganizer() ? 'need-cloud' : 'readonly'));
   renderDayPanel();
   renderMeCard();
@@ -1414,78 +1394,6 @@ function unmarkedToday() {
 
 function isEveningPingHour() {
   return new Date().getHours() >= 18;
-}
-
-function renderAlert() {
-  const el = document.getElementById('todayAlert');
-  const text = document.getElementById('todayAlertText');
-  const btn = document.getElementById('todayAlertBtn');
-  if (isBeforeStart() || isRaidFinished()) {
-    el.classList.remove('show');
-    return;
-  }
-  const missing = unmarkedToday();
-  const marked = state.participants.length - missing.length;
-  if (missing.length === 0) {
-    el.classList.remove('show');
-  } else if (marked === 0) {
-    text.textContent = 'Сегодня ещё никто не отметился. Самое время открыть книгу.';
-    el.classList.add('show');
-  } else {
-    text.textContent = 'Отметились ' + marked + ' из ' + state.participants.length +
-      '. Ещё ждут: ' + missing.map(p => p.name).join(', ') + '.';
-    el.classList.add('show');
-  }
-  btn.style.display = currentPlayer() ? '' : 'none';
-}
-
-function renderStreakRisk() {
-  const el = document.getElementById('streakRisk');
-  const title = document.getElementById('streakRiskTitle');
-  const names = document.getElementById('streakRiskNames');
-  if (!el || !names) return;
-  if (isBeforeStart() || isRaidFinished()) {
-    el.classList.remove('show');
-    return;
-  }
-  const risks = state.participants
-    .map(p => ({ p, s: streakAtRisk(p) }))
-    .filter(x => x.s > 0)
-    .sort((a, b) => b.s - a.s);
-  if (!risks.length) {
-    el.classList.remove('show');
-    return;
-  }
-  title.textContent = risks.length === 1
-    ? 'Серия под угрозой — отметься сегодня, чтобы не обнулить'
-    : 'Серии под угрозой — отметьтесь сегодня, чтобы не обнулить';
-  names.innerHTML = risks.map(x =>
-    `<button type="button" class="streak-chip" onclick="openProfile('${x.p.id}')"><span class="fire">🔥</span>${escapeHtml(x.p.name)} · ${x.s}</button>`
-  ).join('');
-  el.classList.add('show');
-}
-
-function renderEveningPing() {
-  const el = document.getElementById('eveningPing');
-  const title = document.getElementById('eveningPingTitle');
-  const names = document.getElementById('eveningPingNames');
-  if (!el || !names) return;
-  if (isBeforeStart() || isRaidFinished() || !isEveningPingHour()) {
-    el.classList.remove('show');
-    return;
-  }
-  const missing = unmarkedToday();
-  if (!missing.length) {
-    el.classList.remove('show');
-    return;
-  }
-  title.textContent = missing.length === 1
-    ? 'Вечерний пинг · ещё не отметился 1 человек'
-    : 'Вечерний пинг · ещё не отметились ' + missing.length;
-  names.innerHTML = missing.map(p =>
-    `<button type="button" class="ping-chip" onclick="openProfile('${p.id}')"><span class="dot"></span>${escapeHtml(p.name)}</button>`
-  ).join('');
-  el.classList.add('show');
 }
 
 function buildChatReminder() {
@@ -1618,32 +1526,56 @@ function renderDayPanel() {
   const subEl = document.getElementById('dayPanelSub');
   const titleEl = document.getElementById('dayPanelPeopleTitle');
   const list = document.getElementById('dayPeople');
+  const actions = document.getElementById('dayPanelActions');
+  const markBtn = document.getElementById('dayPanelMarkBtn');
+  const tgBtn = document.getElementById('dayPanelTgBtn');
+
+  const hideActions = () => {
+    if (actions) actions.style.display = 'none';
+  };
+
   if (isBeforeStart()) {
     numEl.textContent = '—';
     subEl.textContent = 'старт ' + formatDate(state.startDate);
     titleEl.textContent = 'Челлендж ещё не начался';
     list.innerHTML = state.participants.map((p, idx) => dayPersonChip(p, idx, 'wait')).join('');
+    hideActions();
     panel.style.display = '';
     return;
   }
+
+  const today = todayIndex();
+  const missing = unmarkedToday();
+  const marked = state.participants.length - missing.length;
+
   if (isRaidFinished()) {
     numEl.textContent = String(raidDays());
     subEl.textContent = 'дней позади · финиш';
-    titleEl.textContent = 'Итог последнего дня';
+    titleEl.textContent = 'Итог последнего дня · ' + marked + ' / ' + state.participants.length;
   } else {
-    const dayNum = raidDayNumber();
-    numEl.textContent = String(dayNum);
+    numEl.textContent = String(raidDayNumber());
     subEl.textContent = 'день из ' + raidDays() + ' · осталось ' + daysLeft();
-    titleEl.textContent = 'Кто уже отмечен сегодня';
+    titleEl.textContent = 'Сегодня · ' + marked + ' / ' + state.participants.length;
   }
-  const today = todayIndex();
-  const marked = state.participants.filter(p => p.days[today] >= 1).length;
-  titleEl.textContent += ' · ' + marked + ' / ' + state.participants.length;
+
   list.innerHTML = state.participants.map((p, idx) => {
     const v = p.days[today];
     const status = v === 1 ? 'ok' : (v === 2 ? 'freeze' : 'miss');
     return dayPersonChip(p, idx, status, today);
   }).join('');
+
+  const me = currentPlayer();
+  const meNeedsMark = me && !(me.days[today] >= 1) && !isRaidFinished();
+  const showTg = !isRaidFinished() && isEveningPingHour() && missing.length > 0;
+  if (actions) {
+    if (meNeedsMark || showTg) {
+      actions.style.display = 'flex';
+      if (markBtn) markBtn.style.display = meNeedsMark ? '' : 'none';
+      if (tgBtn) tgBtn.style.display = showTg ? '' : 'none';
+    } else {
+      hideActions();
+    }
+  }
   panel.style.display = '';
 }
 
@@ -2548,9 +2480,7 @@ async function boot() {
   if (session.role === 'organizer' && !currentPlayer()) ensureOrganizerAsAnton();
   renderAll();
   setInterval(() => {
-    renderEveningPing();
-    renderAlert();
-    renderStreakRisk();
+    renderDayPanel();
     if (isOrganizer()) return;
     pullCloud(false).then(didChange => { if (didChange) renderAll(); });
   }, 15000);
