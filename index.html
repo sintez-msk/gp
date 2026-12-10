@@ -400,6 +400,9 @@ tfoot .col-name{background:#f8fafc;color:#334155}
 .profile-day:hover{transform:scale(1.1);border-color:var(--primary)}
 .profile-day[data-state="1"]{background:#10b981;border-color:#10b981;color:#fff}
 .profile-day[data-state="2"]{background:#eef2ff;border-color:#818cf8;color:#4f46e5}
+.profile-day[data-state="3"]{background:#f8fafc;border-color:#94a3b8;color:#475569;border-style:dashed}
+.day-person.off{opacity:.85;border-style:dashed;border-color:#cbd5e1;background:#f8fafc}
+.day-person.off .st{color:#64748b}
 .profile-legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-bottom:16px;flex-wrap:wrap}
 .profile-legend span{display:flex;align-items:center;gap:5px}
 .profile-legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
@@ -481,10 +484,12 @@ tfoot .col-name{background:#f8fafc;color:#334155}
   </div>
 
   <div class="rules-strip" id="rulesStrip">
-    <div class="rule-chip"><div class="t">⏱ Минимум 5 минут</div><div class="d">День считается даже за короткое чтение вслух — без «идеального» сеанса.</div></div>
-    <div class="rule-chip"><div class="t">❄️ 1 заморозка в неделю</div><div class="d">Спасает серию при реальном пропуске, но ритм не обесценивает.</div></div>
-    <div class="rule-chip"><div class="t">🎙 Отчёт в Telegram</div><div class="d">В группу: текст отчёта + аудио. Кнопка копирует текст, файл прикрепляете сами.</div></div>
-    <div class="rule-chip"><div class="t">👑 Звания за серию</div><div class="d">3 · 5 · 7 · 10 · 14 · 21 · 30 дней подряд без пропусков — звание растёт с серией.</div></div>
+    <div class="rule-chip"><div class="t">❄️ Заморозка</div><div class="d">1 раз в неделю — серия не рвётся.</div></div>
+    <div class="rule-chip"><div class="t">🔁 Мягкий пропуск</div><div class="d">Серия обнуляется без стыда; при возврате — бейдж «Возвращение».</div></div>
+    <div class="rule-chip"><div class="t">⏪ Догонялка</div><div class="d">Вчерашний день можно отметить до 18:00 следующего дня.</div></div>
+    <div class="rule-chip"><div class="t">−10 XP</div><div class="d">Штраф за каждый настоящий пропуск (не заморозка и не выходной).</div></div>
+    <div class="rule-chip"><div class="t">🛟 Страховка</div><div class="d">Если не отметился один — команда может спасти день 1 раз за челлендж.</div></div>
+    <div class="rule-chip"><div class="t">📅 Выходной</div><div class="d">Один день недели заранее — не считается пропуском.</div></div>
   </div>
 
   <div class="alert" id="syncAlert" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46">
@@ -556,10 +561,25 @@ tfoot .col-name{background:#f8fafc;color:#334155}
         <label>Сегодня: страниц</label>
         <input id="meTodayPages" type="number" min="0" max="9999" placeholder="0">
       </div>
+      <div class="field">
+        <label>Выходной недели</label>
+        <select id="meOffWeekday" onchange="updateMyOffWeekday()">
+          <option value="-1">без выходного</option>
+          <option value="1">понедельник</option>
+          <option value="2">вторник</option>
+          <option value="3">среда</option>
+          <option value="4">четверг</option>
+          <option value="5">пятница</option>
+          <option value="6">суббота</option>
+          <option value="0">воскресенье</option>
+        </select>
+      </div>
       <div class="field" style="justify-content:flex-end">
         <label>&nbsp;</label>
         <div class="me-actions">
           <button class="btn btn-primary" id="meMarkBtn" onclick="markMyselfToday()">✓ Читал сегодня</button>
+          <button class="btn" id="meCatchUpBtn" onclick="catchUpYesterday()" style="display:none">⏪ Догонять вчера</button>
+          <button class="btn" id="meTeamSaveBtn" onclick="useTeamSave()" style="display:none">🛟 Страховка</button>
           <button class="btn" onclick="copyTelegramReport()">🎙 Отчёт в Telegram</button>
           <button class="btn" onclick="freezeMyselfToday()">❄️ Заморозка</button>
         </div>
@@ -756,6 +776,9 @@ tfoot .col-name{background:#f8fafc;color:#334155}
 const ALLOWED_DAYS = [14, 21, 30, 45];
 const XP_READ = 10;
 const XP_RETURN_BONUS = 10;
+const XP_MISS_PENALTY = 10;
+const CATCHUP_UNTIL_HOUR = 18;
+const WEEKDAY_LABELS = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const XP_PAGES = 1; // per 10 pages logged today
 const STORAGE_KEY = 'reading_challenge_v4';
 const SESSION_KEY = 'reading_challenge_session_v1';
@@ -804,7 +827,8 @@ function normalizeDaysArray(arr, n) {
   const out = Array(n).fill(0);
   if (!Array.isArray(arr)) return out;
   for (let i = 0; i < Math.min(n, arr.length); i++) {
-    out[i] = arr[i] === 1 ? 1 : arr[i] === 2 ? 2 : 0;
+    const v = Number(arr[i]) || 0;
+    out[i] = (v === 1 || v === 2 || v === 3) ? v : 0;
   }
   return out;
 }
@@ -835,7 +859,8 @@ function createPlayer(name, i, daysCount) {
     dayMeta: emptyDayMeta(n),
     bonusXp: 0,
     claimedQuests: {},
-    earnedBadges: {}
+    earnedBadges: {},
+    offWeekday: -1
   };
 }
 
@@ -848,11 +873,13 @@ function defaultState() {
     duel: { weekKey: '', pairs: [] },
     claimedTeamQuests: {},
     finaleShown: false,
-    orgPassHash: ''
+    orgPassHash: '',
+    teamSaveUsed: false
   };
 }
 
 function migrateParticipant(x, i, n) {
+  const off = Number(x.offWeekday);
   return {
     id: x.id || makeId(),
     name: typeof x.name === 'string' && x.name.trim() ? x.name : ('Игрок ' + (i + 1)),
@@ -864,7 +891,8 @@ function migrateParticipant(x, i, n) {
     dayMeta: normalizeMeta(x.dayMeta, n),
     bonusXp: Math.max(0, Number(x.bonusXp) || 0),
     claimedQuests: x.claimedQuests && typeof x.claimedQuests === 'object' ? x.claimedQuests : {},
-    earnedBadges: x.earnedBadges && typeof x.earnedBadges === 'object' ? x.earnedBadges : {}
+    earnedBadges: x.earnedBadges && typeof x.earnedBadges === 'object' ? x.earnedBadges : {},
+    offWeekday: (off >= 0 && off <= 6) ? off : -1
   };
 }
 
@@ -886,7 +914,8 @@ function loadState() {
       duel: p.duel && typeof p.duel === 'object' ? p.duel : { weekKey: '', pairs: [] },
       claimedTeamQuests: p.claimedTeamQuests && typeof p.claimedTeamQuests === 'object' ? p.claimedTeamQuests : {},
       finaleShown: !!p.finaleShown,
-      orgPassHash: typeof p.orgPassHash === 'string' ? p.orgPassHash : ''
+      orgPassHash: typeof p.orgPassHash === 'string' ? p.orgPassHash : '',
+      teamSaveUsed: !!p.teamSaveUsed
     };
   } catch (e) {
     return defaultState();
@@ -907,7 +936,8 @@ function applyCloudState(raw) {
     duel: raw.duel && typeof raw.duel === 'object' ? raw.duel : { weekKey: '', pairs: [] },
     claimedTeamQuests: raw.claimedTeamQuests && typeof raw.claimedTeamQuests === 'object' ? raw.claimedTeamQuests : {},
     finaleShown: !!raw.finaleShown,
-    orgPassHash: typeof raw.orgPassHash === 'string' ? raw.orgPassHash : ''
+    orgPassHash: typeof raw.orgPassHash === 'string' ? raw.orgPassHash : '',
+    teamSaveUsed: !!raw.teamSaveUsed
   };
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
@@ -1137,35 +1167,69 @@ function weekKeyOf(date = new Date()) {
 
 function weekOfDay(dayIndex) { return Math.floor(dayIndex / 7); }
 
+function dateOfDayIndex(dayIndex) {
+  const d = new Date(state.startDate + 'T00:00:00');
+  d.setDate(d.getDate() + dayIndex);
+  return d;
+}
+
+function isScheduledOff(p, dayIndex) {
+  if (!p || p.offWeekday == null || p.offWeekday < 0) return false;
+  return dateOfDayIndex(dayIndex).getDay() === p.offWeekday;
+}
+
+function dayStatus(p, dayIndex) {
+  const v = p.days[dayIndex];
+  if (v === 1) return 'ok';
+  if (v === 2) return 'freeze';
+  if (v === 3 || isScheduledOff(p, dayIndex)) return 'off';
+  return 'miss';
+}
+
+function bridgesStreak(p, dayIndex) {
+  const s = dayStatus(p, dayIndex);
+  return s === 'ok' || s === 'freeze' || s === 'off';
+}
+
+function isTrueMiss(p, dayIndex) {
+  return dayStatus(p, dayIndex) === 'miss';
+}
+
 function xpOf(p) {
   let xp = p.bonusXp || 0;
+  const last = Math.min(raidDays() - 1, Math.max(-1, todayIndex() - (isRaidFinished() ? 0 : 1)));
   for (let i = 0; i < raidDays(); i++) {
     if (p.days[i] === 1) {
       xp += XP_READ;
-      if (i > 0 && p.days[i - 1] === 0) xp += XP_RETURN_BONUS;
+      if (i > 0 && isTrueMiss(p, i - 1)) xp += XP_RETURN_BONUS;
       const pages = (p.dayMeta[i] && p.dayMeta[i].pages) || 0;
       xp += Math.floor(pages / 10) * XP_PAGES;
     }
+    if (i <= last && isTrueMiss(p, i)) xp -= XP_MISS_PENALTY;
   }
   return xp;
 }
 
 function levelOf(xp) { return Math.floor(xp / 100) + 1; }
 function readCount(p) { return p.days.filter(v => v === 1).length; }
-function doneCount(p) { return p.days.filter(v => v >= 1).length; }
+function doneCount(p) {
+  let c = 0;
+  for (let i = 0; i < raidDays(); i++) if (bridgesStreak(p, i)) c++;
+  return c;
+}
 
 function currentStreak(p) {
   let i = todayIndex();
-  if (p.days[i] === 0) i--;
+  if (!bridgesStreak(p, i)) i--;
   let s = 0;
-  while (i >= 0 && p.days[i] >= 1) { s++; i--; }
+  while (i >= 0 && bridgesStreak(p, i)) { s++; i--; }
   return s;
 }
 
 function streakAtRisk(p) {
   if (isBeforeStart() || isRaidFinished()) return 0;
   const today = todayIndex();
-  if (p.days[today] >= 1) return 0;
+  if (bridgesStreak(p, today)) return 0;
   return currentStreak(p);
 }
 
@@ -1176,10 +1240,28 @@ function isSundayRitualDay() {
 function bestStreak(p) {
   let best = 0, cur = 0;
   for (let i = 0; i < raidDays(); i++) {
-    if (p.days[i] >= 1) { cur++; if (cur > best) best = cur; }
+    if (bridgesStreak(p, i)) { cur++; if (cur > best) best = cur; }
     else cur = 0;
   }
   return best;
+}
+
+function canCatchUpYesterday(p) {
+  if (!p || isBeforeStart() || isRaidFinished()) return false;
+  if (new Date().getHours() >= CATCHUP_UNTIL_HOUR) return false;
+  const y = todayIndex() - 1;
+  if (y < 0) return false;
+  return isTrueMiss(p, y);
+}
+
+function teamSaveTarget() {
+  if (state.teamSaveUsed || isBeforeStart() || isRaidFinished()) return null;
+  const today = todayIndex();
+  const missing = state.participants.filter(p => isTrueMiss(p, today));
+  if (missing.length !== 1) return null;
+  const covered = state.participants.length - missing.length;
+  if (covered < state.participants.length - 1) return null;
+  return missing[0];
 }
 
 function last7Count(p) {
@@ -1292,13 +1374,13 @@ function evaluateBadges(p) {
   // first week without gaps (days 0-6 all >=1), if raid long enough
   if (raidDays() >= 7) {
     let perfect = true;
-    for (let i = 0; i < 7; i++) if (p.days[i] < 1) perfect = false;
+    for (let i = 0; i < 7; i++) if (!bridgesStreak(p, i)) perfect = false;
     if (perfect && awardBadge(p, 'perfect_week1', '🛡️ Первая неделя без пропусков')) newly.push('🛡️ Первая неделя без пропусков');
   }
 
-  // comeback after miss
+  // soft miss → comeback without shame
   for (let i = 1; i < raidDays(); i++) {
-    if (p.days[i] === 1 && p.days[i - 1] === 0) {
+    if (p.days[i] === 1 && isTrueMiss(p, i - 1)) {
       if (awardBadge(p, 'comeback', '🔁 Возвращение')) newly.push('🔁 Возвращение');
       break;
     }
@@ -1319,7 +1401,7 @@ function badgesFor(p) {
     if (t.includes('🔥') || t.includes('⚡') || t.includes('✨')) c = 'fire';
     else if (t.includes('🏁') || t.includes('👑') || t.includes('⚔️') || t.includes('🌟')) c = 'gold';
     else if (t.includes('📚') || t.includes('📖') || t.includes('🛡️') || t.includes('📗')) c = 'green';
-    else if (t.includes('❄️')) c = 'blue';
+    else if (t.includes('❄️') || t.includes('🛟')) c = 'blue';
     else if (t.includes('🔁')) c = 'purple';
     return { t, c };
   });
@@ -1442,7 +1524,7 @@ function renderHero() {
 
 function unmarkedToday() {
   const today = todayIndex();
-  return state.participants.filter(p => !(p.days[today] >= 1));
+  return state.participants.filter(p => isTrueMiss(p, today));
 }
 
 function isEveningPingHour() {
@@ -1536,13 +1618,21 @@ function renderMeCard() {
   const today = todayIndex();
   const meta = p.dayMeta[today] || { pages: 0, note: '' };
   document.getElementById('meTodayPages').value = meta.pages || '';
+  const offSel = document.getElementById('meOffWeekday');
+  if (offSel) offSel.value = String(p.offWeekday == null ? -1 : p.offWeekday);
   const btn = document.getElementById('meMarkBtn');
-  if (p.days[today] === 1) {
-    btn.textContent = '✓ Уже отмечено · обновить';
-  } else if (p.days[today] === 2) {
-    btn.textContent = 'День заморожен';
-  } else {
-    btn.textContent = '✓ Читал сегодня';
+  const st = dayStatus(p, today);
+  if (st === 'ok') btn.textContent = '✓ Уже отмечено · обновить';
+  else if (st === 'freeze') btn.textContent = 'День заморожен';
+  else if (st === 'off') btn.textContent = '📅 Сегодня выходной';
+  else btn.textContent = '✓ Читал сегодня';
+  const catchBtn = document.getElementById('meCatchUpBtn');
+  if (catchBtn) catchBtn.style.display = canCatchUpYesterday(p) ? '' : 'none';
+  const saveBtn = document.getElementById('meTeamSaveBtn');
+  const saveTarget = teamSaveTarget();
+  if (saveBtn) {
+    const canSave = saveTarget && (saveTarget.id === p.id || isOrganizer());
+    saveBtn.style.display = canSave ? '' : 'none';
   }
 }
 
@@ -1615,19 +1705,29 @@ function renderDayPanel() {
   }
 
   list.innerHTML = state.participants.map((p, idx) => {
-    const v = p.days[today];
-    const status = v === 1 ? 'ok' : (v === 2 ? 'freeze' : 'miss');
-    return dayPersonChip(p, idx, status, today);
+    return dayPersonChip(p, idx, dayStatus(p, today), today);
   }).join('');
 
   const me = currentPlayer();
-  const meNeedsMark = me && !(me.days[today] >= 1) && !isRaidFinished();
+  const meNeedsMark = me && isTrueMiss(me, today) && !isRaidFinished();
   const showTg = !isRaidFinished() && isEveningPingHour() && missing.length > 0;
+  const saveTarget = teamSaveTarget();
+  let saveBtn = document.getElementById('dayPanelSaveBtn');
+  if (actions && !saveBtn) {
+    saveBtn = document.createElement('button');
+    saveBtn.className = 'btn';
+    saveBtn.id = 'dayPanelSaveBtn';
+    saveBtn.textContent = '🛟 Страховка команды';
+    saveBtn.onclick = useTeamSave;
+    actions.appendChild(saveBtn);
+  }
   if (actions) {
-    if (meNeedsMark || showTg) {
+    const showSave = !!(saveTarget && (isOrganizer() || (me && me.id === saveTarget.id)));
+    if (meNeedsMark || showTg || showSave) {
       actions.style.display = 'flex';
       if (markBtn) markBtn.style.display = meNeedsMark ? '' : 'none';
       if (tgBtn) tgBtn.style.display = showTg ? '' : 'none';
+      if (saveBtn) saveBtn.style.display = showSave ? '' : 'none';
     } else {
       hideActions();
     }
@@ -1645,6 +1745,7 @@ function dayPersonChip(p, idx, status, dayIndex) {
   const risk = (status === 'miss') ? streakAtRisk(p) : 0;
   if (status === 'ok') { st = '✓ есть'; cls = ''; }
   else if (status === 'freeze') { st = '❄'; cls = ''; }
+  else if (status === 'off') { st = 'вых'; cls = 'off'; }
   else if (status === 'wait') { st = 'ждём'; cls = 'miss'; }
   else if (risk > 0) { st = '🔥 ' + risk; cls = 'risk'; }
   const detail = note || (pages ? (pages + ' стр.') : (p.book || ''));
@@ -1981,17 +2082,20 @@ function openProfile(id) {
   const today = todayIndex();
 
   const daysHtml = p.days.map((v, d) => {
+    const st = dayStatus(p, d);
     const isCurrentWeek = weekOfDay(d) === weekOfDay(today);
-    const canFreeze = editable && v === 0 && isCurrentWeek && freezeAvailableFor(p, d);
+    const canFreeze = editable && st === 'miss' && isCurrentWeek && freezeAvailableFor(p, d);
     const meta = (p.dayMeta && p.dayMeta[d]) || {};
     let title = 'День ' + (d + 1) + ': ';
-    if (v === 1) title += 'прочитано';
-    else if (v === 2) title += 'заморожен';
-    else title += 'пропуск' + (canFreeze ? ' — можно заморозить' : '');
+    if (st === 'ok') title += 'прочитано';
+    else if (st === 'freeze') title += 'заморожен';
+    else if (st === 'off') title += 'выходной';
+    else title += 'пропуск (−' + XP_MISS_PENALTY + ' XP)' + (canFreeze ? ' — можно заморозить' : '');
     if (meta.note) title += ' · ' + meta.note;
     if (meta.pages) title += ' · ' + meta.pages + ' стр.';
     const click = editable ? `onclick="toggleDayFromProfile('${p.id}', ${d})"` : '';
-    return `<div class="profile-day ${d === today ? 'today' : ''}" data-state="${v}" title="${escapeAttr(title)}" ${click}>${d + 1}</div>`;
+    const stateAttr = st === 'off' ? 3 : v;
+    return `<div class="profile-day ${d === today ? 'today' : ''}" data-state="${stateAttr}" title="${escapeAttr(title)}" ${click}>${d + 1}</div>`;
   }).join('');
 
   const badgeHtml = Object.values(p.earnedBadges || {})
@@ -2052,11 +2156,12 @@ function openProfile(id) {
     <div class="profile-legend">
       <span><i style="background:#10b981"></i> прочитано</span>
       <span><i style="background:#eef2ff;border:1px solid #818cf8"></i> заморожен</span>
+      <span><i style="background:#f8fafc;border:1px dashed #94a3b8"></i> выходной</span>
       <span><i style="background:#fff;border:1px solid #e2e8f0"></i> пропуск</span>
       <span><i style="background:#fff;border:2px solid #f59e0b"></i> сегодня</span>
     </div>
     <div class="profile-hint">${editable
-      ? '❄️ Заморозка — 1 раз в неделю. Нажмите на пропуск текущей недели, чтобы спасти серию.'
+      ? '❄️ Заморозка 1/нед · ⏪ догонялка вчера до 18:00 · пропуск −' + XP_MISS_PENALTY + ' XP · выходной не рвёт серию.'
       : 'Только просмотр. Чтобы править — войдите как этот игрок или организатор.'}</div>
   `;
   document.getElementById('profileModal').classList.add('open');
@@ -2073,6 +2178,10 @@ function toggleDayFromProfile(id, dayIndex) {
     return;
   }
   const v = p.days[dayIndex];
+  if (isScheduledOff(p, dayIndex) && v === 0) {
+    toast('Это выходной недели — пропуском не считается', 'info');
+    return;
+  }
   if (v === 1) {
     p.days[dayIndex] = 0;
   } else if (v === 2) {
@@ -2153,6 +2262,16 @@ function updateMyBook() {
   renderAll();
 }
 
+function markDayRead(p, dayIndex, pages) {
+  const prevNote = (p.dayMeta[dayIndex] && p.dayMeta[dayIndex].note) || '';
+  const prevPages = (p.dayMeta[dayIndex] && p.dayMeta[dayIndex].pages) || 0;
+  const cameBack = dayIndex > 0 && isTrueMiss(p, dayIndex - 1);
+  p.days[dayIndex] = 1;
+  p.dayMeta[dayIndex] = { pages: pages || 0, note: prevNote };
+  if (pages > prevPages) p.bookRead = Math.max(0, (p.bookRead || 0) + (pages - prevPages));
+  return cameBack;
+}
+
 function markMyselfToday() {
   const p = currentPlayer();
   if (!p) { toast('Сначала войдите как игрок', 'warn'); openLogin(); return; }
@@ -2160,22 +2279,75 @@ function markMyselfToday() {
   if (isRaidFinished()) { toast('Челлендж уже завершён', 'warn'); return; }
   const t = todayIndex();
   if (p.days[t] === 2) { toast('День заморожен', 'warn'); return; }
+  if (dayStatus(p, t) === 'off') { toast('Сегодня ваш выходной — серия не рвётся', 'info'); return; }
   const pages = Math.max(0, Number(document.getElementById('meTodayPages').value) || 0);
-  const prevNote = (p.dayMeta[t] && p.dayMeta[t].note) || '';
-  const prevPages = (p.dayMeta[t] && p.dayMeta[t].pages) || 0;
-  p.days[t] = 1;
-  p.dayMeta[t] = { pages, note: prevNote };
-  if (pages > prevPages) p.bookRead = Math.max(0, (p.bookRead || 0) + (pages - prevPages));
+  const cameBack = markDayRead(p, t, pages);
   saveState();
   renderAll();
+  if (cameBack) toast('🔁 Возвращение без стыда · серия начинается снова', 'success');
   const report = buildTelegramReport(p);
   copyText(report, 'Отмечено · отчёт для Telegram скопирован — прикрепите аудио в группу');
+}
+
+function catchUpYesterday() {
+  const p = currentPlayer();
+  if (!p) { toast('Сначала войдите как игрок', 'warn'); openLogin(); return; }
+  if (!canCatchUpYesterday(p)) {
+    toast('Догонялка только за вчера и только до ' + CATCHUP_UNTIL_HOUR + ':00', 'warn');
+    return;
+  }
+  const y = todayIndex() - 1;
+  const pages = Math.max(0, Number(document.getElementById('meTodayPages').value) || 0);
+  markDayRead(p, y, pages);
+  saveState();
+  renderAll();
+  toast('⏪ Вчерашний день догнан', 'success');
+}
+
+function useTeamSave() {
+  const target = teamSaveTarget();
+  if (!target) {
+    toast('Страховка доступна, когда не отметился ровно один человек', 'warn');
+    return;
+  }
+  const me = currentPlayer();
+  if (!isOrganizer() && !(me && me.id === target.id)) {
+    toast('Страховку может взять этот участник или организатор', 'warn');
+    return;
+  }
+  const t = todayIndex();
+  target.days[t] = 2;
+  const prev = (target.dayMeta && target.dayMeta[t]) || { pages: 0, note: '' };
+  target.dayMeta[t] = { pages: prev.pages || 0, note: prev.note || '🛟 командная страховка' };
+  state.teamSaveUsed = true;
+  if (awardBadge(target, 'team_save', '🛟 Страховка команды')) {
+    /* keep */
+  }
+  saveState();
+  renderAll();
+  toast('🛟 День спасён для ' + target.name + ' · больше в этом челлендже страховки нет', 'success');
+}
+
+function updateMyOffWeekday() {
+  const p = currentPlayer();
+  if (!p || !canEditPlayer(p)) return;
+  p.offWeekday = Number(document.getElementById('meOffWeekday').value);
+  if (!(p.offWeekday >= 0 && p.offWeekday <= 6)) p.offWeekday = -1;
+  saveState();
+  renderAll();
+  toast(
+    p.offWeekday < 0
+      ? 'Выходной недели снят'
+      : ('Выходной недели: ' + WEEKDAY_LABELS[p.offWeekday] + ' — не считается пропуском'),
+    'success'
+  );
 }
 
 function freezeMyselfToday() {
   const p = currentPlayer();
   if (!p) { toast('Сначала войдите как игрок', 'warn'); return; }
   const t = todayIndex();
+  if (dayStatus(p, t) === 'off') { toast('Сегодня и так выходной', 'info'); return; }
   if (p.days[t] === 1) { toast('Сегодня уже отмечено чтение', 'warn'); return; }
   if (p.days[t] === 2) { toast('Уже заморожено', 'info'); return; }
   if (!freezeAvailableFor(p, t)) { toast('Заморозка на этой неделе уже использована', 'warn'); return; }
@@ -2368,7 +2540,8 @@ function addPlayer() {
     dayMeta: emptyDayMeta(n),
     bonusXp: 0,
     claimedQuests: {},
-    earnedBadges: {}
+    earnedBadges: {},
+    offWeekday: -1
   };
   window.editingRoster.push(p);
   renderRosterEditor();
