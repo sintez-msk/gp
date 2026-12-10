@@ -1225,10 +1225,14 @@ function doneCount(p) {
 }
 
 function currentStreak(p) {
+  // Freeze/выходной не рвут цепочку, но в длину серии идут только дни чтения (=== 1).
   let i = todayIndex();
   if (!bridgesStreak(p, i)) i--;
   let s = 0;
-  while (i >= 0 && bridgesStreak(p, i)) { s++; i--; }
+  while (i >= 0 && bridgesStreak(p, i)) {
+    if (p.days[i] === 1) s++;
+    i--;
+  }
   return s;
 }
 
@@ -1246,8 +1250,12 @@ function isSundayRitualDay() {
 function bestStreak(p) {
   let best = 0, cur = 0;
   for (let i = 0; i < raidDays(); i++) {
-    if (bridgesStreak(p, i)) { cur++; if (cur > best) best = cur; }
-    else cur = 0;
+    if (bridgesStreak(p, i)) {
+      if (p.days[i] === 1) cur++;
+      if (cur > best) best = cur;
+    } else {
+      cur = 0;
+    }
   }
   return best;
 }
@@ -1374,7 +1382,12 @@ function evaluateBadges(p) {
   if (rc === raidDays() && awardBadge(p, 'finish', '🏁 Финишёр')) newly.push('🏁 Финишёр');
 
   STREAK_TITLES.forEach(t => {
-    if (bs >= t.min && awardBadge(p, t.key, t.label)) newly.push(t.label);
+    if (bs >= t.min) {
+      if (awardBadge(p, t.key, t.label)) newly.push(t.label);
+    } else if (p.earnedBadges && p.earnedBadges[t.key]) {
+      // Снять звание, если серия чтения уже не дотягивает (например, ошибочно дали из-за заморозки)
+      delete p.earnedBadges[t.key];
+    }
   });
 
   // first week without gaps (days 0-6 all >=1), if raid long enough
