@@ -132,6 +132,42 @@ body{
 .circle-track{height:10px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}
 .circle-fill{height:100%;background:linear-gradient(90deg,#34d399,#06b6d4);border-radius:999px;width:0;transition:width .35s}
 .circle-meta{display:flex;justify-content:space-between;font-size:11px;opacity:.75;margin-top:6px;font-weight:700}
+.week-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:12px}
+.week-row{
+  display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;
+}
+.week-row .name{flex:1;min-width:0;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.week-row .score{font-size:13px;font-weight:800;white-space:nowrap}
+.week-row .score.full{color:#34d399}
+.week-mini{display:flex;gap:3px;margin-top:4px}
+.week-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}
+.week-dot.on{background:#34d399}
+.week-dot.frozen{background:#818cf8}
+
+.day-panel{
+  background:linear-gradient(135deg,#fffbeb,#fff7ed 55%,#ecfeff);
+  border:1px solid #fde68a;border-radius:18px;padding:18px 20px;margin-bottom:18px;
+  display:flex;flex-wrap:wrap;gap:18px;align-items:stretch;
+}
+.day-panel-main{flex:0 0 auto;min-width:140px;display:flex;flex-direction:column;justify-content:center}
+.day-panel-kicker{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#b45309}
+.day-panel-num{font-size:48px;font-weight:900;letter-spacing:-.04em;line-height:1;color:#0f172a;margin:4px 0}
+.day-panel-sub{font-size:13px;font-weight:700;color:#92400e}
+.day-panel-people{flex:1;min-width:220px}
+.day-panel-people h3{margin:0 0 10px;font-size:13px;font-weight:800;color:#92400e;text-transform:uppercase;letter-spacing:.05em}
+.day-people{display:flex;flex-wrap:wrap;gap:8px}
+.day-person{
+  display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #fde68a;
+  border-radius:12px;padding:8px 10px;min-width:160px;max-width:100%;
+}
+.day-person.miss{opacity:.55;border-style:dashed;border-color:#e2e8f0;background:#f8fafc}
+.day-person .av{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;flex-shrink:0}
+.day-person .who{min-width:0}
+.day-person .nm{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-person .nt{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.day-person .st{font-size:11px;font-weight:800;margin-left:auto;white-space:nowrap;color:#059669}
+.day-person.miss .st{color:var(--muted)}
 
 .players-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:22px}
 .player-card{
@@ -151,7 +187,12 @@ body{
 }
 .pc-info{flex:1;min-width:0}
 .pc-name{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc-book{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.pc-book{
+  margin-top:4px;font-size:13px;font-weight:700;color:#1e293b;line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.pc-book.empty{font-size:12px;font-weight:600;color:var(--muted);font-style:italic}
+.pc-book-meta{font-size:11px;color:var(--muted);font-weight:700;margin-top:2px}
 .pc-rank{font-size:12px;font-weight:800;color:var(--primary);background:#eef2ff;padding:4px 8px;border-radius:8px}
 .pc-stats{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
 .pc-pct{font-size:20px;font-weight:800;color:var(--primary)}
@@ -201,6 +242,9 @@ tbody tr:hover{background:#fafcff}
 thead .col-name{background:linear-gradient(180deg,#f8fafc,#eef2ff);z-index:4}
 tbody tr:hover .col-name{background:#fafcff}
 .participant-cell{display:flex;align-items:center;gap:9px}
+.participant-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.participant-book{font-size:12px;font-weight:700;color:#334155;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.participant-book.empty{color:var(--muted);font-weight:600;font-style:italic}
 .avatar{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
 .field-input{width:100%;border:1px solid transparent;background:transparent;color:var(--text);font:inherit;font-weight:700;padding:6px 8px;border-radius:8px;transition:.15s}
 .field-input:hover{background:#f1f5f9}
@@ -247,8 +291,18 @@ tfoot .col-name{background:#f8fafc;color:#334155}
 .profile-avatar{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;flex-shrink:0}
 .profile-name-input{font-size:18px;font-weight:800;border:none;background:transparent;padding:4px 0;width:100%;color:var(--text)}
 .profile-name-input:focus{outline:none;border-bottom:2px solid var(--primary)}
-.profile-book-input{font-size:13px;color:var(--muted);border:none;background:transparent;padding:4px 0;width:100%}
+.profile-book-input{font-size:14px;font-weight:700;color:#1e293b;border:none;background:transparent;padding:4px 0;width:100%}
 .profile-book-input:focus{outline:none;border-bottom:1px dashed var(--primary)}
+.profile-book-input::placeholder{color:var(--muted);font-weight:600;font-style:italic}
+.profile-notes{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.profile-note{
+  display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start;
+  background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+}
+.profile-note .dn{font-size:11px;font-weight:800;color:var(--primary);text-transform:uppercase}
+.profile-note .tx{font-size:13px;font-weight:600;color:#1e293b;line-height:1.35}
+.profile-note .pg{font-size:11px;color:var(--muted);font-weight:700;margin-top:2px}
+.profile-today-note{margin-bottom:16px}
 .profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
 .profile-stat{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
 .profile-stat .val{font-size:20px;font-weight:800;color:var(--primary)}
@@ -300,6 +354,8 @@ tfoot .col-name{background:#f8fafc;color:#334155}
   .topbar h1{font-size:20px}
   .hero-value{font-size:22px}
   .hero-badge .val{font-size:18px}
+  .day-panel-num{font-size:40px}
+  .day-person{min-width:140px;flex:1 1 calc(50% - 8px)}
   .identity-bar{flex-direction:column;align-items:stretch}
   .identity-actions{width:100%}
   .identity-actions .btn{flex:1 1 calc(50% - 4px);text-align:center;justify-content:center}
@@ -320,6 +376,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
       <p id="topbarSub">Организатор отмечает прогресс · остальные смотрят</p>
     </div>
     <div class="topbar-actions">
+      <button class="btn btn-primary" onclick="shareBoard()">↗ Поделиться</button>
       <button class="btn" onclick="openSettings()">⚙️ Настройки</button>
       <button class="btn btn-danger" onclick="confirmReset()">Сбросить</button>
     </div>
@@ -342,6 +399,18 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     <div id="todayAlertText">Сегодня ещё никто не отметился.</div>
     <button class="btn btn-primary" id="todayAlertBtn" onclick="quickMarkSelf()">Отметить себя</button>
   </div>
+
+  <section class="day-panel" id="dayPanel">
+    <div class="day-panel-main">
+      <div class="day-panel-kicker">Сейчас идёт</div>
+      <div class="day-panel-num" id="dayPanelNum">—</div>
+      <div class="day-panel-sub" id="dayPanelSub">день челленджа</div>
+    </div>
+    <div class="day-panel-people">
+      <h3 id="dayPanelPeopleTitle">Кто уже отмечен сегодня</h3>
+      <div class="day-people" id="dayPeople"></div>
+    </div>
+  </section>
 
   <section class="hero">
     <div class="hero-left">
@@ -416,9 +485,10 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     </div>
     <div class="circle-goal">
       <div class="circle-goal-title" id="circleGoalTitle">Цель недели</div>
-      <div class="circle-goal-desc">Общий ритм группы: сколько дней чтения вслух набрали все вместе за последние 7 дней.</div>
+      <div class="circle-goal-desc">Итог недели без пар: у каждого — сколько дней из последних 7 уже отмечено.</div>
       <div class="circle-track"><div class="circle-fill" id="circleFill"></div></div>
       <div class="circle-meta"><span id="circleMetaLeft">0 / 0 дней</span><span id="circleMetaRight">0%</span></div>
+      <div class="week-list" id="weekList"></div>
     </div>
   </div>
 
@@ -1147,6 +1217,7 @@ function renderAll() {
   renderHero();
   renderAlert();
   updateCloudUi(getCloudUrl() ? 'ok' : (isOrganizer() ? 'need-cloud' : 'readonly'));
+  renderDayPanel();
   renderMeCard();
   renderQuests(claim.quests);
   renderCircle();
@@ -1300,15 +1371,101 @@ function renderQuests(quests) {
   }).join('');
 }
 
+function weekWindow() {
+  const end = todayIndex();
+  const start = Math.max(0, end - 6);
+  return { start, end, span: end - start + 1 };
+}
+
+function renderDayPanel() {
+  const panel = document.getElementById('dayPanel');
+  const numEl = document.getElementById('dayPanelNum');
+  const subEl = document.getElementById('dayPanelSub');
+  const titleEl = document.getElementById('dayPanelPeopleTitle');
+  const list = document.getElementById('dayPeople');
+  if (isBeforeStart()) {
+    numEl.textContent = '—';
+    subEl.textContent = 'старт ' + formatDate(state.startDate);
+    titleEl.textContent = 'Челлендж ещё не начался';
+    list.innerHTML = state.participants.map((p, idx) => dayPersonChip(p, idx, 'wait')).join('');
+    panel.style.display = '';
+    return;
+  }
+  if (isRaidFinished()) {
+    numEl.textContent = String(raidDays());
+    subEl.textContent = 'дней позади · финиш';
+    titleEl.textContent = 'Итог последнего дня';
+  } else {
+    const dayNum = raidDayNumber();
+    numEl.textContent = String(dayNum);
+    subEl.textContent = 'день из ' + raidDays() + ' · осталось ' + daysLeft();
+    titleEl.textContent = 'Кто уже отмечен сегодня';
+  }
+  const today = todayIndex();
+  const marked = state.participants.filter(p => p.days[today] >= 1).length;
+  titleEl.textContent += ' · ' + marked + ' / ' + state.participants.length;
+  list.innerHTML = state.participants.map((p, idx) => {
+    const v = p.days[today];
+    const status = v === 1 ? 'ok' : (v === 2 ? 'freeze' : 'miss');
+    return dayPersonChip(p, idx, status, today);
+  }).join('');
+  panel.style.display = '';
+}
+
+function dayPersonChip(p, idx, status, dayIndex) {
+  const bg = AVATAR_COLORS[idx % AVATAR_COLORS.length];
+  const meta = (dayIndex != null && p.dayMeta && p.dayMeta[dayIndex]) ? p.dayMeta[dayIndex] : null;
+  const note = meta && meta.note ? meta.note : '';
+  const pages = meta && meta.pages ? meta.pages : 0;
+  let st = 'ещё нет';
+  let cls = 'miss';
+  if (status === 'ok') { st = '✓ есть'; cls = ''; }
+  else if (status === 'freeze') { st = '❄'; cls = ''; }
+  else if (status === 'wait') { st = 'ждём'; cls = 'miss'; }
+  const detail = note || (pages ? (pages + ' стр.') : (p.book || ''));
+  return `
+    <div class="day-person ${cls}" onclick="openProfile('${p.id}')" style="cursor:pointer">
+      <div class="av" style="background:${bg}">${getInitials(p.name)}</div>
+      <div class="who">
+        <div class="nm">${escapeHtml(p.name)}</div>
+        ${detail ? `<div class="nt" title="${escapeAttr(detail)}">${escapeHtml(detail)}</div>` : ''}
+      </div>
+      <div class="st">${st}</div>
+    </div>
+  `;
+}
+
 function renderCircle() {
   const total = weekReadTotal();
   const max = weekReadMax();
   const pct = Math.round(total / max * 100);
+  const win = weekWindow();
   document.getElementById('circleWeekLabel').textContent = weekKeyOf();
-  document.getElementById('circleGoalTitle').textContent = 'Общий ритм чтения вслух';
+  document.getElementById('circleGoalTitle').textContent = 'Итог недели';
   document.getElementById('circleFill').style.width = pct + '%';
-  document.getElementById('circleMetaLeft').textContent = total + ' / ' + max + ' дней у группы за 7 дней';
+  document.getElementById('circleMetaLeft').textContent = total + ' / ' + max + ' дней у группы';
   document.getElementById('circleMetaRight').textContent = pct + '%';
+
+  const ranked = state.participants
+    .map((p, idx) => ({ p, idx, c: last7Count(p) }))
+    .sort((a, b) => b.c - a.c || a.idx - b.idx);
+
+  document.getElementById('weekList').innerHTML = ranked.map(r => {
+    const dots = [];
+    for (let d = win.start; d <= win.end; d++) {
+      const v = r.p.days[d];
+      dots.push(`<span class="week-dot ${v === 1 ? 'on' : ''} ${v === 2 ? 'frozen' : ''}" title="День ${d + 1}"></span>`);
+    }
+    return `
+      <div class="week-row" onclick="openProfile('${r.p.id}')" style="cursor:pointer">
+        <div style="min-width:0;flex:1">
+          <div class="name">${escapeHtml(r.p.name)}</div>
+          <div class="week-mini">${dots.join('')}</div>
+        </div>
+        <div class="score ${r.c >= win.span ? 'full' : ''}">${r.c} / ${win.span}</div>
+      </div>
+    `;
+  }).join('');
 }
 
 function renderPlayers() {
@@ -1323,13 +1480,18 @@ function renderPlayers() {
     const isLeader = rank === 0 && r.rc > 0;
     const mine = currentPlayer() && currentPlayer().id === r.p.id;
     const bp = bookPct(r.p);
+    const book = (r.p.book || '').trim();
+    const bookHtml = book
+      ? `<div class="pc-book" title="${escapeAttr(book)}">📖 ${escapeHtml(book)}</div>
+         ${r.p.bookGoal ? `<div class="pc-book-meta">${r.p.bookRead || 0} / ${r.p.bookGoal} стр. · ${bp}%</div>` : ''}`
+      : `<div class="pc-book empty">Книга / автор не указаны</div>`;
     return `
       <div class="player-card ${isLeader ? 'leader' : ''} ${mine ? 'mine' : ''}" onclick="openProfile('${r.p.id}')">
         <div class="pc-top">
           <div class="pc-avatar" style="background:${bg}">${getInitials(r.p.name)}</div>
           <div class="pc-info">
             <div class="pc-name" title="${escapeAttr(r.p.name)}">${escapeHtml(r.p.name)}</div>
-            <div class="pc-book">${r.p.book ? '📖 ' + escapeHtml(r.p.book) + (r.p.bookGoal ? ' · ' + bp + '%' : '') : 'Книга не указана'}</div>
+            ${bookHtml}
           </div>
           <div class="pc-rank">#${rank + 1}</div>
         </div>
@@ -1438,6 +1600,8 @@ function renderTable() {
     av.className = 'avatar';
     av.style.background = bg;
     av.textContent = getInitials(p.name);
+    const meta = document.createElement('div');
+    meta.className = 'participant-meta';
     const inp = document.createElement('input');
     inp.type = 'text';
     inp.className = 'field-input';
@@ -1450,8 +1614,15 @@ function renderTable() {
         renderAll();
       });
     }
+    const bookEl = document.createElement('div');
+    const bookText = (p.book || '').trim();
+    bookEl.className = 'participant-book' + (bookText ? '' : ' empty');
+    bookEl.textContent = bookText ? ('📖 ' + bookText) : 'книга не указана';
+    bookEl.title = bookText || 'Укажите книгу в профиле';
+    meta.appendChild(inp);
+    meta.appendChild(bookEl);
     pWrap.appendChild(av);
-    pWrap.appendChild(inp);
+    pWrap.appendChild(meta);
     nameTd.appendChild(pWrap);
     tr.appendChild(nameTd);
 
@@ -1461,7 +1632,8 @@ function renderTable() {
       td.className = 'day-cell' + (val === 1 ? ' checked' : '') + (val === 2 ? ' frozen' : '') + (d === today ? ' today-col' : '');
       const label = document.createElement('label');
       label.className = 'check-label' + (editable ? '' : ' locked');
-      label.title = 'День ' + (d + 1) + (editable ? '' : ' · чужой день');
+      const dayNote = (p.dayMeta && p.dayMeta[d] && p.dayMeta[d].note) ? (' · ' + p.dayMeta[d].note) : '';
+      label.title = 'День ' + (d + 1) + dayNote + (editable ? '' : ' · чужой день');
       const cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.checked = val === 1;
@@ -1538,15 +1710,36 @@ function openProfile(id) {
   const daysHtml = p.days.map((v, d) => {
     const isCurrentWeek = weekOfDay(d) === weekOfDay(today);
     const canFreeze = editable && v === 0 && isCurrentWeek && freezeAvailableFor(p, d);
+    const meta = (p.dayMeta && p.dayMeta[d]) || {};
     let title = 'День ' + (d + 1) + ': ';
     if (v === 1) title += 'прочитано';
     else if (v === 2) title += 'заморожен';
     else title += 'пропуск' + (canFreeze ? ' — можно заморозить' : '');
+    if (meta.note) title += ' · ' + meta.note;
+    if (meta.pages) title += ' · ' + meta.pages + ' стр.';
     const click = editable ? `onclick="toggleDayFromProfile('${p.id}', ${d})"` : '';
-    return `<div class="profile-day ${d === today ? 'today' : ''}" data-state="${v}" title="${title}" ${click}>${d + 1}</div>`;
+    return `<div class="profile-day ${d === today ? 'today' : ''}" data-state="${v}" title="${escapeAttr(title)}" ${click}>${d + 1}</div>`;
   }).join('');
 
   const badgeHtml = Object.values(p.earnedBadges || {}).map(t => `<span class="badge">${escapeHtml(t)}</span>`).join('') || '<span class="badge">🌱 Старт</span>';
+  const todayMeta = (p.dayMeta && p.dayMeta[today]) || { pages: 0, note: '' };
+  const noteItems = [];
+  for (let d = raidDays() - 1; d >= 0; d--) {
+    const meta = (p.dayMeta && p.dayMeta[d]) || {};
+    if (!meta.note && !meta.pages) continue;
+    noteItems.push(`
+      <div class="profile-note">
+        <div class="dn">День ${d + 1}</div>
+        <div>
+          <div class="tx">${meta.note ? escapeHtml(meta.note) : '—'}</div>
+          ${meta.pages ? `<div class="pg">${meta.pages} стр.</div>` : ''}
+        </div>
+      </div>
+    `);
+  }
+  const notesHtml = noteItems.length
+    ? `<div class="section-head" style="margin:0 0 8px"><h2>Комментарии дней</h2></div><div class="profile-notes">${noteItems.join('')}</div>`
+    : `<div class="profile-hint">Пока нет комментариев дней — например «глава 3» или «читала Маша».</div>`;
 
   document.getElementById('profileBody').innerHTML = `
     <div class="profile-info">
@@ -1571,6 +1764,14 @@ function openProfile(id) {
       <div class="profile-stat"><div class="val">${bookPct(p)}%</div><div class="lbl">книга</div></div>
     </div>
     <div class="achievements" style="margin-bottom:14px">${badgeHtml}</div>
+    ${editable ? `
+      <div class="profile-today-note field">
+        <label>Комментарий сегодня</label>
+        <input id="profileTodayNote" maxlength="80" value="${escapeAttr(todayMeta.note || '')}"
+          placeholder="глава 3 / читала Маша"
+          onchange="setTodayNote('${p.id}', this.value)">
+      </div>` : ''}
+    ${notesHtml}
     <div class="profile-days">${daysHtml}</div>
     <div class="profile-legend">
       <span><i style="background:#10b981"></i> прочитано</span>
@@ -1634,6 +1835,41 @@ function setBook(id, book) {
   saveState();
   renderAll();
   openProfile(id);
+}
+
+function setTodayNote(id, note) {
+  const p = state.participants.find(x => x.id === id);
+  if (!p || !canEditPlayer(p)) return;
+  if (isBeforeStart() || isRaidFinished()) {
+    toast('Комментарий можно только в дни челленджа', 'warn');
+    return;
+  }
+  const t = todayIndex();
+  const prev = (p.dayMeta && p.dayMeta[t]) || { pages: 0, note: '' };
+  p.dayMeta[t] = { pages: prev.pages || 0, note: String(note || '').trim() };
+  saveState();
+  renderAll();
+  openProfile(id);
+  toast('Комментарий сохранён', 'success');
+}
+
+async function shareBoard() {
+  const url = location.href.split('#')[0];
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(url);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    toast('Ссылка на табло скопирована', 'success');
+  } catch (e) {
+    toast('Не удалось скопировать: ' + url, 'warn');
+  }
 }
 
 function updateMyBook() {
