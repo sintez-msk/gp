@@ -1342,9 +1342,13 @@ function renderAll() {
       if (STREAK_TITLES.some(t => t.label === label)) newTitles.push(p.name + ': ' + label);
     });
   });
-  // Drop legacy team-day badge if it was saved earlier
+  // Drop/rename legacy badges if saved earlier
   state.participants.forEach(p => {
-    if (p.earnedBadges && p.earnedBadges.team_day) delete p.earnedBadges.team_day;
+    if (!p.earnedBadges) return;
+    if (p.earnedBadges.team_day) delete p.earnedBadges.team_day;
+    if (p.earnedBadges.title_legend === '👑 Легенда без пропусков') {
+      p.earnedBadges.title_legend = '👑 Магистр чтения';
+    }
   });
   saveState();
 
