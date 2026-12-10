@@ -467,6 +467,26 @@ tfoot .col-name{background:#f8fafc;color:#334155}
   </div>
 </div>
 
+<!-- Organizer login -->
+<div class="modal" id="orgModal" onclick="if(event.target===this)closeOrganizerLogin()">
+  <div class="modal-content" style="max-width:420px">
+    <div class="modal-head">
+      <h3>Режим организатора</h3>
+      <button class="modal-close" onclick="closeOrganizerLogin()">✕</button>
+    </div>
+    <div class="field" style="margin-bottom:16px">
+      <label>Код организатора</label>
+      <input id="orgCode" maxlength="20" placeholder="0000" autocomplete="off" inputmode="numeric"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();submitOrganizer();}">
+    </div>
+    <p style="margin:0 0 16px;font-size:12px;color:var(--muted);line-height:1.4">Введите код <b>0000</b> и нажмите «Войти».</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn" onclick="closeOrganizerLogin()">Отмена</button>
+      <button class="btn btn-primary" onclick="submitOrganizer()">Войти</button>
+    </div>
+  </div>
+</div>
+
 <!-- Settings -->
 <div class="modal" id="settingsModal" onclick="if(event.target===this)closeSettings()">
   <div class="modal-content wide">
@@ -1526,16 +1546,31 @@ function submitLogin() {
 }
 
 function enterOrganizer() {
-  const pass = prompt('Код организатора (по умолчанию 0000):', '');
-  if (pass === null) return;
-  if (pass !== '0000' && pass !== 'орган') {
-    toast('Неверный код организатора', 'error');
+  document.getElementById('orgCode').value = '';
+  document.getElementById('orgModal').classList.add('open');
+  setTimeout(() => {
+    const input = document.getElementById('orgCode');
+    input.focus();
+    input.select();
+  }, 50);
+}
+
+function closeOrganizerLogin() {
+  document.getElementById('orgModal').classList.remove('open');
+}
+
+function submitOrganizer() {
+  const pass = String(document.getElementById('orgCode').value || '').trim();
+  if (pass !== '0000' && pass.toLowerCase() !== 'орган') {
+    toast('Неверный код. Нужно: 0000', 'error');
+    document.getElementById('orgCode').focus();
     return;
   }
   session = { role: 'organizer', playerId: null };
   saveSession();
+  closeOrganizerLogin();
   renderAll();
-  toast('Режим организатора', 'success');
+  toast('Режим организатора включён', 'success');
 }
 
 function logoutIdentity() {
@@ -1547,9 +1582,9 @@ function logoutIdentity() {
 
 function openSettings() {
   if (!isOrganizer()) {
-    toast('Настройки доступны организатору. Нажмите «Режим организатора».', 'warn');
+    toast('Сначала войдите как организатор (код 0000)', 'warn');
     enterOrganizer();
-    if (!isOrganizer()) return;
+    return;
   }
   document.getElementById('setStartDate').value = state.startDate;
   document.getElementById('setDays').value = String(state.days);
