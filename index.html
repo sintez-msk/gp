@@ -650,7 +650,7 @@ function defaultState() {
   return {
     startDate: new Date().toISOString().slice(0, 10),
     days,
-    participants: Array.from({ length: 7 }, (_, i) => createPlayer('Игрок ' + (i + 1), i, days)),
+    participants: Array.from({ length: 7 }, (_, i) => createPlayer(i === 0 ? 'Антон' : ('Игрок ' + (i + 1)), i, days)),
     duel: { weekKey: '', pairs: [] },
     claimedTeamQuests: {},
     finaleShown: false,
@@ -708,7 +708,7 @@ function loadSession() {
     const raw = localStorage.getItem(SESSION_KEY);
     if (!raw) return { role: 'guest', playerId: null };
     const s = JSON.parse(raw);
-    if (s.role === 'organizer') return { role: 'organizer', playerId: null };
+    if (s.role === 'organizer') return { role: 'organizer', playerId: s.playerId || null };
     if (s.role === 'player' && s.playerId) return { role: 'player', playerId: s.playerId };
     return { role: 'guest', playerId: null };
   } catch (e) {
@@ -840,17 +840,37 @@ function bookPct(p) {
 }
 
 function currentPlayer() {
-  if (session.role !== 'player') return null;
+  if (!session.playerId) return null;
   return state.participants.find(p => p.id === session.playerId) || null;
 }
 
 function canEditPlayer(p) {
   if (session.role === 'organizer') return true;
-  if (session.role === 'player' && session.playerId === p.id) return true;
+  if (session.playerId === p.id) return true;
   return false;
 }
 
 function isOrganizer() { return session.role === 'organizer'; }
+
+function findAntonPlayer() {
+  return state.participants.find(p => /^антон$/i.test(String(p.name || '').trim())) || null;
+}
+
+function ensureOrganizerAsAnton() {
+  let p = findAntonPlayer();
+  if (!p && state.participants.length) {
+    p = state.participants[0];
+    if (!p.name || /^игрок\s*\d+$/i.test(p.name.trim())) p.name = 'Антон';
+  }
+  if (!p) {
+    p = createPlayer('Антон', 0, raidDays());
+    state.participants.unshift(p);
+  }
+  session = { role: 'organizer', playerId: p.id };
+  saveSession();
+  saveState();
+  return p;
+}
 
 function playerIndex(p) {
   return state.participants.findIndex(x => x.id === p.id);
@@ -947,6 +967,9 @@ function badgesFor(p) {
 
 function renderAll() {
   ensureDuels();
+  if (session.role === 'organizer' && !currentPlayer()) {
+    ensureOrganizerAsAnton();
+  }
   const claim = claimQuestXp();
   state.participants.forEach(p => evaluateBadges(p));
   evaluateTeamBadges();
@@ -971,14 +994,14 @@ function renderAll() {
 function renderIdentity() {
   const who = document.getElementById('identityWho');
   const logoutBtn = document.getElementById('logoutBtn');
+  const me = currentPlayer();
   if (session.role === 'organizer') {
-    who.innerHTML = 'Сейчас: <span>организатор</span> — полный доступ';
+    who.innerHTML = me
+      ? ('Сейчас: <span>организатор · ' + escapeHtml(me.name) + '</span> — полный доступ и своя карточка')
+      : 'Сейчас: <span>организатор</span> — полный доступ';
     logoutBtn.style.display = '';
-  } else if (session.role === 'player') {
-    const p = currentPlayer();
-    who.innerHTML = p
-      ? ('Сейчас: <span>' + escapeHtml(p.name) + '</span> — только свои отметки')
-      : 'Сейчас: <span>игрок не найден</span>';
+  } else if (session.role === 'player' && me) {
+    who.innerHTML = 'Сейчас: <span>' + escapeHtml(me.name) + '</span> — только свои отметки';
     logoutBtn.style.display = '';
   } else {
     who.innerHTML = 'Сейчас: <span>гость</span> — чужие дни только для просмотра';
@@ -1620,11 +1643,10 @@ async function submitOrganizer() {
       state.orgPassHash = await hashPassword(pass);
       saveState();
       if (orgModalMode === 'setup') {
-        session = { role: 'organizer', playerId: null };
-        saveSession();
+        const me = ensureOrganizerAsAnton();
         closeOrganizerLogin();
         renderAll();
-        toast('Пароль сохранён. Режим организатора включён', 'success');
+        toast('Пароль сохранён. Вы вошли как организатор и участник «' + me.name + '»', 'success');
       } else {
         closeOrganizerLogin();
         toast('Пароль организатора обновлён', 'success');
@@ -1639,11 +1661,10 @@ async function submitOrganizer() {
       document.getElementById('orgCode').focus();
       return;
     }
-    session = { role: 'organizer', playerId: null };
-    saveSession();
+    const me = ensureOrganizerAsAnton();
     closeOrganizerLogin();
     renderAll();
-    toast('Режим организатора включён', 'success');
+    toast('Вы вошли как организатор и участник «' + me.name + '»', 'success');
   } catch (e) {
     toast('Не удалось проверить пароль', 'error');
   }
