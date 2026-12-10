@@ -329,7 +329,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
   <div class="topbar">
     <div>
       <h1>📖 30 дней чтения книг вслух</h1>
-      <p id="topbarSub">Гибкий состав · личные отметки · книги и цели</p>
+      <p id="topbarSub">Организатор отмечает прогресс · остальные смотрят</p>
     </div>
     <div class="topbar-actions">
       <button class="btn" onclick="openSettings()">⚙️ Настройки</button>
@@ -341,17 +341,16 @@ tfoot .col-name{background:#f8fafc;color:#334155}
   </div>
 
   <div class="identity-bar">
-    <div class="who" id="identityWho">Сейчас: <span>гость (только просмотр чужих дней)</span></div>
+    <div class="who" id="identityWho">Сейчас: <span>просмотр</span> — правки только у организатора</div>
     <div class="identity-actions">
-      <button class="btn btn-primary" onclick="openParticipants()">+ Добавить участника</button>
-      <button class="btn" onclick="openLogin()">Войти как игрок</button>
-      <button class="btn" onclick="enterOrganizer()">Режим организатора</button>
+      <button class="btn btn-primary" id="orgEntryBtn" onclick="enterOrganizer()">Войти как организатор</button>
+      <button class="btn" id="addPeopleBtn" onclick="openParticipants()" style="display:none">+ Участники</button>
       <button class="btn btn-ghost" id="logoutBtn" style="display:none" onclick="logoutIdentity()">Выйти</button>
     </div>
   </div>
   <div class="alert" id="cloudAlert" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af">
-    <div id="cloudAlertText">Облако не подключено: телефон и компьютер пока с разными данными.</div>
-    <button class="btn btn-primary" onclick="openSettings()">Подключить облако</button>
+    <div id="cloudAlertText">Подключите облако один раз — тогда все увидят одни и те же отметки с телефона и компьютера.</div>
+    <button class="btn btn-primary" onclick="enterOrganizer()">Включить</button>
   </div>
 
   <div class="alert" id="todayAlert">
@@ -549,10 +548,10 @@ tfoot .col-name{background:#f8fafc;color:#334155}
       <input id="setCloudUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
     </div>
     <p style="margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.45">
-      Один раз: откройте файл <b>cloud/Code.gs</b> в репозитории → вставьте в
+      Схема простая: <b>вы отмечаете</b>, остальные только смотрят. Облако нужно, чтобы у всех был один и тот же экран.
+      Один раз: код из <b>cloud/Code.gs</b> →
       <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a>
-      → Deploy → Web app → доступ <b>Anyone</b> → вставьте URL сюда → Сохранить.
-      После этого экспорт/импорт вручную не нужен.
+      → Deploy → Web app → <b>Anyone</b> → URL сюда → Сохранить → «Сохранить в облако».
     </p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
       <button class="btn" type="button" onclick="pullCloud(true)">⬇ Обновить из облака</button>
@@ -1185,25 +1184,28 @@ function renderAll() {
 function renderIdentity() {
   const who = document.getElementById('identityWho');
   const logoutBtn = document.getElementById('logoutBtn');
+  const orgBtn = document.getElementById('orgEntryBtn');
+  const addBtn = document.getElementById('addPeopleBtn');
   const me = currentPlayer();
   if (session.role === 'organizer') {
     who.innerHTML = me
-      ? ('Сейчас: <span>организатор · ' + escapeHtml(me.name) + '</span> — полный доступ и своя карточка')
-      : 'Сейчас: <span>организатор</span> — полный доступ';
+      ? ('Сейчас: <span>организатор · ' + escapeHtml(me.name) + '</span> — вы отмечаете прогресс за всех')
+      : 'Сейчас: <span>организатор</span> — вы отмечаете прогресс за всех';
     logoutBtn.style.display = '';
-  } else if (session.role === 'player' && me) {
-    who.innerHTML = 'Сейчас: <span>' + escapeHtml(me.name) + '</span> — только свои отметки';
-    logoutBtn.style.display = '';
+    if (orgBtn) orgBtn.style.display = 'none';
+    if (addBtn) addBtn.style.display = '';
   } else {
-    who.innerHTML = 'Сейчас: <span>гость</span> — чужие дни только для просмотра';
+    who.innerHTML = 'Сейчас: <span>просмотр</span> — правки только у организатора';
     logoutBtn.style.display = 'none';
+    if (orgBtn) orgBtn.style.display = '';
+    if (addBtn) addBtn.style.display = 'none';
   }
   document.getElementById('markAllBtn').style.display = isOrganizer() ? '' : 'none';
   document.getElementById('boardHint').textContent = isOrganizer()
-    ? 'Режим организатора: можно править всех.'
-    : 'Чужие дни защищены. Полный доступ — в режиме организатора.';
+    ? 'Вы организатор: отмечайте дни чтения вслух за участников.'
+    : 'Режим просмотра. Отметки вносит организатор.';
   document.getElementById('topbarSub').textContent =
-    state.participants.length + ' игроков · ' + raidDays() + ' дней · старт ' + formatDate(state.startDate);
+    state.participants.length + ' участников · ' + raidDays() + ' дней · старт ' + formatDate(state.startDate);
 }
 
 function formatDate(iso) {
