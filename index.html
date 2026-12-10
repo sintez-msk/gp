@@ -2374,6 +2374,8 @@ async function boot() {
   if (session.role === 'organizer' && !currentPlayer()) ensureOrganizerAsAnton();
   renderAll();
   setInterval(() => {
+    renderEveningPing();
+    renderAlert();
     if (isOrganizer()) return;
     pullCloud(false).then(didChange => { if (didChange) renderAll(); });
   }, 15000);
