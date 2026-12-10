@@ -556,7 +556,6 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
       <button class="btn btn-primary" id="addPlayerBtn" onclick="addPlayer()">+ Добавить участника</button>
       <button class="btn" onclick="reshufflePairs(true)">Новые пары поддержки</button>
-      <button class="btn" onclick="changeOrgPassword()">Сменить пароль организатора</button>
     </div>
     <div class="roster-list" id="rosterList"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end">
@@ -1809,142 +1808,53 @@ function submitLogin() {
   toast('Вы вошли как ' + p.name, 'success');
 }
 
-let orgModalMode = 'login'; // login | setup | change
+const ORG_PASSWORD = '2456';
 let pendingOpenParticipants = false;
 
-async function hashPassword(pass) {
-  const data = new TextEncoder().encode('raid-org::' + String(pass));
-  const buf = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-function needsOrgSetup() {
-  return !state.orgPassHash;
-}
-
-function openOrgModal(mode) {
-  orgModalMode = mode;
-  const setupLike = mode === 'setup' || mode === 'change';
-  document.getElementById('orgModalTitle').textContent =
-    mode === 'setup' ? 'Создать пароль организатора' :
-    mode === 'change' ? 'Сменить пароль организатора' :
-    'Вход организатора';
-  document.getElementById('orgModalHint').textContent =
-    mode === 'setup' ? 'Придумайте один пароль на все устройства. Он сохранится в Google — с телефона и ПК будет один и тот же.' :
-    mode === 'change' ? 'Новый пароль сохранится в Google и будет действовать на всех устройствах.' :
-    'Введите тот же пароль, что задавали раньше (телефон и ПК — один пароль).';
-  document.getElementById('orgCodeLabel').textContent = setupLike ? 'Новый пароль' : 'Пароль';
-  document.getElementById('orgSubmitBtn').textContent =
-    mode === 'setup' ? 'Сохранить и войти' :
-    mode === 'change' ? 'Обновить пароль' :
-    'Войти';
-  document.getElementById('orgCodeConfirmWrap').style.display = setupLike ? '' : 'none';
-  document.getElementById('orgTransferHint').style.display = mode === 'setup' ? '' : 'none';
+function openOrgModal() {
+  document.getElementById('orgModalTitle').textContent = 'Вход организатора';
+  document.getElementById('orgModalHint').textContent = 'Один пароль на все устройства.';
+  document.getElementById('orgCodeLabel').textContent = 'Пароль';
+  document.getElementById('orgSubmitBtn').textContent = 'Войти';
+  document.getElementById('orgCodeConfirmWrap').style.display = 'none';
+  document.getElementById('orgTransferHint').style.display = 'none';
   document.getElementById('orgCode').value = '';
   document.getElementById('orgCodeConfirm').value = '';
-  document.getElementById('orgCode').setAttribute('autocomplete', setupLike ? 'new-password' : 'current-password');
+  document.getElementById('orgCode').setAttribute('autocomplete', 'current-password');
+  document.getElementById('orgCode').setAttribute('inputmode', 'numeric');
   document.getElementById('orgModal').classList.add('open');
   setTimeout(() => document.getElementById('orgCode').focus(), 50);
 }
 
-async function enterOrganizer() {
-  // Сначала тянем пароль из Google — иначе каждое устройство считает, что пароля ещё нет
-  if (getCloudUrl()) {
-    toast('Сверяем пароль с Google…', 'info');
-    await pullCloud(false);
-  }
-  openOrgModal(needsOrgSetup() ? 'setup' : 'login');
+function enterOrganizer() {
+  openOrgModal();
 }
 
 function closeOrganizerLogin() {
   document.getElementById('orgModal').classList.remove('open');
-  orgModalMode = 'login';
 }
 
 async function submitOrganizer() {
-  const pass = String(document.getElementById('orgCode').value || '');
-  if (pass.length < 4) {
-    toast('Пароль слишком короткий (минимум 4 символа)', 'warn');
+  const pass = String(document.getElementById('orgCode').value || '').trim();
+  if (pass !== ORG_PASSWORD) {
+    toast('Неверный пароль', 'error');
+    document.getElementById('orgCode').value = '';
     document.getElementById('orgCode').focus();
     return;
   }
-
-  try {
-    if (orgModalMode === 'setup' || orgModalMode === 'change') {
-      const confirm = String(document.getElementById('orgCodeConfirm').value || '');
-      if (pass !== confirm) {
-        toast('Пароли не совпадают', 'error');
-        document.getElementById('orgCodeConfirm').focus();
-        return;
-      }
-      if (orgModalMode === 'change' && !isOrganizer()) {
-        toast('Сначала войдите как организатор', 'warn');
-        return;
-      }
-      // На всякий случай ещё раз подтянем облако перед первой установкой
-      if (orgModalMode === 'setup' && getCloudUrl()) {
-        await pullCloud(false);
-        if (!needsOrgSetup()) {
-          openOrgModal('login');
-          document.getElementById('orgCode').value = pass;
-          toast('Пароль уже задан на другом устройстве — войдите им', 'warn');
-          return;
-        }
-      }
-      state.orgPassHash = await hashPassword(pass);
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-      const saved = await pushCloud(true);
-      if (!saved && getCloudUrl()) {
-        toast('Пароль локально есть, но в Google не сохранился. Проверьте URL облака.', 'error');
-      }
-      if (orgModalMode === 'setup') {
-        const me = ensureOrganizerAsAnton();
-        // ensureOrganizerAsAnton тоже пишет state — запушим ещё раз с участником
-        await pushCloud(false);
-        closeOrganizerLogin();
-        renderAll();
-        toast('Пароль сохранён в Google. Тот же пароль — на телефоне и ПК.', 'success');
-        if (pendingOpenParticipants) {
-          pendingOpenParticipants = false;
-          openParticipants();
-        }
-      } else {
-        closeOrganizerLogin();
-        toast('Пароль обновлён в Google', 'success');
-      }
-      return;
-    }
-
-    // Перед проверкой пароля обновим хеш из Google
-    if (getCloudUrl()) await pullCloud(false);
-    const hash = await hashPassword(pass);
-    if (!state.orgPassHash) {
-      openOrgModal('setup');
-      toast('Пароль в Google ещё не задан — создайте его', 'warn');
-      return;
-    }
-    if (hash !== state.orgPassHash) {
-      toast('Неверный пароль', 'error');
-      document.getElementById('orgCode').value = '';
-      document.getElementById('orgCode').focus();
-      return;
-    }
-    const me = ensureOrganizerAsAnton();
-    closeOrganizerLogin();
-    renderAll();
-    toast('Вы вошли как организатор и участник «' + me.name + '»', 'success');
-    if (pendingOpenParticipants) {
-      pendingOpenParticipants = false;
-      openParticipants();
-    }
-  } catch (e) {
-    toast('Не удалось проверить пароль', 'error');
+  if (getCloudUrl()) await pullCloud(false);
+  const me = ensureOrganizerAsAnton();
+  closeOrganizerLogin();
+  renderAll();
+  toast('Вы вошли как организатор · ' + me.name, 'success');
+  if (pendingOpenParticipants) {
+    pendingOpenParticipants = false;
+    openParticipants();
   }
 }
 
 function changeOrgPassword() {
-  if (!isOrganizer()) { toast('Сначала войдите как организатор', 'warn'); return; }
-  openOrgModal('change');
+  toast('Пароль организатора фиксированный: 2456', 'info');
 }
 
 function logoutIdentity() {
