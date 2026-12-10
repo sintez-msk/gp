@@ -321,9 +321,6 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     </div>
     <div class="topbar-actions">
       <button class="btn" onclick="openSettings()">⚙️ Настройки</button>
-      <button class="btn" onclick="exportJson()">📥 Экспорт</button>
-      <button class="btn" onclick="document.getElementById('importFile').click()">📤 Импорт</button>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJson(event)">
       <button class="btn btn-danger" onclick="confirmReset()">Сбросить</button>
     </div>
   </div>
@@ -1941,51 +1938,6 @@ function showFinale() {
 
 function closeFinale() {
   document.getElementById('finaleModal').classList.remove('open');
-}
-
-function exportJson() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'reading-challenge-' + new Date().toISOString().slice(0, 10) + '.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast('Файл сохранён', 'success');
-}
-
-function importJson(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    try {
-      const p = JSON.parse(e.target.result);
-      if (!p || !Array.isArray(p.participants) || !p.participants.length) throw new Error('Неверный формат');
-      const days = ALLOWED_DAYS.includes(Number(p.days)) ? Number(p.days) : 30;
-      state = {
-        startDate: p.startDate || new Date().toISOString().slice(0, 10),
-        days,
-        participants: p.participants.map((x, i) => migrateParticipant(x, i, days)),
-        duel: p.duel && typeof p.duel === 'object' ? p.duel : { weekKey: '', pairs: [] },
-        claimedTeamQuests: p.claimedTeamQuests && typeof p.claimedTeamQuests === 'object' ? p.claimedTeamQuests : {},
-        finaleShown: !!p.finaleShown,
-        orgPassHash: typeof p.orgPassHash === 'string' ? p.orgPassHash : ''
-      };
-      session = { role: 'guest', playerId: null };
-      saveSession();
-      saveState();
-      renderAll();
-      toast('Данные импортированы. Теперь можно войти как организатор с тем же паролем.', 'success');
-      if (state.orgPassHash) {
-        setTimeout(() => enterOrganizer(), 400);
-      }
-    } catch (err) {
-      toast('Не удалось прочитать файл: ' + err.message, 'error');
-    }
-  };
-  reader.readAsText(file);
-  event.target.value = '';
 }
 
 function confirmReset() {
