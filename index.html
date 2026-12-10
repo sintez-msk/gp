@@ -454,7 +454,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     </div>
     <div class="topbar-actions">
       <button class="btn btn-primary" onclick="shareBoard()">↗ Поделиться</button>
-      <button class="btn" onclick="copyChatReminder()">💬 В чат</button>
+      <button class="btn" onclick="copyChatReminder()">💬 В Telegram</button>
       <button class="btn" onclick="openSettings()">⚙️ Настройки</button>
       <button class="btn btn-danger" onclick="confirmReset()">Сбросить</button>
     </div>
@@ -473,7 +473,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     <div class="rule-chip"><div class="t">⏱ Минимум 5 минут</div><div class="d">День считается даже за короткое чтение вслух — без «идеального» сеанса.</div></div>
     <div class="rule-chip"><div class="t">❄️ 1 заморозка в неделю</div><div class="d">Спасает серию при реальном пропуске, но ритм не обесценивает.</div></div>
     <div class="rule-chip"><div class="t">✏️ Мини-цель дня</div><div class="d">Короткий комментарий: «глава 3», «2 стр.», «читала Маша».</div></div>
-    <div class="rule-chip"><div class="t">📅 Итог в воскресенье</div><div class="d">Смотрите блок недели: кто 7/7, кого поддержать — без стыда.</div></div>
+    <div class="rule-chip"><div class="t">🎙 Отчёт в Telegram</div><div class="d">В группу: текст отчёта + аудио. Кнопка копирует текст, файл прикрепляете сами.</div></div>
   </div>
 
   <div class="alert" id="syncAlert" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46">
@@ -497,7 +497,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     </div>
     <div class="evening-ping-names" id="eveningPingNames"></div>
     <div class="evening-ping-actions">
-      <button class="btn btn-primary" onclick="copyChatReminder()">💬 Скопировать в чат</button>
+      <button class="btn btn-primary" onclick="copyChatReminder()">💬 Текст в Telegram</button>
       <button class="btn" onclick="shareBoard()">↗ Только ссылка</button>
     </div>
   </div>
@@ -571,6 +571,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
         <label>&nbsp;</label>
         <div class="me-actions">
           <button class="btn btn-primary" id="meMarkBtn" onclick="markMyselfToday()">✓ Читал сегодня</button>
+          <button class="btn" onclick="copyTelegramReport()">🎙 Отчёт в Telegram</button>
           <button class="btn" onclick="freezeMyselfToday()">❄️ Заморозка</button>
         </div>
       </div>
@@ -1501,11 +1502,36 @@ function buildChatReminder() {
   msg += '\n';
   if (missing.length) {
     msg += 'Ещё не отметились: ' + missing.map(p => p.name).join(', ') + '.\n';
-    msg += 'Хватит 5 минут — день засчитывается.\n';
+    msg += 'Хватит 5 минут — день засчитывается. Кидайте отчёт + аудио в группу.\n';
   } else if (dayNum) {
     msg += 'Сегодня уже все отметились 👏\n';
   }
   msg += url;
+  return msg;
+}
+
+function buildTelegramReport(p) {
+  const player = p || currentPlayer();
+  if (!player) return '';
+  const url = location.href.split('#')[0];
+  const dayNum = (!isBeforeStart() && !isRaidFinished()) ? raidDayNumber() : null;
+  const today = todayIndex();
+  const meta = (player.dayMeta && player.dayMeta[today]) || { pages: 0, note: '' };
+  const noteFromUi = document.getElementById('meTodayNote');
+  const pagesFromUi = document.getElementById('meTodayPages');
+  const note = (noteFromUi ? noteFromUi.value.trim() : '') || meta.note || '';
+  const pages = pagesFromUi && pagesFromUi.value !== ''
+    ? Math.max(0, Number(pagesFromUi.value) || 0)
+    : (meta.pages || 0);
+  let msg = '📖 Отчёт';
+  if (dayNum) msg += ' · день ' + dayNum;
+  msg += '\n';
+  msg += player.name;
+  if (player.book) msg += '\nКнига: ' + player.book;
+  if (note) msg += '\nПрочитал(а): ' + note;
+  if (pages) msg += '\nСтраниц: ' + pages;
+  msg += '\n🎙 Аудио — во вложении';
+  msg += '\n' + url;
   return msg;
 }
 
@@ -2122,7 +2148,13 @@ async function shareBoard() {
 }
 
 async function copyChatReminder() {
-  await copyText(buildChatReminder(), 'Текст для чата скопирован');
+  await copyText(buildChatReminder(), 'Текст для Telegram скопирован');
+}
+
+async function copyTelegramReport() {
+  const p = currentPlayer();
+  if (!p) { toast('Сначала войдите как игрок', 'warn'); openLogin(); return; }
+  await copyText(buildTelegramReport(p), 'Отчёт для Telegram скопирован — прикрепите аудио');
 }
 
 function updateMyBook() {
@@ -2150,11 +2182,8 @@ function markMyselfToday() {
   if (pages > prevPages) p.bookRead = Math.max(0, (p.bookRead || 0) + (pages - prevPages));
   saveState();
   renderAll();
-  if (!note && !pages) {
-    toast('День засчитан · хватит и 5 минут. Можно дописать мини-цель в профиле.', 'success');
-  } else {
-    toast('Отмечено за сегодня' + (note ? (' · ' + note) : '') + (pages ? (' · ' + pages + ' стр.') : ''), 'success');
-  }
+  const report = buildTelegramReport(p);
+  copyText(report, 'Отмечено · отчёт для Telegram скопирован — прикрепите аудио в группу');
 }
 
 function freezeMyselfToday() {
