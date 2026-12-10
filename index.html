@@ -2122,7 +2122,7 @@ function openProfile(id) {
       <span><i style="background:#fff;border:2px solid #f59e0b"></i> сегодня</span>
     </div>
     <div class="profile-hint">${editable
-      ? '❄️ Заморозка 1/нед · ⏪ догонялка вчера до 18:00 · пропуск −' + XP_MISS_PENALTY + ' XP · выходной не рвёт серию.'
+      ? 'Клик по дню: отметить / снять чтение. Заморозка — только кнопкой «❄️». Догонялка вчера до 18:00. Пропуск −' + XP_MISS_PENALTY + ' XP.'
       : 'Только просмотр. Чтобы править — войдите как этот игрок или организатор.'}</div>
   `;
   document.getElementById('profileModal').classList.add('open');
@@ -2147,18 +2147,14 @@ function toggleDayFromProfile(id, dayIndex) {
     p.days[dayIndex] = 0;
   } else if (v === 2) {
     p.days[dayIndex] = 0;
+    if (p.earnedBadges && p.earnedBadges.freeze && !p.days.some(x => x === 2)) {
+      delete p.earnedBadges.freeze;
+    }
     toast('Заморозка снята', 'info');
   } else {
-    if (weekOfDay(dayIndex) !== weekOfDay(todayIndex())) {
-      toast('Заморозить можно только день из текущей недели', 'warn');
-      return;
-    }
-    if (!freezeAvailableFor(p, dayIndex)) {
-      toast('На этой неделе заморозка уже использована', 'warn');
-      return;
-    }
-    p.days[dayIndex] = 2;
-    toast('❄️ Серия спасена!', 'success');
+    // Клик по пропуску = отметить чтение. Заморозка — только кнопкой «❄️ Заморозка».
+    p.days[dayIndex] = 1;
+    toast('Отмечено как прочитано', 'success');
   }
   saveState();
   renderAll();
