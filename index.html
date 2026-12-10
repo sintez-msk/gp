@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>30-дневный рейд чтецов</title>
+<title>Рейд чтецов</title>
 <style>
 :root{
   --bg1:#0f172a;--bg2:#1e1b4b;
@@ -25,9 +25,7 @@ body{
     linear-gradient(180deg,var(--bg1),var(--bg2));
 }
 .app{max-width:1580px;margin:0 auto;background:var(--surface);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
-
-/* Top bar */
-.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}
 .topbar h1{
   margin:0 0 4px;font-size:26px;font-weight:800;letter-spacing:-.03em;
   background:linear-gradient(90deg,#4f46e5,#06b6d4 60%,#10b981);
@@ -44,17 +42,34 @@ body{
 .btn-danger:hover{background:#fef2f2;border-color:#fecaca;color:#dc2626}
 .btn-primary{background:#4f46e5;border-color:#4f46e5;color:#fff}
 .btn-primary:hover{background:#4338ca;border-color:#4338ca;color:#fff}
+.btn-ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 
-/* Hero */
+.identity-bar{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+  background:#f8fafc;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:16px;
+}
+.identity-bar .who{font-size:13px;font-weight:700}
+.identity-bar .who span{color:var(--primary)}
+.identity-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+  background:#eef2ff;color:#4338ca;font-size:12px;font-weight:800;border:1px solid #c7d2fe;
+}
+.chip.warn{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+.chip.ok{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.chip.danger{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+
 .hero{
   background:linear-gradient(135deg,#4f46e5 0%,#6366f1 40%,#06b6d4 100%);
-  border-radius:20px;padding:22px 24px;color:#fff;margin-bottom:20px;
+  border-radius:20px;padding:22px 24px;color:#fff;margin-bottom:16px;
   display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;
   box-shadow:0 20px 40px -18px rgba(79,70,229,.6);
 }
 .hero-left{flex:1;min-width:280px}
 .hero-label{font-size:12px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.08em}
-.hero-value{font-size:32px;font-weight:800;margin:4px 0 12px;letter-spacing:-.02em}
+.hero-value{font-size:28px;font-weight:800;margin:4px 0 8px;letter-spacing:-.02em}
+.hero-sub{font-size:13px;opacity:.9;margin-bottom:12px}
 .hero-track{height:16px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden}
 .hero-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#fde68a,#fbbf24 50%,#f59e0b);transition:width .4s;box-shadow:0 0 12px rgba(251,191,36,.7)}
 .hero-badges{display:flex;gap:10px;flex-wrap:wrap}
@@ -66,12 +81,40 @@ body{
 .hero-badge .val{font-size:22px;font-weight:800}
 .hero-badge .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;opacity:.85;margin-top:2px}
 
-/* Section titles */
-.section-head{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 12px}
+.alert{
+  display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:13px;font-weight:700;
+}
+.alert.show{display:flex}
+
+.me-card{
+  display:none;background:linear-gradient(180deg,#f8fafc,#fff);border:1px solid var(--line);
+  border-radius:18px;padding:16px;margin-bottom:18px;
+}
+.me-card.show{display:block}
+.me-top{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.me-avatar{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;flex-shrink:0}
+.me-title{font-size:18px;font-weight:800}
+.me-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.me-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.me-stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.me-stat .val{font-size:20px;font-weight:800;color:var(--primary)}
+.me-stat .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-top:2px}
+.me-book{display:grid;grid-template-columns:1.4fr .8fr .8fr;gap:10px;margin-bottom:12px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.field input,.field select,.field textarea{
+  border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-weight:600;background:#fff;color:var(--text);
+}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,.12)}
+.me-actions{display:flex;flex-wrap:wrap;gap:8px}
+.book-track{height:10px;background:var(--track);border-radius:999px;overflow:hidden;margin-top:6px}
+.book-fill{height:100%;background:linear-gradient(90deg,#6366f1,#06b6d4);border-radius:999px;width:0;transition:width .3s}
+
+.section-head{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 12px;gap:10px;flex-wrap:wrap}
 .section-head h2{margin:0;font-size:14px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .section-head .hint{font-size:12px;color:var(--muted);font-weight:600}
 
-/* Quests */
 .quests-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:22px}
 .quest{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;transition:.2s}
 .quest.done{background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-color:#a7f3d0}
@@ -81,9 +124,10 @@ body{
 .quest-xp{margin-left:auto;font-size:11px;font-weight:800;color:#b45309;background:#fffbeb;border:1px solid #fde68a;padding:3px 8px;border-radius:999px;white-space:nowrap;height:fit-content}
 .quest.done .quest-xp{background:#d1fae5;border-color:#6ee7b7;color:#047857}
 
-/* Duel */
 .duel{background:linear-gradient(135deg,#111827,#1f2937);border-radius:16px;padding:16px 18px;margin-bottom:22px;color:#e5e7eb}
-.duel-head{display:flex;justify-content:space-between;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.8;margin-bottom:12px}
+.duel-head{display:flex;justify-content:space-between;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.8;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.duel-list{display:flex;flex-direction:column;gap:12px}
+.duel-pair{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px}
 .duel-row{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:10px}
 .duel-player{display:flex;align-items:center;gap:10px;min-width:0}
 .duel-player.right{justify-content:flex-end;text-align:right}
@@ -95,7 +139,6 @@ body{
 .duel-bar-left{background:linear-gradient(90deg,#6366f1,#06b6d4);height:100%;transition:width .35s}
 .duel-bar-right{background:linear-gradient(90deg,#f59e0b,#f43f5e);height:100%;margin-left:auto;transition:width .35s}
 
-/* Leaderboard */
 .players-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:22px}
 .player-card{
   position:relative;background:#f8fafc;border:1px solid var(--line);
@@ -104,6 +147,7 @@ body{
 .player-card:hover{transform:translateY(-2px);border-color:#c7d2fe;background:#fff;box-shadow:0 12px 26px -18px rgba(79,70,229,.4)}
 .player-card.leader{border-color:#fcd34d;background:linear-gradient(180deg,#fffbeb,#fff)}
 .player-card.leader::before{content:"👑";position:absolute;top:-10px;right:12px;font-size:22px;filter:drop-shadow(0 2px 4px rgba(245,158,11,.5))}
+.player-card.mine{outline:2px solid #6366f1;outline-offset:1px}
 .pc-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .pc-avatar{
   width:44px;height:44px;border-radius:12px;flex-shrink:0;
@@ -119,7 +163,7 @@ body{
 .pc-pct{font-size:20px;font-weight:800;color:var(--primary)}
 .pc-pct.done{color:var(--success)}
 .pc-xp{font-size:11px;color:var(--muted);font-weight:700}
-.pc-track{height:10px;background:var(--track);border-radius:999px;overflow:hidden;margin-bottom:10px}
+.pc-track{height:10px;background:var(--track);border-radius:999px;overflow:hidden;margin-bottom:8px}
 .pc-fill{height:100%;border-radius:999px;width:0;background:linear-gradient(90deg,#6366f1,#06b6d4);transition:width .35s}
 .pc-fill.done{background:linear-gradient(90deg,#10b981,#059669)}
 .pc-badges{display:flex;gap:5px;flex-wrap:wrap}
@@ -128,10 +172,11 @@ body{
 .badge.gold{background:#fffbeb;color:#b45309;border-color:#fde68a}
 .badge.green{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
 .badge.blue{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.badge.purple{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe}
 
-/* Heatmap */
 .heatmap{display:grid;grid-template-columns:repeat(15,1fr);gap:5px;margin-bottom:22px}
-.heat-cell{aspect-ratio:1/1;border-radius:6px;background:#eef2ff;transition:.2s;cursor:default}
+.heat-cell{aspect-ratio:1/1;border-radius:6px;background:#eef2ff;transition:.2s;cursor:default;position:relative}
+.heat-cell.today{outline:2px solid #f59e0b;outline-offset:1px}
 .heat-cell[data-level="1"]{background:#c7d2fe}
 .heat-cell[data-level="2"]{background:#818cf8}
 .heat-cell[data-level="3"]{background:#6366f1}
@@ -141,22 +186,22 @@ body{
 .heat-cell[data-level="7"]{background:#f59e0b;box-shadow:0 0 8px rgba(245,158,11,.6)}
 .heat-cell:hover{transform:scale(1.1)}
 
-/* Bar chart */
 .bar-chart{display:flex;align-items:flex-end;gap:4px;height:100px;margin-bottom:22px;padding:8px 4px;background:#f8fafc;border:1px solid var(--line);border-radius:14px}
 .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:2px}
 .bar{width:100%;max-width:22px;background:linear-gradient(180deg,#6366f1,#06b6d4);border-radius:3px 3px 0 0;min-height:2px;transition:height .3s}
+.bar.today{background:linear-gradient(180deg,#f59e0b,#fbbf24)}
 .bar-label{font-size:9px;color:var(--muted);font-weight:700}
 
-/* Board table */
 .board-card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow-x:auto;box-shadow:0 6px 24px rgba(15,23,42,.03);margin-bottom:22px}
 .board-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .board-head h2{margin:0;font-size:16px;font-weight:800}
 .board-head p{margin:2px 0 0;font-size:12px;color:var(--muted)}
-table{width:100%;border-collapse:separate;border-spacing:0;min-width:1180px;font-size:13px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 th,td{border-bottom:1px solid var(--line);border-right:1px solid #f1f5f9;padding:8px 6px;text-align:center;vertical-align:middle}
 th:last-child,td:last-child{border-right:none}
 tbody tr:last-child td{border-bottom:none}
 thead th{position:sticky;top:0;background:linear-gradient(180deg,#f8fafc,#eef2ff);color:#334155;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:12px 6px;z-index:3;border-bottom:2px solid var(--primary)}
+thead th.today-col{background:linear-gradient(180deg,#fffbeb,#fef3c7);color:#b45309;border-bottom-color:#f59e0b}
 tbody tr:hover{background:#fafcff}
 .col-name{position:sticky;left:0;min-width:200px;text-align:left;padding-left:14px;background:#fff;z-index:2;box-shadow:4px 0 12px -6px rgba(15,23,42,.12)}
 thead .col-name{background:linear-gradient(180deg,#f8fafc,#eef2ff);z-index:4}
@@ -166,11 +211,15 @@ tbody tr:hover .col-name{background:#fafcff}
 .field-input{width:100%;border:1px solid transparent;background:transparent;color:var(--text);font:inherit;font-weight:700;padding:6px 8px;border-radius:8px;transition:.15s}
 .field-input:hover{background:#f1f5f9}
 .field-input:focus{outline:none;background:#fff;border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,.12)}
+.field-input:disabled{opacity:.85;cursor:default}
 .day-cell{transition:background .15s}
 .day-cell.checked{background:#ecfdf5}
 .day-cell.frozen{background:#eff6ff}
+.day-cell.today-col{box-shadow:inset 0 0 0 2px rgba(245,158,11,.35)}
 .check-label{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;cursor:pointer;position:relative}
+.check-label.locked{cursor:not-allowed;opacity:.55}
 .check-label input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.check-label.locked input{cursor:not-allowed}
 .check-box{width:18px;height:18px;border-radius:6px;border:1.5px solid #cbd5e1;background:#fff;display:flex;align-items:center;justify-content:center;transition:.15s;font-size:11px}
 .check-label input:hover+.check-box{border-color:var(--success)}
 .check-label input:checked+.check-box{border-color:var(--success);background:var(--success);box-shadow:0 3px 8px rgba(16,185,129,.28)}
@@ -189,10 +238,13 @@ tbody tr:hover .col-name{background:#fafcff}
 tfoot td{background:#f8fafc;font-weight:800;border-top:1px solid var(--line);border-bottom:none}
 tfoot .col-name{background:#f8fafc;color:#334155}
 
-/* Modal */
+.desktop-only{}
+.mobile-only{display:none}
+
 .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
 .modal.open{display:flex}
 .modal-content{background:#fff;border-radius:20px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:24px;box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+.modal-content.wide{max-width:720px}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px}
 .modal-head h3{margin:0;font-size:18px;font-weight:800}
 .modal-close{border:none;background:#f1f5f9;width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:18px;color:#475569}
@@ -209,21 +261,29 @@ tfoot .col-name{background:#f8fafc;color:#334155}
 .profile-stat .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;font-weight:700}
 .profile-days{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-bottom:16px}
 .profile-day{aspect-ratio:1/1;border-radius:8px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#94a3b8;cursor:pointer;transition:.15s;position:relative}
+.profile-day.today{outline:2px solid #f59e0b}
 .profile-day:hover{transform:scale(1.1);border-color:var(--primary)}
 .profile-day[data-state="1"]{background:#10b981;border-color:#10b981;color:#fff}
 .profile-day[data-state="2"]{background:#eef2ff;border-color:#818cf8;color:#4f46e5}
-.profile-day .day-num{font-size:11px}
-.profile-day .icon{position:absolute;font-size:13px}
 .profile-legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-bottom:16px;flex-wrap:wrap}
 .profile-legend span{display:flex;align-items:center;gap:5px}
 .profile-legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
 .profile-hint{font-size:11px;color:var(--muted);padding:8px;background:#f8fafc;border-radius:10px;margin-bottom:16px;line-height:1.4}
+.code-box{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0f172a;color:#f8fafc;padding:8px 12px;border-radius:10px;font-weight:800;letter-spacing:.12em;display:inline-block}
 
-/* Confetti */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.roster-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.roster-row{display:flex;gap:8px;align-items:center;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px}
+.roster-row input{flex:1;border:1px solid transparent;background:transparent;font:inherit;font-weight:700;padding:6px}
+.roster-row .code{font-size:11px;font-weight:800;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}
+.finale-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:16px 0}
+.finale-card{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.finale-card .val{font-size:22px;font-weight:800;color:var(--primary)}
+.finale-card .lbl{font-size:11px;color:var(--muted);font-weight:700;margin-top:4px}
+.achievements{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+
 .confetti{position:fixed;top:-10px;width:8px;height:14px;opacity:.95;z-index:9999;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:0}}
-
-/* Toast */
 #toastContainer{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .toast{background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 12px 24px -8px rgba(0,0,0,.4);animation:toastIn .3s ease;max-width:340px}
 .toast-success{background:#059669}
@@ -233,12 +293,19 @@ tfoot .col-name{background:#f8fafc;color:#334155}
 @keyframes toastIn{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
 @keyframes toastOut{to{transform:translateX(20px);opacity:0}}
 
+@media(max-width:900px){
+  .desktop-only{display:none !important}
+  .mobile-only{display:block}
+  .me-book{grid-template-columns:1fr}
+  .settings-grid{grid-template-columns:1fr}
+  .profile-days{grid-template-columns:repeat(6,1fr)}
+  .heatmap{grid-template-columns:repeat(10,1fr)}
+}
 @media(max-width:640px){
   .app{padding:16px}
   .topbar h1{font-size:20px}
-  .hero-value{font-size:24px}
+  .hero-value{font-size:22px}
   .hero-badge .val{font-size:18px}
-  .profile-days{grid-template-columns:repeat(6,1fr)}
 }
 </style>
 </head>
@@ -247,10 +314,11 @@ tfoot .col-name{background:#f8fafc;color:#334155}
 
   <div class="topbar">
     <div>
-      <h1>🏆 30-дневный рейд чтецов</h1>
-      <p>7 игроков · 1 день чтения = +10 XP · Клик по карточке — профиль игрока</p>
+      <h1>🏆 Рейд чтецов</h1>
+      <p id="topbarSub">Гибкий состав · личные отметки · книги и цели</p>
     </div>
     <div class="topbar-actions">
+      <button class="btn" onclick="openSettings()">⚙️ Рейд</button>
       <button class="btn" onclick="exportJson()">📥 Экспорт</button>
       <button class="btn" onclick="document.getElementById('importFile').click()">📤 Импорт</button>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJson(event)">
@@ -258,10 +326,25 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     </div>
   </div>
 
+  <div class="identity-bar">
+    <div class="who" id="identityWho">Сейчас: <span>гость (только просмотр чужих дней)</span></div>
+    <div class="identity-actions">
+      <button class="btn btn-primary" onclick="openLogin()">Войти как игрок</button>
+      <button class="btn" onclick="enterOrganizer()">Режим организатора</button>
+      <button class="btn btn-ghost" id="logoutBtn" style="display:none" onclick="logoutIdentity()">Выйти</button>
+    </div>
+  </div>
+
+  <div class="alert" id="todayAlert">
+    <div id="todayAlertText">Сегодня ещё никто не отметился.</div>
+    <button class="btn btn-primary" id="todayAlertBtn" onclick="quickMarkSelf()">Отметить себя</button>
+  </div>
+
   <section class="hero">
     <div class="hero-left">
       <div class="hero-label">Общий прогресс рейда</div>
-      <div class="hero-value" id="heroValue">0% · 0 / 210 дней</div>
+      <div class="hero-value" id="heroValue">0% · 0 / 0 дней</div>
+      <div class="hero-sub" id="heroCalendar">День — · осталось —</div>
       <div class="hero-track"><div class="hero-fill" id="heroFill"></div></div>
     </div>
     <div class="hero-badges">
@@ -271,46 +354,155 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     </div>
   </section>
 
+  <section class="me-card" id="meCard">
+    <div class="me-top">
+      <div class="me-avatar" id="meAvatar">?</div>
+      <div style="flex:1;min-width:180px">
+        <div class="me-title" id="meName">Моя карточка</div>
+        <div class="me-sub" id="meSub">Отмечайте только свой день чтения</div>
+      </div>
+      <span class="chip" id="meRoleChip">личный режим</span>
+    </div>
+    <div class="me-grid">
+      <div class="me-stat"><div class="val" id="meDays">0</div><div class="lbl">дней</div></div>
+      <div class="me-stat"><div class="val" id="meStreak">0</div><div class="lbl">серия</div></div>
+      <div class="me-stat"><div class="val" id="meXp">0</div><div class="lbl">XP</div></div>
+      <div class="me-stat"><div class="val" id="meBookPct">0%</div><div class="lbl">книга</div></div>
+    </div>
+    <div class="me-book">
+      <div class="field">
+        <label>Что читаю сейчас</label>
+        <input id="meBookTitle" maxlength="80" placeholder="Книга / автор" onchange="updateMyBook()">
+      </div>
+      <div class="field">
+        <label>Цель (страниц)</label>
+        <input id="meBookGoal" type="number" min="0" max="99999" placeholder="300" onchange="updateMyBook()">
+      </div>
+      <div class="field">
+        <label>Прочитано страниц</label>
+        <input id="meBookRead" type="number" min="0" max="99999" placeholder="0" onchange="updateMyBook()">
+      </div>
+    </div>
+    <div class="book-track"><div class="book-fill" id="meBookFill"></div></div>
+    <div class="me-book" style="margin-top:12px">
+      <div class="field">
+        <label>Сегодня: страниц</label>
+        <input id="meTodayPages" type="number" min="0" max="9999" placeholder="0">
+      </div>
+      <div class="field">
+        <label>Сегодня: глава / заметка</label>
+        <input id="meTodayNote" maxlength="80" placeholder="Глава 3 / до стр. 40">
+      </div>
+      <div class="field" style="justify-content:flex-end">
+        <label>&nbsp;</label>
+        <div class="me-actions">
+          <button class="btn btn-primary" id="meMarkBtn" onclick="markMyselfToday()">✓ Читал сегодня</button>
+          <button class="btn" onclick="freezeMyselfToday()">❄️ Заморозка</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <div class="section-head"><h2>Ежедневные квесты</h2><span class="hint" id="questsDate"></span></div>
   <div class="quests-grid" id="questsGrid"></div>
 
   <div class="duel">
-    <div class="duel-head"><span>⚔️ Дуэль недели</span><span>последние 7 дней</span></div>
-    <div class="duel-row" id="duelRow">
-      <div class="duel-player"><div class="duel-avatar" id="duelAvL">?</div><div><div class="duel-name" id="duelNameL">—</div><div class="duel-score" id="duelScoreL">0 дней</div></div></div>
-      <div class="duel-vs">VS</div>
-      <div class="duel-player right"><div><div class="duel-name" id="duelNameR">—</div><div class="duel-score" id="duelScoreR">0 дней</div></div><div class="duel-avatar" id="duelAvR">?</div></div>
+    <div class="duel-head">
+      <span>⚔️ Дуэли недели</span>
+      <span id="duelWeekLabel">случайные пары</span>
     </div>
-    <div class="duel-bar"><div class="duel-bar-left" id="duelBarL" style="width:0"></div><div class="duel-bar-right" id="duelBarR" style="width:0"></div></div>
+    <div class="duel-list" id="duelList"></div>
   </div>
 
-  <div class="section-head"><h2>Рейтинг игроков</h2><span class="hint">Лидеры — сверху · клик для профиля</span></div>
+  <div class="section-head"><h2>Рейтинг игроков</h2><span class="hint">Лидеры сверху · клик — профиль</span></div>
   <div class="players-grid" id="playersGrid"></div>
 
-  <div class="section-head"><h2>Тепловая карта 30 дней</h2><span class="hint">чем ярче — тем активнее</span></div>
+  <div class="section-head"><h2>Тепловая карта</h2><span class="hint">чем ярче — тем активнее · жёлтая рамка = сегодня</span></div>
   <div class="heatmap" id="heatmap"></div>
 
   <div class="section-head"><h2>Активность по дням</h2><span class="hint">сколько человек читало</span></div>
   <div class="bar-chart" id="barChart"></div>
 
-  <div class="board-card">
+  <div class="board-card desktop-only">
     <div class="board-head">
       <div>
-        <h2>Карта 30 дней</h2>
-        <p>Клик по клетке — отметить/снять · Заморозка — в профиле игрока</p>
+        <h2>Карта дней</h2>
+        <p id="boardHint">Чужие дни защищены. Полный доступ — в режиме организатора.</p>
       </div>
-      <button class="btn btn-primary" onclick="markTodayAll()">✓ Отметить всех за сегодня</button>
+      <button class="btn btn-primary" id="markAllBtn" onclick="markTodayAll()">✓ Отметить всех за сегодня</button>
     </div>
     <table>
       <thead><tr id="headerRow"><th class="col-name">Игрок</th></tr></thead>
       <tbody id="tableBody"></tbody>
-      <tfoot><tr id="footerRow"><td class="col-name">Активных в день (из 7)</td></tr></tfoot>
+      <tfoot><tr id="footerRow"><td class="col-name">Активных в день</td></tr></tfoot>
     </table>
+  </div>
+
+  <div class="mobile-only" style="margin-bottom:12px">
+    <div class="chip">На телефоне удобнее личная карточка сверху. Полная таблица — на компьютере.</div>
   </div>
 
 </div>
 
-<!-- Profile modal -->
+<!-- Login -->
+<div class="modal" id="loginModal" onclick="if(event.target===this)closeLogin()">
+  <div class="modal-content" style="max-width:420px">
+    <div class="modal-head">
+      <h3>Войти как игрок</h3>
+      <button class="modal-close" onclick="closeLogin()">✕</button>
+    </div>
+    <div class="field" style="margin-bottom:12px">
+      <label>Игрок</label>
+      <select id="loginPlayer"></select>
+    </div>
+    <div class="field" style="margin-bottom:16px">
+      <label>Личный код</label>
+      <input id="loginCode" maxlength="6" placeholder="например 4821" autocomplete="off">
+    </div>
+    <p style="margin:0 0 16px;font-size:12px;color:var(--muted);line-height:1.4">Код выдаёт организатор. В личном режиме можно менять только свои отметки и книгу.</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn" onclick="closeLogin()">Отмена</button>
+      <button class="btn btn-primary" onclick="submitLogin()">Войти</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings -->
+<div class="modal" id="settingsModal" onclick="if(event.target===this)closeSettings()">
+  <div class="modal-content wide">
+    <div class="modal-head">
+      <h3>Настройки рейда</h3>
+      <button class="modal-close" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="settings-grid">
+      <div class="field">
+        <label>Дата старта</label>
+        <input type="date" id="setStartDate">
+      </div>
+      <div class="field">
+        <label>Длина рейда</label>
+        <select id="setDays">
+          <option value="14">14 дней</option>
+          <option value="21">21 день</option>
+          <option value="30">30 дней</option>
+          <option value="45">45 дней</option>
+        </select>
+      </div>
+    </div>
+    <div class="section-head" style="margin-top:4px"><h2>Состав</h2><span class="hint">код нужен для личного входа</span></div>
+    <div class="roster-list" id="rosterList"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+      <button class="btn" onclick="addPlayer()">+ Добавить игрока</button>
+      <button class="btn" onclick="reshuffleDuels(true)">Перемешать дуэли</button>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn" onclick="closeSettings()">Закрыть</button>
+      <button class="btn btn-primary" onclick="saveSettings()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Profile -->
 <div class="modal" id="profileModal" onclick="if(event.target===this)closeProfile()">
   <div class="modal-content">
     <div class="modal-head">
@@ -321,7 +513,18 @@ tfoot .col-name{background:#f8fafc;color:#334155}
   </div>
 </div>
 
-<!-- Confirm modal -->
+<!-- Finale -->
+<div class="modal" id="finaleModal" onclick="if(event.target===this)closeFinale()">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3>🏁 Рейд завершён</h3>
+      <button class="modal-close" onclick="closeFinale()">✕</button>
+    </div>
+    <div id="finaleBody"></div>
+  </div>
+</div>
+
+<!-- Confirm -->
 <div class="modal" id="confirmModal" onclick="if(event.target===this)closeConfirm()">
   <div class="modal-content" style="max-width:420px">
     <div class="modal-head">
@@ -339,10 +542,12 @@ tfoot .col-name{background:#f8fafc;color:#334155}
 <div id="toastContainer"></div>
 
 <script>
-const DAYS = 30;
+const ALLOWED_DAYS = [14, 21, 30, 45];
 const XP_READ = 10;
 const XP_RETURN_BONUS = 10;
-const STORAGE_KEY = 'reading_challenge_v3';
+const XP_PAGES = 1; // per 10 pages logged today
+const STORAGE_KEY = 'reading_challenge_v4';
+const SESSION_KEY = 'reading_challenge_session_v1';
 const AVATAR_COLORS = [
   'linear-gradient(135deg,#4f46e5,#7c3aed)',
   'linear-gradient(135deg,#0284c7,#06b6d4)',
@@ -350,42 +555,117 @@ const AVATAR_COLORS = [
   'linear-gradient(135deg,#d97706,#f59e0b)',
   'linear-gradient(135deg,#db2777,#f43f5e)',
   'linear-gradient(135deg,#2563eb,#38bdf8)',
-  'linear-gradient(135deg,#7c3aed,#ec4899)'
+  'linear-gradient(135deg,#7c3aed,#ec4899)',
+  'linear-gradient(135deg,#0f766e,#14b8a6)',
+  'linear-gradient(135deg,#b45309,#f59e0b)',
+  'linear-gradient(135deg,#1d4ed8,#60a5fa)'
 ];
 
 let state = loadState();
+let session = loadSession();
 let confirmCallback = null;
+window.editingRoster = null;
 
-// ---------- State ----------
+function raidDays() { return state.days; }
+
+function makeCode() {
+  return String(Math.floor(1000 + Math.random() * 9000));
+}
+
+function makeId() {
+  return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function emptyDayMeta(n) {
+  return Array.from({ length: n }, () => ({ pages: 0, note: '' }));
+}
+
+function normalizeDaysArray(arr, n) {
+  const out = Array(n).fill(0);
+  if (!Array.isArray(arr)) return out;
+  for (let i = 0; i < Math.min(n, arr.length); i++) {
+    out[i] = arr[i] === 1 ? 1 : arr[i] === 2 ? 2 : 0;
+  }
+  return out;
+}
+
+function normalizeMeta(meta, n) {
+  const out = emptyDayMeta(n);
+  if (!Array.isArray(meta)) return out;
+  for (let i = 0; i < Math.min(n, meta.length); i++) {
+    const m = meta[i] || {};
+    out[i] = {
+      pages: Math.max(0, Number(m.pages) || 0),
+      note: typeof m.note === 'string' ? m.note : ''
+    };
+  }
+  return out;
+}
+
+function createPlayer(name, i) {
+  const n = raidDays();
+  return {
+    id: makeId(),
+    name: name || ('Игрок ' + (i + 1)),
+    code: makeCode(),
+    book: '',
+    bookGoal: 0,
+    bookRead: 0,
+    days: Array(n).fill(0),
+    dayMeta: emptyDayMeta(n),
+    bonusXp: 0,
+    claimedQuests: {},
+    earnedBadges: {}
+  };
+}
+
 function defaultState() {
   return {
-    startDate: new Date().toISOString().slice(0,10),
-    participants: Array.from({length: 7}, (_, i) => ({
-      id: 'p' + (i+1),
-      name: 'Игрок ' + (i+1),
-      book: '',
-      days: Array(DAYS).fill(0)
-    }))
+    startDate: new Date().toISOString().slice(0, 10),
+    days: 30,
+    participants: Array.from({ length: 5 }, (_, i) => createPlayer('Игрок ' + (i + 1), i)),
+    duel: { weekKey: '', pairs: [] },
+    claimedTeamQuests: {},
+    finaleShown: false
+  };
+}
+
+function migrateParticipant(x, i, n) {
+  return {
+    id: x.id || makeId(),
+    name: typeof x.name === 'string' && x.name.trim() ? x.name : ('Игрок ' + (i + 1)),
+    code: typeof x.code === 'string' && /^\d{4}$/.test(x.code) ? x.code : makeCode(),
+    book: typeof x.book === 'string' ? x.book : '',
+    bookGoal: Math.max(0, Number(x.bookGoal) || 0),
+    bookRead: Math.max(0, Number(x.bookRead) || 0),
+    days: normalizeDaysArray(x.days, n),
+    dayMeta: normalizeMeta(x.dayMeta, n),
+    bonusXp: Math.max(0, Number(x.bonusXp) || 0),
+    claimedQuests: x.claimedQuests && typeof x.claimedQuests === 'object' ? x.claimedQuests : {},
+    earnedBadges: x.earnedBadges && typeof x.earnedBadges === 'object' ? x.earnedBadges : {}
   };
 }
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const old = localStorage.getItem('reading_challenge_v3');
+      if (old) raw = old;
+    }
     if (!raw) return defaultState();
     const p = JSON.parse(raw);
-    if (!p || !Array.isArray(p.participants) || p.participants.length !== 7) return defaultState();
-    return {
-      startDate: p.startDate || new Date().toISOString().slice(0,10),
-      participants: p.participants.map((x, i) => ({
-        id: x.id || ('p' + (i+1)),
-        name: typeof x.name === 'string' && x.name.trim() ? x.name : ('Игрок ' + (i+1)),
-        book: typeof x.book === 'string' ? x.book : '',
-        days: Array.isArray(x.days) && x.days.length === DAYS
-          ? x.days.map(v => v === 1 ? 1 : v === 2 ? 2 : 0)
-          : Array(DAYS).fill(0)
-      }))
+    if (!p || !Array.isArray(p.participants) || !p.participants.length) return defaultState();
+    const days = ALLOWED_DAYS.includes(Number(p.days)) ? Number(p.days) : 30;
+    const stateObj = {
+      startDate: p.startDate || new Date().toISOString().slice(0, 10),
+      days,
+      participants: p.participants.map((x, i) => migrateParticipant(x, i, days)),
+      duel: p.duel && typeof p.duel === 'object' ? p.duel : { weekKey: '', pairs: [] },
+      claimedTeamQuests: p.claimedTeamQuests && typeof p.claimedTeamQuests === 'object' ? p.claimedTeamQuests : {},
+      finaleShown: !!p.finaleShown
     };
+    return stateObj;
   } catch (e) {
     return defaultState();
   }
@@ -395,7 +675,23 @@ function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 
-// ---------- Utilities ----------
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return { role: 'guest', playerId: null };
+    const s = JSON.parse(raw);
+    if (s.role === 'organizer') return { role: 'organizer', playerId: null };
+    if (s.role === 'player' && s.playerId) return { role: 'player', playerId: s.playerId };
+    return { role: 'guest', playerId: null };
+  } catch (e) {
+    return { role: 'guest', playerId: null };
+  }
+}
+
+function saveSession() {
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+}
+
 function getInitials(name) {
   const clean = (name || '').trim();
   if (!clean) return '•';
@@ -407,27 +703,73 @@ function getInitials(name) {
 
 function todayIndex() {
   if (!state.startDate) return 0;
-  const start = new Date(state.startDate);
-  start.setHours(0,0,0,0);
+  const start = new Date(state.startDate + 'T00:00:00');
   const now = new Date();
-  now.setHours(0,0,0,0);
+  now.setHours(0, 0, 0, 0);
   const diff = Math.floor((now - start) / 86400000);
-  return Math.max(0, Math.min(DAYS - 1, diff));
+  return Math.max(0, Math.min(raidDays() - 1, diff));
 }
 
+function raidDayNumber() {
+  if (!state.startDate) return 1;
+  const start = new Date(state.startDate + 'T00:00:00');
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const diff = Math.floor((now - start) / 86400000);
+  if (diff < 0) return 0;
+  if (diff >= raidDays()) return raidDays();
+  return diff + 1;
+}
+
+function daysLeft() {
+  const n = raidDayNumber();
+  if (n <= 0) return raidDays();
+  return Math.max(0, raidDays() - n);
+}
+
+function isRaidFinished() {
+  if (!state.startDate) return false;
+  const start = new Date(state.startDate + 'T00:00:00');
+  const end = new Date(start);
+  end.setDate(end.getDate() + raidDays() - 1);
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  return now > end;
+}
+
+function isBeforeStart() {
+  if (!state.startDate) return false;
+  const start = new Date(state.startDate + 'T00:00:00');
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  return now < start;
+}
+
+function weekKeyOf(date = new Date()) {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+  const week1 = new Date(d.getFullYear(), 0, 4);
+  const weekNo = 1 + Math.round(((d - week1) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7);
+  return d.getFullYear() + '-W' + String(weekNo).padStart(2, '0');
+}
+
+function weekOfDay(dayIndex) { return Math.floor(dayIndex / 7); }
+
 function xpOf(p) {
-  let xp = 0;
-  for (let i = 0; i < DAYS; i++) {
+  let xp = p.bonusXp || 0;
+  for (let i = 0; i < raidDays(); i++) {
     if (p.days[i] === 1) {
       xp += XP_READ;
-      if (i > 0 && p.days[i-1] === 0) xp += XP_RETURN_BONUS;
+      if (i > 0 && p.days[i - 1] === 0) xp += XP_RETURN_BONUS;
+      const pages = (p.dayMeta[i] && p.dayMeta[i].pages) || 0;
+      xp += Math.floor(pages / 10) * XP_PAGES;
     }
   }
   return xp;
 }
 
 function levelOf(xp) { return Math.floor(xp / 100) + 1; }
-
 function readCount(p) { return p.days.filter(v => v === 1).length; }
 function doneCount(p) { return p.days.filter(v => v >= 1).length; }
 
@@ -441,7 +783,7 @@ function currentStreak(p) {
 
 function bestStreak(p) {
   let best = 0, cur = 0;
-  for (let i = 0; i < DAYS; i++) {
+  for (let i = 0; i < raidDays(); i++) {
     if (p.days[i] >= 1) { cur++; if (cur > best) best = cur; }
     else cur = 0;
   }
@@ -456,34 +798,176 @@ function last7Count(p) {
   return c;
 }
 
-function weekOfDay(dayIndex) { return Math.floor(dayIndex / 7); }
-
 function freezeAvailableFor(p, dayIndex) {
   const wk = weekOfDay(dayIndex);
   const start = wk * 7;
-  const end = Math.min(start + 7, DAYS);
-  for (let i = start; i < end; i++) {
-    if (p.days[i] === 2) return false;
-  }
+  const end = Math.min(start + 7, raidDays());
+  for (let i = start; i < end; i++) if (p.days[i] === 2) return false;
   return true;
 }
 
-// ---------- Rendering ----------
+function bookPct(p) {
+  if (!p.bookGoal || p.bookGoal <= 0) return 0;
+  return Math.min(100, Math.round((p.bookRead || 0) / p.bookGoal * 100));
+}
+
+function currentPlayer() {
+  if (session.role !== 'player') return null;
+  return state.participants.find(p => p.id === session.playerId) || null;
+}
+
+function canEditPlayer(p) {
+  if (session.role === 'organizer') return true;
+  if (session.role === 'player' && session.playerId === p.id) return true;
+  return false;
+}
+
+function isOrganizer() { return session.role === 'organizer'; }
+
+function playerIndex(p) {
+  return state.participants.findIndex(x => x.id === p.id);
+}
+
+function ensureDuels() {
+  const key = weekKeyOf();
+  const ids = state.participants.map(p => p.id);
+  const valid = state.duel && state.duel.weekKey === key && Array.isArray(state.duel.pairs) &&
+    state.duel.pairs.every(pair => pair.every(id => ids.includes(id)));
+  if (valid && state.duel.pairs.length) return;
+  reshuffleDuels(false);
+}
+
+function reshuffleDuels(toastMsg) {
+  const key = weekKeyOf();
+  const ids = state.participants.map(p => p.id);
+  const shuffled = [...ids].sort(() => Math.random() - 0.5);
+  const pairs = [];
+  for (let i = 0; i + 1 < shuffled.length; i += 2) pairs.push([shuffled[i], shuffled[i + 1]]);
+  if (shuffled.length % 2 === 1) {
+    const bye = shuffled[shuffled.length - 1];
+    if (pairs.length) pairs[0].push(bye);
+    else pairs.push([bye]);
+  }
+  state.duel = { weekKey: key, pairs };
+  saveState();
+  if (toastMsg) {
+    renderAll();
+    toast('Дуэли недели перемешаны', 'success');
+  }
+}
+
+function awardBadge(p, key, label) {
+  if (p.earnedBadges[key]) return false;
+  p.earnedBadges[key] = label;
+  return true;
+}
+
+function evaluateBadges(p) {
+  const newly = [];
+  const rc = readCount(p);
+  const bs = bestStreak(p);
+  const cs = currentStreak(p);
+
+  if (rc >= 1 && awardBadge(p, 'first', '🌱 Первый день')) newly.push('🌱 Первый день');
+  if (bs >= 7 && awardBadge(p, 'week', '🔥 Неделя')) newly.push('🔥 Неделя');
+  if (cs >= 3 && awardBadge(p, 'streak3', '⚡ Серия 3+')) newly.push('⚡ Серия 3+');
+  if (rc >= Math.ceil(raidDays() / 2) && awardBadge(p, 'half', '📚 Половина')) newly.push('📚 Половина');
+  if (rc === raidDays() && awardBadge(p, 'finish', '🏁 Финишёр')) newly.push('🏁 Финишёр');
+
+  // first week without gaps (days 0-6 all >=1), if raid long enough
+  if (raidDays() >= 7) {
+    let perfect = true;
+    for (let i = 0; i < 7; i++) if (p.days[i] < 1) perfect = false;
+    if (perfect && awardBadge(p, 'perfect_week1', '🛡️ Первая неделя без пропусков')) newly.push('🛡️ Первая неделя без пропусков');
+  }
+
+  // comeback after miss
+  for (let i = 1; i < raidDays(); i++) {
+    if (p.days[i] === 1 && p.days[i - 1] === 0) {
+      if (awardBadge(p, 'comeback', '🔁 Возвращение')) newly.push('🔁 Возвращение');
+      break;
+    }
+  }
+
+  if (p.days.some(v => v === 2) && awardBadge(p, 'freeze', '❄️ Заморозка')) newly.push('❄️ Заморозка');
+  if (bookPct(p) >= 100 && p.bookGoal > 0 && awardBadge(p, 'book', '📖 Книга закрыта')) newly.push('📖 Книга закрыта');
+
+  return newly;
+}
+
+function evaluateTeamBadges() {
+  const today = todayIndex();
+  const allToday = state.participants.length > 0 && state.participants.every(p => p.days[today] >= 1);
+  if (allToday) {
+    state.participants.forEach(p => awardBadge(p, 'team_day', '🤝 Командный день'));
+  }
+}
+
+function badgesFor(p) {
+  const list = Object.values(p.earnedBadges || {});
+  if (!list.length) return [{ t: '🌱 Старт', c: '' }];
+  return list.slice(0, 6).map(t => {
+    let c = '';
+    if (t.includes('🔥') || t.includes('⚡')) c = 'fire';
+    else if (t.includes('🏁') || t.includes('👑')) c = 'gold';
+    else if (t.includes('📚') || t.includes('📖') || t.includes('🛡️')) c = 'green';
+    else if (t.includes('❄️') || t.includes('🤝')) c = 'blue';
+    else if (t.includes('🔁')) c = 'purple';
+    return { t, c };
+  });
+}
+
 function renderAll() {
+  ensureDuels();
+  const claim = claimQuestXp();
+  state.participants.forEach(p => evaluateBadges(p));
+  evaluateTeamBadges();
+  saveState();
+
+  renderIdentity();
   renderHero();
-  renderQuests();
+  renderAlert();
+  renderMeCard();
+  renderQuests(claim.quests);
   renderDuel();
   renderPlayers();
   renderHeatmap();
   renderBarChart();
   renderTable();
   renderQuestsDate();
+  maybeShowFinale();
+
+  if (claim.awarded > 0) toast('Квест выполнен: +' + claim.awarded + ' XP каждому', 'success');
 }
 
-function renderQuestsDate() {
-  const d = new Date();
-  document.getElementById('questsDate').textContent =
-    d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+function renderIdentity() {
+  const who = document.getElementById('identityWho');
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (session.role === 'organizer') {
+    who.innerHTML = 'Сейчас: <span>организатор</span> — полный доступ';
+    logoutBtn.style.display = '';
+  } else if (session.role === 'player') {
+    const p = currentPlayer();
+    who.innerHTML = p
+      ? ('Сейчас: <span>' + escapeHtml(p.name) + '</span> — только свои отметки')
+      : 'Сейчас: <span>игрок не найден</span>';
+    logoutBtn.style.display = '';
+  } else {
+    who.innerHTML = 'Сейчас: <span>гость</span> — чужие дни только для просмотра';
+    logoutBtn.style.display = 'none';
+  }
+  document.getElementById('markAllBtn').style.display = isOrganizer() ? '' : 'none';
+  document.getElementById('boardHint').textContent = isOrganizer()
+    ? 'Режим организатора: можно править всех.'
+    : 'Чужие дни защищены. Полный доступ — в режиме организатора.';
+  document.getElementById('topbarSub').textContent =
+    state.participants.length + ' игроков · ' + raidDays() + ' дней · старт ' + formatDate(state.startDate);
+}
+
+function formatDate(iso) {
+  try {
+    return new Date(iso + 'T00:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  } catch (e) { return iso; }
 }
 
 function renderHero() {
@@ -496,102 +980,161 @@ function renderHero() {
     const s = currentStreak(p);
     if (s > maxStreak) maxStreak = s;
   });
-  const maxDone = DAYS * state.participants.length;
-  const pct = maxDone ? Math.round(totalDone / maxDone * 100) : 0;
+  const maxDone = raidDays() * Math.max(1, state.participants.length);
+  const pct = Math.round(totalDone / maxDone * 100);
+  const dayNum = raidDayNumber();
 
-  document.getElementById('heroValue').textContent = `${pct}% · ${totalDone} / ${maxDone} дней`;
+  document.getElementById('heroValue').textContent = pct + '% · ' + totalDone + ' / ' + maxDone + ' дней';
   document.getElementById('heroFill').style.width = pct + '%';
   document.getElementById('teamLevel').textContent = 'Lv. ' + levelOf(teamXp);
   document.getElementById('teamXp').textContent = teamXp;
   document.getElementById('teamStreak').textContent = maxStreak;
 
-  if (pct === 100 && totalDone > 0 && !state._confetti100) {
-    state._confetti100 = true;
-    saveState();
-    setTimeout(() => confetti(60), 300);
+  let cal = '';
+  if (isBeforeStart()) cal = 'Рейд ещё не начался · старт ' + formatDate(state.startDate);
+  else if (isRaidFinished()) cal = 'Рейд завершён · ' + raidDays() + ' дней позади';
+  else cal = 'День ' + dayNum + ' из ' + raidDays() + ' · осталось ' + daysLeft();
+  document.getElementById('heroCalendar').textContent = cal;
+}
+
+function renderAlert() {
+  const el = document.getElementById('todayAlert');
+  const text = document.getElementById('todayAlertText');
+  const btn = document.getElementById('todayAlertBtn');
+  if (isBeforeStart() || isRaidFinished()) {
+    el.classList.remove('show');
+    return;
+  }
+  const today = todayIndex();
+  const marked = state.participants.filter(p => p.days[today] >= 1).length;
+  if (marked === 0) {
+    text.textContent = 'Сегодня ещё никто не отметился. Самое время открыть книгу.';
+    el.classList.add('show');
+  } else if (marked < state.participants.length) {
+    text.textContent = 'Сегодня отметились ' + marked + ' из ' + state.participants.length + '. Есть кто ещё?';
+    el.classList.add('show');
+  } else {
+    el.classList.remove('show');
+  }
+  btn.style.display = currentPlayer() ? '' : 'none';
+}
+
+function renderMeCard() {
+  const card = document.getElementById('meCard');
+  const p = currentPlayer();
+  if (!p) { card.classList.remove('show'); return; }
+  card.classList.add('show');
+  const idx = playerIndex(p);
+  const bg = AVATAR_COLORS[idx % AVATAR_COLORS.length];
+  document.getElementById('meAvatar').style.background = bg;
+  document.getElementById('meAvatar').textContent = getInitials(p.name);
+  document.getElementById('meName').textContent = p.name;
+  document.getElementById('meSub').textContent = p.book ? ('📖 ' + p.book) : 'Укажите книгу и цель ниже';
+  document.getElementById('meDays').textContent = readCount(p);
+  document.getElementById('meStreak').textContent = currentStreak(p);
+  document.getElementById('meXp').textContent = xpOf(p);
+  document.getElementById('meBookPct').textContent = bookPct(p) + '%';
+  document.getElementById('meBookFill').style.width = bookPct(p) + '%';
+  document.getElementById('meBookTitle').value = p.book || '';
+  document.getElementById('meBookGoal').value = p.bookGoal || '';
+  document.getElementById('meBookRead').value = p.bookRead || '';
+
+  const today = todayIndex();
+  const meta = p.dayMeta[today] || { pages: 0, note: '' };
+  document.getElementById('meTodayPages').value = meta.pages || '';
+  document.getElementById('meTodayNote').value = meta.note || '';
+  const btn = document.getElementById('meMarkBtn');
+  if (p.days[today] === 1) {
+    btn.textContent = '✓ Уже отмечено · обновить';
+  } else if (p.days[today] === 2) {
+    btn.textContent = 'День заморожен';
+  } else {
+    btn.textContent = '✓ Читал сегодня';
   }
 }
 
-function renderQuests() {
-  const today = todayIndex();
-  const teamDoneToday = state.participants.filter(p => p.days[today] === 1).length;
-  const maxStreak = Math.max(0, ...state.participants.map(currentStreak));
-  const halfDone = state.participants.filter(p => readCount(p) >= 15).length;
+function renderQuestsDate() {
+  const d = new Date();
+  document.getElementById('questsDate').textContent =
+    d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+}
 
-  const quests = [
-    { icon: '📖', title: 'Читаем сегодня', desc: 'Хотя бы один игрок читал вслух', xp: 10, done: teamDoneToday >= 1 },
-    { icon: '⚡', title: 'Серия 3 дня', desc: 'У кого-то серия ≥ 3 дней', xp: 20, done: maxStreak >= 3 },
-    { icon: '📚', title: 'Половина пути', desc: 'Игрок с 15+ днями чтения', xp: 30, done: halfDone >= 1 }
-  ];
-
-  document.getElementById('questsGrid').innerHTML = quests.map(q => `
-    <div class="quest ${q.done ? 'done' : ''}">
-      <div class="quest-icon">${q.done ? '✅' : q.icon}</div>
-      <div style="flex:1;min-width:0">
-        <div class="quest-title">${q.title}</div>
-        <div class="quest-desc">${q.desc}</div>
+function renderQuests(quests) {
+  if (!quests) quests = getQuestDefs();
+  document.getElementById('questsGrid').innerHTML = quests.map(q => {
+    const claimed = !!state.claimedTeamQuests[q.id];
+    const done = q.done;
+    return `
+      <div class="quest ${done ? 'done' : ''}">
+        <div class="quest-icon">${done ? '✅' : '🎯'}</div>
+        <div style="flex:1;min-width:0">
+          <div class="quest-title">${escapeHtml(q.title)}</div>
+          <div class="quest-desc">${done ? (claimed ? 'XP начислен каждому' : 'Выполнено') : 'Ещё не выполнено'}</div>
+        </div>
+        <div class="quest-xp">${done ? (claimed ? '✓ +' + q.xp : '+' + q.xp + ' XP') : '+' + q.xp + ' XP'}</div>
       </div>
-      <div class="quest-xp">${q.done ? '✓' : '+' + q.xp + ' XP'}</div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function renderDuel() {
-  const ranked = state.participants
-    .map((p, idx) => ({ p, idx, score: last7Count(p) }))
-    .sort((a, b) => b.score - a.score || a.idx - b.idx);
-  const L = ranked[0], R = ranked[1];
-  if (!L || !R) return;
-
-  const bgL = AVATAR_COLORS[L.idx % AVATAR_COLORS.length];
-  const bgR = AVATAR_COLORS[R.idx % AVATAR_COLORS.length];
-
-  const avL = document.getElementById('duelAvL');
-  avL.style.background = bgL; avL.textContent = getInitials(L.p.name);
-  document.getElementById('duelNameL').textContent = L.p.name;
-  document.getElementById('duelScoreL').textContent = L.score + ' дней';
-
-  const avR = document.getElementById('duelAvR');
-  avR.style.background = bgR; avR.textContent = getInitials(R.p.name);
-  document.getElementById('duelNameR').textContent = R.p.name;
-  document.getElementById('duelScoreR').textContent = R.score + ' дней';
-
-  const max = Math.max(1, L.score, R.score);
-  document.getElementById('duelBarL').style.width = (L.score / max * 100) + '%';
-  document.getElementById('duelBarR').style.width = (R.score / max * 100) + '%';
-}
-
-function badgesFor(p) {
-  const rc = readCount(p);
-  const bs = bestStreak(p);
-  const cs = currentStreak(p);
-  const b = [];
-  if (rc === DAYS) b.push({ t: '🏁 Финишёр', c: 'gold' });
-  if (bs >= 7) b.push({ t: '🔥 Неделя', c: 'fire' });
-  if (cs >= 3) b.push({ t: '⚡ Серия ' + cs, c: 'fire' });
-  if (rc >= 15) b.push({ t: '📚 Половина', c: 'green' });
-  if (p.days.some(v => v === 2)) b.push({ t: '❄️ Заморозка', c: 'blue' });
-  if (!b.length) b.push({ t: '🌱 Старт', c: '' });
-  return b;
+  document.getElementById('duelWeekLabel').textContent = state.duel.weekKey || 'неделя';
+  const list = document.getElementById('duelList');
+  if (!state.duel.pairs || !state.duel.pairs.length) {
+    list.innerHTML = '<div style="opacity:.7;font-size:13px">Добавьте хотя бы 2 игроков для дуэлей</div>';
+    return;
+  }
+  list.innerHTML = state.duel.pairs.map(pair => {
+    const a = state.participants.find(p => p.id === pair[0]);
+    const b = state.participants.find(p => p.id === pair[1]);
+    if (!a) return '';
+    if (!b) {
+      return `<div class="duel-pair"><div class="duel-name">${escapeHtml(a.name)} — без пары на этой неделе</div></div>`;
+    }
+    const ai = playerIndex(a), bi = playerIndex(b);
+    const as = last7Count(a), bs = last7Count(b);
+    const max = Math.max(1, as, bs);
+    return `
+      <div class="duel-pair">
+        <div class="duel-row">
+          <div class="duel-player">
+            <div class="duel-avatar" style="background:${AVATAR_COLORS[ai % AVATAR_COLORS.length]}">${getInitials(a.name)}</div>
+            <div><div class="duel-name">${escapeHtml(a.name)}</div><div class="duel-score">${as} дней</div></div>
+          </div>
+          <div class="duel-vs">VS</div>
+          <div class="duel-player right">
+            <div><div class="duel-name">${escapeHtml(b.name)}</div><div class="duel-score">${bs} дней</div></div>
+            <div class="duel-avatar" style="background:${AVATAR_COLORS[bi % AVATAR_COLORS.length]}">${getInitials(b.name)}</div>
+          </div>
+        </div>
+        <div class="duel-bar">
+          <div class="duel-bar-left" style="width:${as / max * 100}%"></div>
+          <div class="duel-bar-right" style="width:${bs / max * 100}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 function renderPlayers() {
   const ranked = state.participants
-    .map((p, idx) => ({ p, idx, rc: readCount(p), pct: Math.round(readCount(p) / DAYS * 100), xp: xpOf(p) }))
-    .sort((a, b) => b.rc - a.rc || a.idx - b.idx);
+    .map((p, idx) => ({ p, idx, rc: readCount(p), pct: Math.round(readCount(p) / raidDays() * 100), xp: xpOf(p) }))
+    .sort((a, b) => b.rc - a.rc || b.xp - a.xp || a.idx - b.idx);
 
   document.getElementById('playersGrid').innerHTML = ranked.map((r, rank) => {
     const bg = AVATAR_COLORS[r.idx % AVATAR_COLORS.length];
     const lvl = levelOf(r.xp);
     const badges = badgesFor(r.p);
     const isLeader = rank === 0 && r.rc > 0;
+    const mine = currentPlayer() && currentPlayer().id === r.p.id;
+    const bp = bookPct(r.p);
     return `
-      <div class="player-card ${isLeader ? 'leader' : ''}" onclick="openProfile('${r.p.id}')">
+      <div class="player-card ${isLeader ? 'leader' : ''} ${mine ? 'mine' : ''}" onclick="openProfile('${r.p.id}')">
         <div class="pc-top">
           <div class="pc-avatar" style="background:${bg}">${getInitials(r.p.name)}</div>
           <div class="pc-info">
-            <div class="pc-name" title="${escapeHtml(r.p.name)}">${escapeHtml(r.p.name)}</div>
-            <div class="pc-book">${r.p.book ? '📖 ' + escapeHtml(r.p.book) : 'Книга не указана'}</div>
+            <div class="pc-name" title="${escapeAttr(r.p.name)}">${escapeHtml(r.p.name)}</div>
+            <div class="pc-book">${r.p.book ? '📖 ' + escapeHtml(r.p.book) + (r.p.bookGoal ? ' · ' + bp + '%' : '') : 'Книга не указана'}</div>
           </div>
           <div class="pc-rank">#${rank + 1}</div>
         </div>
@@ -600,6 +1143,7 @@ function renderPlayers() {
           <span class="pc-xp">Lv. ${lvl} · ${r.xp} XP</span>
         </div>
         <div class="pc-track"><div class="pc-fill ${r.pct === 100 ? 'done' : ''}" style="width:${r.pct}%"></div></div>
+        ${r.p.bookGoal ? `<div class="book-track" style="margin-bottom:8px"><div class="book-fill" style="width:${bp}%"></div></div>` : ''}
         <div class="pc-badges">${badges.map(b => `<span class="badge ${b.c}">${b.t}</span>`).join('')}</div>
       </div>
     `;
@@ -609,12 +1153,15 @@ function renderPlayers() {
 function renderHeatmap() {
   const el = document.getElementById('heatmap');
   el.innerHTML = '';
-  for (let d = 0; d < DAYS; d++) {
+  el.style.gridTemplateColumns = 'repeat(' + Math.min(15, raidDays()) + ',1fr)';
+  const today = todayIndex();
+  for (let d = 0; d < raidDays(); d++) {
     let c = 0;
     state.participants.forEach(p => { if (p.days[d] >= 1) c++; });
+    const level = Math.min(7, c);
     const cell = document.createElement('div');
-    cell.className = 'heat-cell';
-    cell.dataset.level = String(c);
+    cell.className = 'heat-cell' + (d === today && !isBeforeStart() && !isRaidFinished() ? ' today' : '');
+    cell.dataset.level = String(level);
     cell.title = 'День ' + (d + 1) + ': ' + c + ' из ' + state.participants.length;
     el.appendChild(cell);
   }
@@ -625,18 +1172,19 @@ function renderBarChart() {
   el.innerHTML = '';
   let maxC = 1;
   const counts = [];
-  for (let d = 0; d < DAYS; d++) {
+  const today = todayIndex();
+  for (let d = 0; d < raidDays(); d++) {
     let c = 0;
     state.participants.forEach(p => { if (p.days[d] >= 1) c++; });
     counts.push(c);
     if (c > maxC) maxC = c;
   }
-  for (let d = 0; d < DAYS; d++) {
+  for (let d = 0; d < raidDays(); d++) {
     const wrap = document.createElement('div');
     wrap.className = 'bar-wrap';
     wrap.title = 'День ' + (d + 1) + ': ' + counts[d];
     const bar = document.createElement('div');
-    bar.className = 'bar';
+    bar.className = 'bar' + (d === today ? ' today' : '');
     bar.style.height = (counts[d] / maxC * 100) + '%';
     const lbl = document.createElement('div');
     lbl.className = 'bar-label';
@@ -651,13 +1199,15 @@ function renderTable() {
   const headerRow = document.getElementById('headerRow');
   const tableBody = document.getElementById('tableBody');
   const footerRow = document.getElementById('footerRow');
+  const today = todayIndex();
+  const n = raidDays();
 
-  // Rebuild header
   headerRow.innerHTML = '<th class="col-name">Игрок</th>';
-  for (let d = 1; d <= DAYS; d++) {
+  for (let d = 1; d <= n; d++) {
     const th = document.createElement('th');
     th.textContent = String(d);
     th.title = 'День ' + d;
+    if (d - 1 === today) th.className = 'today-col';
     headerRow.appendChild(th);
   }
   const scaleTh = document.createElement('th');
@@ -665,11 +1215,10 @@ function renderTable() {
   scaleTh.textContent = 'Прогресс';
   headerRow.appendChild(scaleTh);
 
-  // Rebuild footer
-  footerRow.innerHTML = '<td class="col-name">Активных в день (из 7)</td>';
-  for (let d = 0; d < DAYS; d++) {
+  footerRow.innerHTML = '<td class="col-name">Активных в день (из ' + state.participants.length + ')</td>';
+  for (let d = 0; d < n; d++) {
     const td = document.createElement('td');
-    td.className = 'day-summary';
+    td.className = 'day-summary' + (d === today ? ' today-col' : '');
     td.id = 'daySum-' + d;
     td.textContent = '0';
     footerRow.appendChild(td);
@@ -677,13 +1226,13 @@ function renderTable() {
   const footScale = document.createElement('td');
   footScale.className = 'col-scale';
   footScale.id = 'footScaleSummary';
-  footScale.innerHTML = '<span class="scale-days">Всего: 0 из 210</span>';
+  footScale.innerHTML = '<span class="scale-days">Всего: 0</span>';
   footerRow.appendChild(footScale);
 
-  // Rebuild body
   tableBody.innerHTML = '';
   state.participants.forEach((p, pIdx) => {
     const bg = AVATAR_COLORS[pIdx % AVATAR_COLORS.length];
+    const editable = canEditPlayer(p);
     const tr = document.createElement('tr');
 
     const nameTd = document.createElement('td');
@@ -698,34 +1247,40 @@ function renderTable() {
     inp.type = 'text';
     inp.className = 'field-input';
     inp.value = p.name;
-    inp.addEventListener('input', e => {
-      state.participants[pIdx].name = e.target.value;
-      av.textContent = getInitials(e.target.value);
-      saveState();
-      renderHero();
-      renderPlayers();
-    });
+    inp.disabled = !isOrganizer();
+    if (isOrganizer()) {
+      inp.addEventListener('change', e => {
+        state.participants[pIdx].name = e.target.value.trim() || state.participants[pIdx].name;
+        saveState();
+        renderAll();
+      });
+    }
     pWrap.appendChild(av);
     pWrap.appendChild(inp);
     nameTd.appendChild(pWrap);
     tr.appendChild(nameTd);
 
-    for (let d = 0; d < DAYS; d++) {
+    for (let d = 0; d < n; d++) {
       const td = document.createElement('td');
       const val = p.days[d];
-      td.className = 'day-cell' + (val === 1 ? ' checked' : '') + (val === 2 ? ' frozen' : '');
+      td.className = 'day-cell' + (val === 1 ? ' checked' : '') + (val === 2 ? ' frozen' : '') + (d === today ? ' today-col' : '');
       const label = document.createElement('label');
-      label.className = 'check-label';
-      label.title = 'День ' + (d + 1);
+      label.className = 'check-label' + (editable ? '' : ' locked');
+      label.title = 'День ' + (d + 1) + (editable ? '' : ' · чужой день');
       const cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.checked = val === 1;
+      cb.disabled = !editable;
       cb.setAttribute('aria-label', 'День ' + (d + 1) + ', ' + p.name);
       cb.addEventListener('change', e => {
+        if (!canEditPlayer(state.participants[pIdx])) {
+          e.target.checked = val === 1;
+          toast('Это чужой день. Войдите как этот игрок или организатор.', 'warn');
+          return;
+        }
         if (state.participants[pIdx].days[d] === 2) {
-          // can't toggle frozen via checkbox
           e.target.checked = false;
-          toast('Этот день заморожен. Откройте профиль, чтобы снять заморозку.', 'warn');
+          toast('День заморожен. Снимите заморозку в профиле.', 'warn');
           return;
         }
         state.participants[pIdx].days[d] = e.target.checked ? 1 : 0;
@@ -743,100 +1298,95 @@ function renderTable() {
 
     const scaleTd = document.createElement('td');
     scaleTd.className = 'col-scale';
+    const rc = readCount(p);
+    const pct = Math.round(rc / n * 100);
     scaleTd.innerHTML = `
       <div class="scale-header">
-        <span class="scale-pct" id="pctText-${pIdx}">0%</span>
-        <span class="scale-days" id="daysText-${pIdx}">0 / ${DAYS}</span>
+        <span class="scale-pct ${pct === 100 ? 'complete' : ''}">${pct}%</span>
+        <span class="scale-days">${rc} / ${n}</span>
       </div>
-      <div class="scale-track"><div class="scale-fill" id="barFill-${pIdx}"></div></div>
+      <div class="scale-track"><div class="scale-fill ${pct === 100 ? 'complete' : ''}" style="width:${pct}%"></div></div>
     `;
     tr.appendChild(scaleTd);
     tableBody.appendChild(tr);
   });
 
-  updateTableStats();
-}
-
-function updateTableStats() {
   let totalDone = 0;
-  state.participants.forEach((p, idx) => {
-    const rc = readCount(p);
-    const dc = doneCount(p);
-    totalDone += dc;
-    const pct = Math.round(rc / DAYS * 100);
-    const pctEl = document.getElementById('pctText-' + idx);
-    const daysEl = document.getElementById('daysText-' + idx);
-    const fillEl = document.getElementById('barFill-' + idx);
-    if (pctEl) { pctEl.textContent = pct + '%'; pctEl.classList.toggle('complete', pct === 100); }
-    if (daysEl) daysEl.textContent = rc + ' / ' + DAYS;
-    if (fillEl) { fillEl.style.width = pct + '%'; fillEl.classList.toggle('complete', pct === 100); }
-  });
-  for (let d = 0; d < DAYS; d++) {
+  state.participants.forEach(p => { totalDone += doneCount(p); });
+  for (let d = 0; d < n; d++) {
     let c = 0;
     state.participants.forEach(p => { if (p.days[d] >= 1) c++; });
     const el = document.getElementById('daySum-' + d);
     if (el) {
       el.textContent = String(c);
-      el.classList.toggle('full', c === state.participants.length);
+      el.classList.toggle('full', c === state.participants.length && state.participants.length > 0);
     }
   }
-  const maxDone = DAYS * state.participants.length;
-  const overall = maxDone ? Math.round(totalDone / maxDone * 100) : 0;
+  const maxDone = n * Math.max(1, state.participants.length);
+  const overall = Math.round(totalDone / maxDone * 100);
   const fs = document.getElementById('footScaleSummary');
   if (fs) fs.innerHTML = '<span class="scale-days">Всего: ' + totalDone + ' из ' + maxDone + ' (' + overall + '%)</span>';
 }
 
-// ---------- Profile modal ----------
 function openProfile(id) {
   const p = state.participants.find(x => x.id === id);
   if (!p) return;
-  const idx = state.participants.indexOf(p);
+  const idx = playerIndex(p);
   const bg = AVATAR_COLORS[idx % AVATAR_COLORS.length];
+  const editable = canEditPlayer(p);
   const rc = readCount(p);
   const xp = xpOf(p);
   const cs = currentStreak(p);
   const bs = bestStreak(p);
+  const today = todayIndex();
 
   const daysHtml = p.days.map((v, d) => {
-    const isCurrentWeek = weekOfDay(d) === weekOfDay(todayIndex());
-    const canFreeze = v === 0 && isCurrentWeek && freezeAvailableFor(p, d);
-    let icon = '';
+    const isCurrentWeek = weekOfDay(d) === weekOfDay(today);
+    const canFreeze = editable && v === 0 && isCurrentWeek && freezeAvailableFor(p, d);
     let title = 'День ' + (d + 1) + ': ';
-    if (v === 1) { title += 'прочитано (клик — снять)'; icon = ''; }
-    else if (v === 2) { title += 'заморожен (клик — снять заморозку)'; }
-    else { title += 'пропуск' + (canFreeze ? ' — можно заморозить' : (isCurrentWeek ? ' — заморозка недоступна' : '')); }
-    return `<div class="profile-day" data-state="${v}" title="${title}" onclick="toggleDayFromProfile('${p.id}', ${d})">${d + 1}</div>`;
+    if (v === 1) title += 'прочитано';
+    else if (v === 2) title += 'заморожен';
+    else title += 'пропуск' + (canFreeze ? ' — можно заморозить' : '');
+    const click = editable ? `onclick="toggleDayFromProfile('${p.id}', ${d})"` : '';
+    return `<div class="profile-day ${d === today ? 'today' : ''}" data-state="${v}" title="${title}" ${click}>${d + 1}</div>`;
   }).join('');
+
+  const badgeHtml = Object.values(p.earnedBadges || {}).map(t => `<span class="badge">${escapeHtml(t)}</span>`).join('') || '<span class="badge">🌱 Старт</span>';
 
   document.getElementById('profileBody').innerHTML = `
     <div class="profile-info">
       <div class="profile-avatar" style="background:${bg}">${getInitials(p.name)}</div>
       <div style="flex:1;min-width:0">
         <input class="profile-name-input" value="${escapeAttr(p.name)}" maxlength="40"
-          onchange="renameParticipant('${p.id}', this.value)">
-        <input class="profile-book-input" value="${escapeAttr(p.book)}" maxlength="60"
+          ${editable ? `onchange="renameParticipant('${p.id}', this.value)"` : 'disabled'}>
+        <input class="profile-book-input" value="${escapeAttr(p.book)}" maxlength="80"
           placeholder="Что читает (книга, автор)"
-          onchange="setBook('${p.id}', this.value)">
+          ${editable ? `onchange="setBook('${p.id}', this.value)"` : 'disabled'}>
       </div>
     </div>
+    ${isOrganizer() ? `<div class="profile-hint">Личный код: <span class="code-box">${escapeHtml(p.code)}</span></div>` : ''}
     <div class="profile-stats">
       <div class="profile-stat"><div class="val">${rc}</div><div class="lbl">дней</div></div>
       <div class="profile-stat"><div class="val">${cs}</div><div class="lbl">серия</div></div>
       <div class="profile-stat"><div class="val">${bs}</div><div class="lbl">рекорд</div></div>
     </div>
-    <div class="profile-stats" style="grid-template-columns:1fr 1fr">
+    <div class="profile-stats" style="grid-template-columns:1fr 1fr 1fr">
       <div class="profile-stat"><div class="val">${xp}</div><div class="lbl">XP · Lv. ${levelOf(xp)}</div></div>
-      <div class="profile-stat"><div class="val">${Math.round(rc / DAYS * 100)}%</div><div class="lbl">прогресс</div></div>
+      <div class="profile-stat"><div class="val">${Math.round(rc / raidDays() * 100)}%</div><div class="lbl">дни</div></div>
+      <div class="profile-stat"><div class="val">${bookPct(p)}%</div><div class="lbl">книга</div></div>
     </div>
+    <div class="achievements" style="margin-bottom:14px">${badgeHtml}</div>
     <div class="profile-days">${daysHtml}</div>
     <div class="profile-legend">
       <span><i style="background:#10b981"></i> прочитано</span>
       <span><i style="background:#eef2ff;border:1px solid #818cf8"></i> заморожен</span>
       <span><i style="background:#fff;border:1px solid #e2e8f0"></i> пропуск</span>
+      <span><i style="background:#fff;border:2px solid #f59e0b"></i> сегодня</span>
     </div>
-    <div class="profile-hint">❄️ <b>Заморозка</b> — 1 раз в неделю на игрока. Спасает серию, если был пропуск. Нажмите на пропущенный день в текущей неделе, чтобы заморозить.</div>
+    <div class="profile-hint">${editable
+      ? '❄️ Заморозка — 1 раз в неделю. Нажмите на пропуск текущей недели, чтобы спасти серию.'
+      : 'Только просмотр. Чтобы править — войдите как этот игрок или организатор.'}</div>
   `;
-
   document.getElementById('profileModal').classList.add('open');
 }
 
@@ -846,43 +1396,36 @@ function closeProfile() {
 
 function toggleDayFromProfile(id, dayIndex) {
   const p = state.participants.find(x => x.id === id);
-  if (!p) return;
+  if (!p || !canEditPlayer(p)) {
+    toast('Нет доступа к чужим отметкам', 'warn');
+    return;
+  }
   const v = p.days[dayIndex];
-
   if (v === 1) {
     p.days[dayIndex] = 0;
-    saveState();
-    renderAll();
-    openProfile(id);
-    return;
-  }
-  if (v === 2) {
+  } else if (v === 2) {
     p.days[dayIndex] = 0;
-    saveState();
-    renderAll();
-    openProfile(id);
     toast('Заморозка снята', 'info');
-    return;
+  } else {
+    if (weekOfDay(dayIndex) !== weekOfDay(todayIndex())) {
+      toast('Заморозить можно только день из текущей недели', 'warn');
+      return;
+    }
+    if (!freezeAvailableFor(p, dayIndex)) {
+      toast('На этой неделе заморозка уже использована', 'warn');
+      return;
+    }
+    p.days[dayIndex] = 2;
+    toast('❄️ Серия спасена!', 'success');
   }
-  // v === 0
-  if (weekOfDay(dayIndex) !== weekOfDay(todayIndex())) {
-    toast('Заморозить можно только день из текущей недели', 'warn');
-    return;
-  }
-  if (!freezeAvailableFor(p, dayIndex)) {
-    toast('На этой неделе заморозка уже использована', 'warn');
-    return;
-  }
-  p.days[dayIndex] = 2;
   saveState();
   renderAll();
   openProfile(id);
-  toast('❄️ Серия спасена!', 'success');
 }
 
 function renameParticipant(id, name) {
   const p = state.participants.find(x => x.id === id);
-  if (!p) return;
+  if (!p || !canEditPlayer(p)) return;
   p.name = name.trim() || p.name;
   saveState();
   renderAll();
@@ -891,36 +1434,249 @@ function renameParticipant(id, name) {
 
 function setBook(id, book) {
   const p = state.participants.find(x => x.id === id);
-  if (!p) return;
+  if (!p || !canEditPlayer(p)) return;
   p.book = book.trim();
   saveState();
-  renderPlayers();
+  renderAll();
   openProfile(id);
 }
 
-// ---------- Table actions ----------
+function updateMyBook() {
+  const p = currentPlayer();
+  if (!p) return;
+  p.book = document.getElementById('meBookTitle').value.trim();
+  p.bookGoal = Math.max(0, Number(document.getElementById('meBookGoal').value) || 0);
+  p.bookRead = Math.max(0, Number(document.getElementById('meBookRead').value) || 0);
+  saveState();
+  renderAll();
+}
+
+function markMyselfToday() {
+  const p = currentPlayer();
+  if (!p) { toast('Сначала войдите как игрок', 'warn'); openLogin(); return; }
+  if (isBeforeStart()) { toast('Рейд ещё не начался', 'warn'); return; }
+  if (isRaidFinished()) { toast('Рейд уже завершён', 'warn'); return; }
+  const t = todayIndex();
+  if (p.days[t] === 2) { toast('День заморожен', 'warn'); return; }
+  const pages = Math.max(0, Number(document.getElementById('meTodayPages').value) || 0);
+  const note = document.getElementById('meTodayNote').value.trim();
+  const prevPages = (p.dayMeta[t] && p.dayMeta[t].pages) || 0;
+  p.days[t] = 1;
+  p.dayMeta[t] = { pages, note };
+  if (pages > prevPages) p.bookRead = Math.max(0, (p.bookRead || 0) + (pages - prevPages));
+  saveState();
+  renderAll();
+  toast('Отмечено за сегодня' + (pages ? (' · ' + pages + ' стр.') : ''), 'success');
+}
+
+function freezeMyselfToday() {
+  const p = currentPlayer();
+  if (!p) { toast('Сначала войдите как игрок', 'warn'); return; }
+  const t = todayIndex();
+  if (p.days[t] === 1) { toast('Сегодня уже отмечено чтение', 'warn'); return; }
+  if (p.days[t] === 2) { toast('Уже заморожено', 'info'); return; }
+  if (!freezeAvailableFor(p, t)) { toast('Заморозка на этой неделе уже использована', 'warn'); return; }
+  p.days[t] = 2;
+  saveState();
+  renderAll();
+  toast('❄️ Серия спасена!', 'success');
+}
+
+function quickMarkSelf() {
+  if (!currentPlayer()) { openLogin(); return; }
+  markMyselfToday();
+}
+
 function markTodayAll() {
+  if (!isOrganizer()) { toast('Только организатор', 'warn'); return; }
   const t = todayIndex();
   let changed = false;
   state.participants.forEach(p => {
     if (p.days[t] === 0) { p.days[t] = 1; changed = true; }
   });
-  if (!changed) {
-    toast('Все уже отмечены на сегодня', 'info');
-    return;
-  }
+  if (!changed) { toast('Все уже отмечены на сегодня', 'info'); return; }
   saveState();
   renderAll();
   toast('✓ Все отмечены за сегодня', 'success');
 }
 
-// ---------- Export / import ----------
+function openLogin() {
+  const sel = document.getElementById('loginPlayer');
+  sel.innerHTML = state.participants.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+  document.getElementById('loginCode').value = '';
+  document.getElementById('loginModal').classList.add('open');
+  setTimeout(() => document.getElementById('loginCode').focus(), 50);
+}
+
+function closeLogin() {
+  document.getElementById('loginModal').classList.remove('open');
+}
+
+function submitLogin() {
+  const id = document.getElementById('loginPlayer').value;
+  const code = document.getElementById('loginCode').value.trim();
+  const p = state.participants.find(x => x.id === id);
+  if (!p) { toast('Игрок не найден', 'error'); return; }
+  if (code !== p.code) { toast('Неверный код', 'error'); return; }
+  session = { role: 'player', playerId: p.id };
+  saveSession();
+  closeLogin();
+  renderAll();
+  toast('Вы вошли как ' + p.name, 'success');
+}
+
+function enterOrganizer() {
+  const pass = prompt('Код организатора (по умолчанию 0000):', '');
+  if (pass === null) return;
+  if (pass !== '0000' && pass !== 'орган') {
+    toast('Неверный код организатора', 'error');
+    return;
+  }
+  session = { role: 'organizer', playerId: null };
+  saveSession();
+  renderAll();
+  toast('Режим организатора', 'success');
+}
+
+function logoutIdentity() {
+  session = { role: 'guest', playerId: null };
+  saveSession();
+  renderAll();
+  toast('Вы вышли', 'info');
+}
+
+function openSettings() {
+  if (!isOrganizer()) {
+    toast('Настройки доступны организатору. Нажмите «Режим организатора».', 'warn');
+    enterOrganizer();
+    if (!isOrganizer()) return;
+  }
+  document.getElementById('setStartDate').value = state.startDate;
+  document.getElementById('setDays').value = String(state.days);
+  window.editingRoster = state.participants.map(p => ({ ...p }));
+  renderRosterEditor();
+  document.getElementById('settingsModal').classList.add('open');
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('open');
+  window.editingRoster = null;
+}
+
+function renderRosterEditor() {
+  const list = document.getElementById('rosterList');
+  if (!window.editingRoster) return;
+  list.innerHTML = window.editingRoster.map((p, i) => `
+    <div class="roster-row">
+      <input value="${escapeAttr(p.name)}" onchange="window.editingRoster[${i}].name=this.value">
+      <span class="code">${escapeHtml(p.code)}</span>
+      <button class="btn" type="button" onclick="regenCode(${i})">Код</button>
+      <button class="btn btn-danger" type="button" onclick="removePlayer(${i})" ${window.editingRoster.length <= 1 ? 'disabled' : ''}>✕</button>
+    </div>
+  `).join('');
+}
+
+function regenCode(i) {
+  if (!window.editingRoster) return;
+  window.editingRoster[i].code = makeCode();
+  renderRosterEditor();
+}
+
+function addPlayer() {
+  if (!window.editingRoster) return;
+  if (window.editingRoster.length >= 20) { toast('Максимум 20 игроков', 'warn'); return; }
+  const n = Number(document.getElementById('setDays').value) || state.days;
+  const p = {
+    id: makeId(),
+    name: 'Игрок ' + (window.editingRoster.length + 1),
+    code: makeCode(),
+    book: '',
+    bookGoal: 0,
+    bookRead: 0,
+    days: Array(n).fill(0),
+    dayMeta: emptyDayMeta(n),
+    bonusXp: 0,
+    claimedQuests: {},
+    earnedBadges: {}
+  };
+  window.editingRoster.push(p);
+  renderRosterEditor();
+}
+
+function removePlayer(i) {
+  if (!window.editingRoster || window.editingRoster.length <= 1) return;
+  window.editingRoster.splice(i, 1);
+  renderRosterEditor();
+}
+
+function saveSettings() {
+  if (!isOrganizer() || !window.editingRoster) return;
+  const newDays = Number(document.getElementById('setDays').value);
+  const newStart = document.getElementById('setStartDate').value;
+  if (!ALLOWED_DAYS.includes(newDays)) { toast('Некорректная длина', 'error'); return; }
+  if (!newStart) { toast('Укажите дату старта', 'error'); return; }
+
+  state.startDate = newStart;
+  state.days = newDays;
+  state.participants = window.editingRoster.map((p, i) => migrateParticipant(p, i, newDays));
+  state.duel = { weekKey: '', pairs: [] };
+  state.finaleShown = false;
+  ensureDuels();
+  saveState();
+  closeSettings();
+  renderAll();
+  toast('Настройки рейда сохранены', 'success');
+}
+
+function maybeShowFinale() {
+  if (!isRaidFinished() || state.finaleShown) return;
+  state.finaleShown = true;
+  saveState();
+  showFinale();
+  confetti(80);
+}
+
+function showFinale() {
+  const ranked = [...state.participants]
+    .map(p => ({ p, rc: readCount(p), xp: xpOf(p) }))
+    .sort((a, b) => b.rc - a.rc || b.xp - a.xp);
+  const winner = ranked[0];
+  const totalReads = ranked.reduce((s, r) => s + r.rc, 0);
+  const body = document.getElementById('finaleBody');
+  body.innerHTML = `
+    <p style="margin:0 0 8px;color:var(--muted);line-height:1.5">30 дней позади — точнее, ${raidDays()}. Вот итог рейда.</p>
+    <div class="finale-grid">
+      <div class="finale-card"><div class="val">${escapeHtml(winner ? winner.p.name : '—')}</div><div class="lbl">чемпион</div></div>
+      <div class="finale-card"><div class="val">${totalReads}</div><div class="lbl">дней чтения всего</div></div>
+      <div class="finale-card"><div class="val">${ranked.reduce((s, r) => s + r.xp, 0)}</div><div class="lbl">суммарный XP</div></div>
+    </div>
+    <div class="section-head"><h2>Итоговый рейтинг</h2></div>
+    <div class="roster-list">
+      ${ranked.map((r, i) => `
+        <div class="roster-row">
+          <strong style="width:28px">#${i + 1}</strong>
+          <span style="flex:1;font-weight:700">${escapeHtml(r.p.name)}</span>
+          <span class="code">${r.rc}/${raidDays()} · ${r.xp} XP</span>
+        </div>
+      `).join('')}
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px">
+      <button class="btn btn-primary" onclick="closeFinale()">К доске</button>
+    </div>
+  `;
+  document.getElementById('finaleModal').classList.add('open');
+}
+
+function closeFinale() {
+  document.getElementById('finaleModal').classList.remove('open');
+}
+
 function exportJson() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'reading-challenge-' + new Date().toISOString().slice(0,10) + '.json';
+  a.download = 'reading-challenge-' + new Date().toISOString().slice(0, 10) + '.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast('Файл сохранён', 'success');
@@ -933,20 +1689,18 @@ function importJson(event) {
   reader.onload = e => {
     try {
       const p = JSON.parse(e.target.result);
-      if (!p || !Array.isArray(p.participants) || p.participants.length !== 7) {
-        throw new Error('Неверный формат');
-      }
+      if (!p || !Array.isArray(p.participants) || !p.participants.length) throw new Error('Неверный формат');
+      const days = ALLOWED_DAYS.includes(Number(p.days)) ? Number(p.days) : 30;
       state = {
-        startDate: p.startDate || new Date().toISOString().slice(0,10),
-        participants: p.participants.map((x, i) => ({
-          id: x.id || ('p' + (i+1)),
-          name: x.name || ('Игрок ' + (i+1)),
-          book: x.book || '',
-          days: Array.isArray(x.days) && x.days.length === DAYS
-            ? x.days.map(v => v === 1 ? 1 : v === 2 ? 2 : 0)
-            : Array(DAYS).fill(0)
-        }))
+        startDate: p.startDate || new Date().toISOString().slice(0, 10),
+        days,
+        participants: p.participants.map((x, i) => migrateParticipant(x, i, days)),
+        duel: p.duel && typeof p.duel === 'object' ? p.duel : { weekKey: '', pairs: [] },
+        claimedTeamQuests: p.claimedTeamQuests && typeof p.claimedTeamQuests === 'object' ? p.claimedTeamQuests : {},
+        finaleShown: !!p.finaleShown
       };
+      session = { role: 'guest', playerId: null };
+      saveSession();
       saveState();
       renderAll();
       toast('Данные импортированы', 'success');
@@ -958,16 +1712,17 @@ function importJson(event) {
   event.target.value = '';
 }
 
-// ---------- Confirm / reset ----------
 function confirmReset() {
   confirmCallback = () => {
     state = defaultState();
+    session = { role: 'guest', playerId: null };
+    saveSession();
     saveState();
     renderAll();
     toast('Рейд сброшен. Новая игра!', 'success');
   };
   document.getElementById('confirmTitle').textContent = 'Сбросить рейд?';
-  document.getElementById('confirmText').textContent = 'Все отметки, заморозки и книги будут удалены. Отменить не получится.';
+  document.getElementById('confirmText').textContent = 'Все отметки, игроки, книги и коды будут удалены.';
   document.getElementById('confirmModal').classList.add('open');
 }
 
@@ -981,7 +1736,6 @@ document.getElementById('confirmOk').addEventListener('click', () => {
   closeConfirm();
 });
 
-// ---------- Toast ----------
 function toast(msg, type) {
   const c = document.getElementById('toastContainer');
   const el = document.createElement('div');
@@ -994,9 +1748,8 @@ function toast(msg, type) {
   }, 2800);
 }
 
-// ---------- Confetti ----------
 function confetti(count) {
-  const colors = ['#f43f5e','#f59e0b','#10b981','#06b6d4','#6366f1','#ec4899','#facc15'];
+  const colors = ['#f43f5e', '#f59e0b', '#10b981', '#06b6d4', '#6366f1', '#ec4899', '#facc15'];
   for (let i = 0; i < count; i++) {
     const el = document.createElement('div');
     el.className = 'confetti';
@@ -1010,7 +1763,6 @@ function confetti(count) {
   }
 }
 
-// ---------- Escaping ----------
 function escapeHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
@@ -1020,7 +1772,34 @@ function escapeAttr(s) {
     .replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-// ---------- Init ----------
+function getQuestDefs() {
+  const today = todayIndex();
+  const teamDoneToday = state.participants.filter(p => p.days[today] === 1).length;
+  const maxStreak = Math.max(0, ...state.participants.map(currentStreak));
+  const halfDone = state.participants.filter(p => readCount(p) >= Math.ceil(raidDays() / 2)).length;
+  const allToday = state.participants.length > 0 && state.participants.every(p => p.days[today] >= 1);
+  return [
+    { id: 'q_today_' + state.startDate + '_' + today, title: 'Читаем сегодня', xp: 10, done: teamDoneToday >= 1 },
+    { id: 'q_streak3', title: 'Серия 3 дня', xp: 20, done: maxStreak >= 3 },
+    { id: 'q_half', title: 'Половина пути', xp: 30, done: halfDone >= 1 },
+    { id: 'q_alltoday_' + state.startDate + '_' + today, title: 'Все сегодня', xp: 25, done: allToday }
+  ];
+}
+
+function claimQuestXp() {
+  const quests = getQuestDefs();
+  let awarded = 0;
+  const newly = [];
+  quests.forEach(q => {
+    if (!q.done || state.claimedTeamQuests[q.id]) return;
+    state.claimedTeamQuests[q.id] = true;
+    state.participants.forEach(p => { p.bonusXp = (p.bonusXp || 0) + q.xp; });
+    awarded += q.xp;
+    newly.push(q.title);
+  });
+  return { quests, awarded, newly };
+}
+
 renderAll();
 </script>
 </body>
