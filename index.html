@@ -184,6 +184,52 @@ body{
 .day-person .nt{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
 .day-person .st{font-size:11px;font-weight:800;margin-left:auto;white-space:nowrap;color:#059669}
 .day-person.miss .st{color:var(--muted)}
+.day-person.risk{opacity:1;border-style:solid;border-color:#fb923c;background:#fff7ed}
+.day-person.risk .st{color:#c2410c}
+
+.rules-strip{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;
+  margin-bottom:16px;
+}
+.rule-chip{
+  background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:10px 12px;
+}
+.rule-chip .t{font-size:12px;font-weight:800;color:#0f172a;margin-bottom:2px}
+.rule-chip .d{font-size:11px;color:var(--muted);font-weight:600;line-height:1.35}
+
+.streak-risk{
+  display:none;margin-bottom:16px;padding:14px 16px;border-radius:16px;
+  background:linear-gradient(135deg,#fff1f2,#fff7ed);border:1px solid #fdba74;color:#9a3412;
+}
+.streak-risk.show{display:block}
+.streak-risk-title{font-size:14px;font-weight:800;margin-bottom:8px}
+.streak-risk-names{display:flex;flex-wrap:wrap;gap:8px}
+.streak-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;
+  background:#fff;border:1px solid #fed7aa;font-size:13px;font-weight:800;cursor:pointer;color:#9a3412;
+}
+.streak-chip:hover{background:#fff7ed;border-color:#fb923c}
+.streak-chip .fire{font-size:14px}
+
+.circle.sunday-ritual{
+  box-shadow:0 0 0 2px rgba(52,211,153,.45),0 18px 40px -20px rgba(16,185,129,.55);
+}
+.circle-ritual{
+  display:none;margin-bottom:12px;padding:10px 12px;border-radius:12px;
+  background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);
+  font-size:12px;font-weight:700;line-height:1.4;color:#a7f3d0;
+}
+.circle.sunday-ritual .circle-ritual{display:block}
+.week-row.need-support{border-color:rgba(251,146,60,.55);background:rgba(251,146,60,.12)}
+.pc-streak{
+  display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;
+  padding:3px 8px;border-radius:999px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;
+  margin-top:4px;
+}
+.pc-streak.safe{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.pc-streak.risk{animation:pulseRisk 1.6s ease-in-out infinite}
+@keyframes pulseRisk{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.evening-ping-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 
 .players-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:22px}
 .player-card{
@@ -408,6 +454,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     </div>
     <div class="topbar-actions">
       <button class="btn btn-primary" onclick="shareBoard()">↗ Поделиться</button>
+      <button class="btn" onclick="copyChatReminder()">💬 В чат</button>
       <button class="btn" onclick="openSettings()">⚙️ Настройки</button>
       <button class="btn btn-danger" onclick="confirmReset()">Сбросить</button>
     </div>
@@ -422,6 +469,13 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     </div>
   </div>
 
+  <div class="rules-strip" id="rulesStrip">
+    <div class="rule-chip"><div class="t">⏱ Минимум 5 минут</div><div class="d">День считается даже за короткое чтение вслух — без «идеального» сеанса.</div></div>
+    <div class="rule-chip"><div class="t">❄️ 1 заморозка в неделю</div><div class="d">Спасает серию при реальном пропуске, но ритм не обесценивает.</div></div>
+    <div class="rule-chip"><div class="t">✏️ Мини-цель дня</div><div class="d">Короткий комментарий: «глава 3», «2 стр.», «читала Маша».</div></div>
+    <div class="rule-chip"><div class="t">📅 Итог в воскресенье</div><div class="d">Смотрите блок недели: кто 7/7, кого поддержать — без стыда.</div></div>
+  </div>
+
   <div class="alert" id="syncAlert" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46">
     <div id="syncAlertText">Режим ПК: изменения сами появятся у всех на сайте.</div>
   </div>
@@ -431,12 +485,21 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     <button class="btn btn-primary" id="todayAlertBtn" onclick="quickMarkSelf()">Отметить себя</button>
   </div>
 
+  <div class="streak-risk" id="streakRisk">
+    <div class="streak-risk-title" id="streakRiskTitle">Серии под угрозой</div>
+    <div class="streak-risk-names" id="streakRiskNames"></div>
+  </div>
+
   <div class="evening-ping" id="eveningPing">
     <div class="evening-ping-head">
       <div class="evening-ping-title" id="eveningPingTitle">Вечерний пинг</div>
       <div class="evening-ping-sub">без штрафов · просто напоминание</div>
     </div>
     <div class="evening-ping-names" id="eveningPingNames"></div>
+    <div class="evening-ping-actions">
+      <button class="btn btn-primary" onclick="copyChatReminder()">💬 Скопировать в чат</button>
+      <button class="btn" onclick="shareBoard()">↗ Только ссылка</button>
+    </div>
   </div>
 
   <section class="day-panel" id="dayPanel">
@@ -501,8 +564,8 @@ tfoot .col-name{background:#f8fafc;color:#334155}
         <input id="meTodayPages" type="number" min="0" max="9999" placeholder="0">
       </div>
       <div class="field">
-        <label>Сегодня: глава / заметка</label>
-        <input id="meTodayNote" maxlength="80" placeholder="Глава 3 / до стр. 40">
+        <label>Мини-цель дня</label>
+        <input id="meTodayNote" maxlength="80" placeholder="глава 3 / 2 стр. / читала Маша">
       </div>
       <div class="field" style="justify-content:flex-end">
         <label>&nbsp;</label>
@@ -517,14 +580,17 @@ tfoot .col-name{background:#f8fafc;color:#334155}
   <div class="section-head"><h2>Ежедневные квесты</h2><span class="hint" id="questsDate"></span></div>
   <div class="quests-grid" id="questsGrid"></div>
 
-  <div class="circle">
+  <div class="circle" id="weekCircle">
     <div class="circle-head">
-      <span>📖 Круг чтения на этой неделе</span>
+      <span id="circleHeadTitle">📖 Круг чтения на этой неделе</span>
       <span id="circleWeekLabel">чтение вслух вместе</span>
+    </div>
+    <div class="circle-ritual" id="circleRitual">
+      Воскресный ритуал: кто набрал 7/7 — молодец. У кого меньше — просто поддержка, без стыда.
     </div>
     <div class="circle-goal">
       <div class="circle-goal-title" id="circleGoalTitle">Цель недели</div>
-      <div class="circle-goal-desc">Итог недели без пар: у каждого — сколько дней из последних 7 уже отмечено.</div>
+      <div class="circle-goal-desc" id="circleGoalDesc">Итог недели без пар: у каждого — сколько дней из последних 7 уже отмечено.</div>
       <div class="circle-track"><div class="circle-fill" id="circleFill"></div></div>
       <div class="circle-meta"><span id="circleMetaLeft">0 / 0 дней</span><span id="circleMetaRight">0%</span></div>
       <div class="week-list" id="weekList"></div>
@@ -1106,6 +1172,17 @@ function currentStreak(p) {
   return s;
 }
 
+function streakAtRisk(p) {
+  if (isBeforeStart() || isRaidFinished()) return 0;
+  const today = todayIndex();
+  if (p.days[today] >= 1) return 0;
+  return currentStreak(p);
+}
+
+function isSundayRitualDay() {
+  return new Date().getDay() === 0;
+}
+
 function bestStreak(p) {
   let best = 0, cur = 0;
   for (let i = 0; i < raidDays(); i++) {
@@ -1256,6 +1333,7 @@ function renderAll() {
   renderIdentity();
   renderHero();
   renderAlert();
+  renderStreakRisk();
   renderEveningPing();
   updateCloudUi(getCloudUrl() ? 'ok' : (isOrganizer() ? 'need-cloud' : 'readonly'));
   renderDayPanel();
@@ -1365,6 +1443,32 @@ function renderAlert() {
   btn.style.display = currentPlayer() ? '' : 'none';
 }
 
+function renderStreakRisk() {
+  const el = document.getElementById('streakRisk');
+  const title = document.getElementById('streakRiskTitle');
+  const names = document.getElementById('streakRiskNames');
+  if (!el || !names) return;
+  if (isBeforeStart() || isRaidFinished()) {
+    el.classList.remove('show');
+    return;
+  }
+  const risks = state.participants
+    .map(p => ({ p, s: streakAtRisk(p) }))
+    .filter(x => x.s > 0)
+    .sort((a, b) => b.s - a.s);
+  if (!risks.length) {
+    el.classList.remove('show');
+    return;
+  }
+  title.textContent = risks.length === 1
+    ? 'Серия под угрозой — отметься сегодня, чтобы не обнулить'
+    : 'Серии под угрозой — отметьтесь сегодня, чтобы не обнулить';
+  names.innerHTML = risks.map(x =>
+    `<button type="button" class="streak-chip" onclick="openProfile('${x.p.id}')"><span class="fire">🔥</span>${escapeHtml(x.p.name)} · ${x.s}</button>`
+  ).join('');
+  el.classList.add('show');
+}
+
 function renderEveningPing() {
   const el = document.getElementById('eveningPing');
   const title = document.getElementById('eveningPingTitle');
@@ -1386,6 +1490,43 @@ function renderEveningPing() {
     `<button type="button" class="ping-chip" onclick="openProfile('${p.id}')"><span class="dot"></span>${escapeHtml(p.name)}</button>`
   ).join('');
   el.classList.add('show');
+}
+
+function buildChatReminder() {
+  const url = location.href.split('#')[0];
+  const dayNum = (!isBeforeStart() && !isRaidFinished()) ? raidDayNumber() : null;
+  const missing = (!isBeforeStart() && !isRaidFinished()) ? unmarkedToday() : [];
+  let msg = '📖 30 дней чтения вслух';
+  if (dayNum) msg += ' · день ' + dayNum;
+  msg += '\n';
+  if (missing.length) {
+    msg += 'Ещё не отметились: ' + missing.map(p => p.name).join(', ') + '.\n';
+    msg += 'Хватит 5 минут — день засчитывается.\n';
+  } else if (dayNum) {
+    msg += 'Сегодня уже все отметились 👏\n';
+  }
+  msg += url;
+  return msg;
+}
+
+async function copyText(text, okToast) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    toast(okToast || 'Скопировано', 'success');
+    return true;
+  } catch (e) {
+    toast('Не удалось скопировать', 'warn');
+    return false;
+  }
 }
 
 function renderMeCard() {
@@ -1494,9 +1635,11 @@ function dayPersonChip(p, idx, status, dayIndex) {
   const pages = meta && meta.pages ? meta.pages : 0;
   let st = 'ещё нет';
   let cls = 'miss';
+  const risk = (status === 'miss') ? streakAtRisk(p) : 0;
   if (status === 'ok') { st = '✓ есть'; cls = ''; }
   else if (status === 'freeze') { st = '❄'; cls = ''; }
   else if (status === 'wait') { st = 'ждём'; cls = 'miss'; }
+  else if (risk > 0) { st = '🔥 ' + risk; cls = 'risk'; }
   const detail = note || (pages ? (pages + ' стр.') : (p.book || ''));
   return `
     <div class="day-person ${cls}" onclick="openProfile('${p.id}')" style="cursor:pointer">
@@ -1515,8 +1658,17 @@ function renderCircle() {
   const max = weekReadMax();
   const pct = Math.round(total / max * 100);
   const win = weekWindow();
+  const sunday = isSundayRitualDay();
+  const circle = document.getElementById('weekCircle');
+  if (circle) circle.classList.toggle('sunday-ritual', sunday);
+  document.getElementById('circleHeadTitle').textContent = sunday
+    ? '🏁 Воскресный итог недели'
+    : '📖 Круг чтения на этой неделе';
   document.getElementById('circleWeekLabel').textContent = weekKeyOf();
-  document.getElementById('circleGoalTitle').textContent = 'Итог недели';
+  document.getElementById('circleGoalTitle').textContent = sunday ? 'Кто сколько из 7' : 'Итог недели';
+  document.getElementById('circleGoalDesc').textContent = sunday
+    ? 'Без пар и без стыда: отметьте успехи 7/7 и мягко поддержите тех, кому неделя далась тяжелее.'
+    : 'Итог недели без пар: у каждого — сколько дней из последних 7 уже отмечено.';
   document.getElementById('circleFill').style.width = pct + '%';
   document.getElementById('circleMetaLeft').textContent = total + ' / ' + max + ' дней у группы';
   document.getElementById('circleMetaRight').textContent = pct + '%';
@@ -1531,10 +1683,11 @@ function renderCircle() {
       const v = r.p.days[d];
       dots.push(`<span class="week-dot ${v === 1 ? 'on' : ''} ${v === 2 ? 'frozen' : ''}" title="День ${d + 1}"></span>`);
     }
+    const needSupport = sunday && r.c < win.span;
     return `
-      <div class="week-row" onclick="openProfile('${r.p.id}')" style="cursor:pointer">
+      <div class="week-row ${needSupport ? 'need-support' : ''}" onclick="openProfile('${r.p.id}')" style="cursor:pointer">
         <div style="min-width:0;flex:1">
-          <div class="name">${escapeHtml(r.p.name)}</div>
+          <div class="name">${escapeHtml(r.p.name)}${r.c >= win.span ? ' · 7/7' : (needSupport ? ' · поддержка' : '')}</div>
           <div class="week-mini">${dots.join('')}</div>
         </div>
         <div class="score ${r.c >= win.span ? 'full' : ''}">${r.c} / ${win.span}</div>
@@ -1560,6 +1713,11 @@ function renderPlayers() {
       ? `<div class="pc-book" title="${escapeAttr(book)}">📖 ${escapeHtml(book)}</div>
          ${r.p.bookGoal ? `<div class="pc-book-meta">${r.p.bookRead || 0} / ${r.p.bookGoal} стр. · ${bp}%</div>` : ''}`
       : `<div class="pc-book empty">Книга / автор не указаны</div>`;
+    const streak = currentStreak(r.p);
+    const risk = streakAtRisk(r.p);
+    const streakHtml = streak > 0
+      ? `<div class="pc-streak ${risk ? 'risk' : 'safe'}">${risk ? '🔥 серия под угрозой · ' + risk : '🔥 серия · ' + streak}</div>`
+      : '';
     return `
       <div class="player-card ${isLeader ? 'leader' : ''} ${mine ? 'mine' : ''}" onclick="openProfile('${r.p.id}')">
         <div class="pc-top">
@@ -1567,6 +1725,7 @@ function renderPlayers() {
           <div class="pc-info">
             <div class="pc-name" title="${escapeAttr(r.p.name)}">${escapeHtml(r.p.name)}</div>
             ${bookHtml}
+            ${streakHtml}
           </div>
           <div class="pc-rank">#${rank + 1}</div>
         </div>
@@ -1959,22 +2118,11 @@ function setTodayNote(id, note) {
 }
 
 async function shareBoard() {
-  const url = location.href.split('#')[0];
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(url);
-    } else {
-      const ta = document.createElement('textarea');
-      ta.value = url;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-    }
-    toast('Ссылка на табло скопирована', 'success');
-  } catch (e) {
-    toast('Не удалось скопировать: ' + url, 'warn');
-  }
+  await copyText(location.href.split('#')[0], 'Ссылка на табло скопирована');
+}
+
+async function copyChatReminder() {
+  await copyText(buildChatReminder(), 'Текст для чата скопирован');
 }
 
 function updateMyBook() {
@@ -2002,7 +2150,11 @@ function markMyselfToday() {
   if (pages > prevPages) p.bookRead = Math.max(0, (p.bookRead || 0) + (pages - prevPages));
   saveState();
   renderAll();
-  toast('Отмечено за сегодня' + (pages ? (' · ' + pages + ' стр.') : ''), 'success');
+  if (!note && !pages) {
+    toast('День засчитан · хватит и 5 минут. Можно дописать мини-цель в профиле.', 'success');
+  } else {
+    toast('Отмечено за сегодня' + (note ? (' · ' + note) : '') + (pages ? (' · ' + pages + ' стр.') : ''), 'success');
+  }
 }
 
 function freezeMyselfToday() {
@@ -2376,6 +2528,7 @@ async function boot() {
   setInterval(() => {
     renderEveningPing();
     renderAlert();
+    renderStreakRisk();
     if (isOrganizer()) return;
     pullCloud(false).then(didChange => { if (didChange) renderAll(); });
   }, 15000);
