@@ -622,12 +622,6 @@ tfoot .col-name{background:#f8fafc;color:#334155}
   <div class="section-head"><h2>Рейтинг игроков</h2><span class="hint">Лидеры сверху · клик — профиль</span></div>
   <div class="players-grid" id="playersGrid"></div>
 
-  <div class="section-head"><h2>Тепловая карта</h2><span class="hint">чем ярче — тем активнее · жёлтая рамка = сегодня</span></div>
-  <div class="heatmap" id="heatmap"></div>
-
-  <div class="section-head"><h2>Активность по дням</h2><span class="hint">сколько человек читало</span></div>
-  <div class="bar-chart" id="barChart"></div>
-
   <div class="board-card desktop-only">
     <div class="board-head">
       <div>
@@ -1455,8 +1449,6 @@ function renderAll() {
   renderCircle();
   renderPlayers();
   renderMobileStandings();
-  renderHeatmap();
-  renderBarChart();
   renderTable();
   renderQuestsDate();
   maybeShowFinale();
@@ -1893,51 +1885,6 @@ function renderMobileStandings() {
       </div>
     `;
   }).join('');
-}
-
-function renderHeatmap() {
-  const el = document.getElementById('heatmap');
-  el.innerHTML = '';
-  el.style.gridTemplateColumns = 'repeat(' + Math.min(15, raidDays()) + ',1fr)';
-  const today = todayIndex();
-  for (let d = 0; d < raidDays(); d++) {
-    let c = 0;
-    state.participants.forEach(p => { if (p.days[d] >= 1) c++; });
-    const level = Math.min(7, c);
-    const cell = document.createElement('div');
-    cell.className = 'heat-cell' + (d === today && !isBeforeStart() && !isRaidFinished() ? ' today' : '');
-    cell.dataset.level = String(level);
-    cell.title = 'День ' + (d + 1) + ': ' + c + ' из ' + state.participants.length;
-    el.appendChild(cell);
-  }
-}
-
-function renderBarChart() {
-  const el = document.getElementById('barChart');
-  el.innerHTML = '';
-  let maxC = 1;
-  const counts = [];
-  const today = todayIndex();
-  for (let d = 0; d < raidDays(); d++) {
-    let c = 0;
-    state.participants.forEach(p => { if (p.days[d] >= 1) c++; });
-    counts.push(c);
-    if (c > maxC) maxC = c;
-  }
-  for (let d = 0; d < raidDays(); d++) {
-    const wrap = document.createElement('div');
-    wrap.className = 'bar-wrap';
-    wrap.title = 'День ' + (d + 1) + ': ' + counts[d];
-    const bar = document.createElement('div');
-    bar.className = 'bar' + (d === today ? ' today' : '');
-    bar.style.height = (counts[d] / maxC * 100) + '%';
-    const lbl = document.createElement('div');
-    lbl.className = 'bar-label';
-    lbl.textContent = d + 1;
-    wrap.appendChild(bar);
-    wrap.appendChild(lbl);
-    el.appendChild(wrap);
-  }
 }
 
 function renderTable() {
