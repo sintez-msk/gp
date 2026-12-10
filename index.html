@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Рейд чтецов</title>
+<title>30 дней чтения книг вслух</title>
 <style>
 :root{
   --bg1:#0f172a;--bg2:#1e1b4b;
@@ -320,11 +320,11 @@ tfoot .col-name{background:#f8fafc;color:#334155}
 
   <div class="topbar">
     <div>
-      <h1>🏆 Рейд чтецов</h1>
+      <h1>📖 30 дней чтения книг вслух</h1>
       <p id="topbarSub">Гибкий состав · личные отметки · книги и цели</p>
     </div>
     <div class="topbar-actions">
-      <button class="btn" onclick="openSettings()">⚙️ Рейд</button>
+      <button class="btn" onclick="openSettings()">⚙️ Настройки</button>
       <button class="btn" onclick="exportJson()">📥 Экспорт</button>
       <button class="btn" onclick="document.getElementById('importFile').click()">📤 Импорт</button>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJson(event)">
@@ -348,7 +348,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
 
   <section class="hero">
     <div class="hero-left">
-      <div class="hero-label">Общий прогресс рейда</div>
+      <div class="hero-label">Общий прогресс</div>
       <div class="hero-value" id="heroValue">0% · 0 / 0 дней</div>
       <div class="hero-sub" id="heroCalendar">День — · осталось —</div>
       <div class="hero-track"><div class="hero-fill" id="heroFill"></div></div>
@@ -509,7 +509,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
 <div class="modal" id="settingsModal" onclick="if(event.target===this)closeSettings()">
   <div class="modal-content wide">
     <div class="modal-head">
-      <h3>Настройки рейда</h3>
+      <h3>Настройки</h3>
       <button class="modal-close" onclick="closeSettings()">✕</button>
     </div>
     <div class="settings-grid">
@@ -518,7 +518,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
         <input type="date" id="setStartDate">
       </div>
       <div class="field">
-        <label>Длина рейда</label>
+        <label>Длительность</label>
         <select id="setDays">
           <option value="14">14 дней</option>
           <option value="21">21 день</option>
@@ -556,7 +556,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
 <div class="modal" id="finaleModal" onclick="if(event.target===this)closeFinale()">
   <div class="modal-content">
     <div class="modal-head">
-      <h3>🏁 Рейд завершён</h3>
+      <h3>🏁 30 дней позади</h3>
       <button class="modal-close" onclick="closeFinale()">✕</button>
     </div>
     <div id="finaleBody"></div>
@@ -1065,8 +1065,8 @@ function renderHero() {
   document.getElementById('teamStreak').textContent = maxStreak;
 
   let cal = '';
-  if (isBeforeStart()) cal = 'Рейд ещё не начался · старт ' + formatDate(state.startDate);
-  else if (isRaidFinished()) cal = 'Рейд завершён · ' + raidDays() + ' дней позади';
+  if (isBeforeStart()) cal = 'Ещё не началось · старт ' + formatDate(state.startDate);
+  else if (isRaidFinished()) cal = 'Завершено · ' + raidDays() + ' дней позади';
   else cal = 'День ' + dayNum + ' из ' + raidDays() + ' · осталось ' + daysLeft();
   document.getElementById('heroCalendar').textContent = cal;
 }
@@ -1541,8 +1541,8 @@ function updateMyBook() {
 function markMyselfToday() {
   const p = currentPlayer();
   if (!p) { toast('Сначала войдите как игрок', 'warn'); openLogin(); return; }
-  if (isBeforeStart()) { toast('Рейд ещё не начался', 'warn'); return; }
-  if (isRaidFinished()) { toast('Рейд уже завершён', 'warn'); return; }
+  if (isBeforeStart()) { toast('Челлендж ещё не начался', 'warn'); return; }
+  if (isRaidFinished()) { toast('Челлендж уже завершён', 'warn'); return; }
   const t = todayIndex();
   if (p.days[t] === 2) { toast('День заморожен', 'warn'); return; }
   const pages = Math.max(0, Number(document.getElementById('meTodayPages').value) || 0);
@@ -1833,7 +1833,7 @@ function showFinale() {
   const totalReads = ranked.reduce((s, r) => s + r.rc, 0);
   const body = document.getElementById('finaleBody');
   body.innerHTML = `
-    <p style="margin:0 0 8px;color:var(--muted);line-height:1.5">30 дней позади — точнее, ${raidDays()}. Вот итог рейда.</p>
+    <p style="margin:0 0 8px;color:var(--muted);line-height:1.5">${raidDays()} дней чтения книг вслух позади. Вот итог.</p>
     <div class="finale-grid">
       <div class="finale-card"><div class="val">${escapeHtml(winner ? winner.p.name : '—')}</div><div class="lbl">чемпион</div></div>
       <div class="finale-card"><div class="val">${totalReads}</div><div class="lbl">дней чтения всего</div></div>
@@ -1909,9 +1909,9 @@ function confirmReset() {
     saveSession();
     saveState();
     renderAll();
-    toast('Рейд сброшен. Новая игра!', 'success');
+    toast('Челлендж сброшен. Можно начать заново!', 'success');
   };
-  document.getElementById('confirmTitle').textContent = 'Сбросить рейд?';
+  document.getElementById('confirmTitle').textContent = 'Сбросить челлендж?';
   document.getElementById('confirmText').textContent = 'Все отметки, игроки, книги и коды будут удалены.';
   document.getElementById('confirmModal').classList.add('open');
 }
