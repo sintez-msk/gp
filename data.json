@@ -1,0 +1,101 @@
+{
+  "startDate": "2026-12-10",
+  "days": 30,
+  "participants": [
+    {
+      "id": "p-anton",
+      "name": "Антон",
+      "code": "1001",
+      "book": "",
+      "bookGoal": 0,
+      "bookRead": 0,
+      "days": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "dayMeta": [],
+      "bonusXp": 0,
+      "claimedQuests": {},
+      "earnedBadges": {}
+    },
+    {
+      "id": "p2",
+      "name": "Игрок 2",
+      "code": "1002",
+      "book": "",
+      "bookGoal": 0,
+      "bookRead": 0,
+      "days": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "dayMeta": [],
+      "bonusXp": 0,
+      "claimedQuests": {},
+      "earnedBadges": {}
+    },
+    {
+      "id": "p3",
+      "name": "Игрок 3",
+      "code": "1003",
+      "book": "",
+      "bookGoal": 0,
+      "bookRead": 0,
+      "days": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "dayMeta": [],
+      "bonusXp": 0,
+      "claimedQuests": {},
+      "earnedBadges": {}
+    },
+    {
+      "id": "p4",
+      "name": "Игрок 4",
+      "code": "1004",
+      "book": "",
+      "bookGoal": 0,
+      "bookRead": 0,
+      "days": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "dayMeta": [],
+      "bonusXp": 0,
+      "claimedQuests": {},
+      "earnedBadges": {}
+    },
+    {
+      "id": "p5",
+      "name": "Игрок 5",
+      "code": "1005",
+      "book": "",
+      "bookGoal": 0,
+      "bookRead": 0,
+      "days": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "dayMeta": [],
+      "bonusXp": 0,
+      "claimedQuests": {},
+      "earnedBadges": {}
+    },
+    {
+      "id": "p6",
+      "name": "Игрок 6",
+      "code": "1006",
+      "book": "",
+      "bookGoal": 0,
+      "bookRead": 0,
+      "days": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "dayMeta": [],
+      "bonusXp": 0,
+      "claimedQuests": {},
+      "earnedBadges": {}
+    },
+    {
+      "id": "p7",
+      "name": "Игрок 7",
+      "code": "1007",
+      "book": "",
+      "bookGoal": 0,
+      "bookRead": 0,
+      "days": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "dayMeta": [],
+      "bonusXp": 0,
+      "claimedQuests": {},
+      "earnedBadges": {}
+    }
+  ],
+  "duel": { "weekKey": "", "pairs": [] },
+  "claimedTeamQuests": {},
+  "finaleShown": false,
+  "orgPassHash": ""
+}

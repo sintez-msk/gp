@@ -349,8 +349,8 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     </div>
   </div>
   <div class="alert" id="cloudAlert" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af">
-    <div id="cloudAlertText">Подключите облако один раз — тогда все увидят одни и те же отметки с телефона и компьютера.</div>
-    <button class="btn btn-primary" onclick="enterOrganizer()">Включить</button>
+    <div id="cloudAlertText">Данные сайта подгружаются автоматически. Чтобы публиковать правки для всех, войдите как организатор и сохраните ключ GitHub один раз.</div>
+    <button class="btn btn-primary" onclick="enterOrganizer()">Войти</button>
   </div>
 
   <div class="alert" id="todayAlert">
@@ -511,7 +511,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
         onkeydown="if(event.key==='Enter'){event.preventDefault();submitOrganizer();}">
     </div>
     <div id="orgTransferHint" style="display:none;margin:0 0 14px;padding:10px 12px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--muted);line-height:1.45">
-      Если облако уже включено — просто войдите с тем же паролем на телефоне. Если нет: Настройки → укажите URL облака (см. cloud/Code.gs).
+      Данные хранятся в файле сайта <b>data.json</b>. На телефоне войдите тем же паролем; чтобы публиковать правки — один раз вставьте ключ GitHub в настройках.
     </div>
     <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
       <button class="btn" onclick="closeOrganizerLogin()">Отмена</button>
@@ -542,20 +542,21 @@ tfoot .col-name{background:#f8fafc;color:#334155}
         </select>
       </div>
     </div>
-    <div class="section-head" style="margin-top:8px"><h2>Облако</h2><span class="hint" id="cloudStatusHint">телефон и компьютер с одними данными</span></div>
+    <div class="section-head" style="margin-top:8px"><h2>Данные на сайте</h2><span class="hint" id="cloudStatusHint">файл data.json</span></div>
     <div class="field" style="margin-bottom:10px">
-      <label>URL веб-приложения Google (Apps Script)</label>
-      <input id="setCloudUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+      <label>Ключ GitHub (только для вас, не для зрителей)</label>
+      <input id="setGhToken" type="password" placeholder="github_pat_… или ghp_…" autocomplete="off">
     </div>
     <p style="margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.45">
-      Схема простая: <b>вы отмечаете</b>, остальные только смотрят. Облако нужно, чтобы у всех был один и тот же экран.
-      Один раз: код из <b>cloud/Code.gs</b> →
-      <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a>
-      → Deploy → Web app → <b>Anyone</b> → URL сюда → Сохранить → «Сохранить в облако».
+      Все видят файл <b>data.json</b> на сайте. Вы отмечаете прогресс → жмёте «Опубликовать на сайт» —
+      и у всех обновляется табло. Ключ нужен один раз на устройстве, с которого публикуете.
+      Создать:
+      <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">fine-grained token</a>
+      → доступ к репозиторию <b>sintez-msk/gp</b> → permission <b>Contents: Read and write</b>.
     </p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-      <button class="btn" type="button" onclick="pullCloud(true)">⬇ Обновить из облака</button>
-      <button class="btn btn-primary" type="button" onclick="pushCloud(true)">⬆ Сохранить в облако</button>
+      <button class="btn" type="button" onclick="pullCloud(true)">⬇ Обновить с сайта</button>
+      <button class="btn btn-primary" type="button" onclick="pushCloud(true)">⬆ Опубликовать на сайт</button>
     </div>
     <div class="section-head" style="margin-top:4px"><h2>Состав</h2><span class="hint" id="rosterCountHint">код нужен для личного входа</span></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
@@ -617,9 +618,11 @@ const XP_RETURN_BONUS = 10;
 const XP_PAGES = 1; // per 10 pages logged today
 const STORAGE_KEY = 'reading_challenge_v4';
 const SESSION_KEY = 'reading_challenge_session_v1';
-const CLOUD_URL_KEY = 'reading_challenge_cloud_url_v1';
-/** После деплоя Apps Script можно прописать URL сюда — тогда подхватится у всех */
-const DEFAULT_CLOUD_URL = '';
+const GH_TOKEN_KEY = 'reading_challenge_gh_token_v1';
+const GH_OWNER = 'sintez-msk';
+const GH_REPO = 'gp';
+const GH_PATH = 'data.json';
+const GH_BRANCH = 'main';
 const AVATAR_COLORS = [
   'linear-gradient(135deg,#4f46e5,#7c3aed)',
   'linear-gradient(135deg,#0284c7,#06b6d4)',
@@ -753,27 +756,16 @@ function saveState() {
   scheduleCloudPush();
 }
 
-function getCloudUrl() {
-  try {
-    const saved = (localStorage.getItem(CLOUD_URL_KEY) || '').trim();
-    if (saved) return saved.replace(/\/$/, '');
-  } catch (e) {}
-  return (DEFAULT_CLOUD_URL || '').trim().replace(/\/$/, '');
+function getGhToken() {
+  try { return (localStorage.getItem(GH_TOKEN_KEY) || '').trim(); } catch (e) { return ''; }
 }
 
-function setCloudUrl(url) {
-  const clean = String(url || '').trim().replace(/\/$/, '');
+function setGhToken(token) {
+  const clean = String(token || '').trim();
   try {
-    if (clean) localStorage.setItem(CLOUD_URL_KEY, clean);
-    else localStorage.removeItem(CLOUD_URL_KEY);
+    if (clean) localStorage.setItem(GH_TOKEN_KEY, clean);
+    else localStorage.removeItem(GH_TOKEN_KEY);
   } catch (e) {}
-}
-
-function parseCloudPayload(data) {
-  if (!data || typeof data !== 'object') return null;
-  if (data.state && Array.isArray(data.state.participants)) return data.state;
-  if (Array.isArray(data.participants)) return data;
-  return null;
 }
 
 function applyCloudState(raw) {
@@ -790,65 +782,110 @@ function applyCloudState(raw) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 
+function siteDataUrls() {
+  const ts = Date.now();
+  return [
+    'data.json?t=' + ts,
+    'https://raw.githubusercontent.com/' + GH_OWNER + '/' + GH_REPO + '/' + GH_BRANCH + '/' + GH_PATH + '?t=' + ts,
+    'https://cdn.jsdelivr.net/gh/' + GH_OWNER + '/' + GH_REPO + '@' + GH_BRANCH + '/' + GH_PATH + '?t=' + ts
+  ];
+}
+
+function toBase64Utf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let binary = '';
+  bytes.forEach(b => { binary += String.fromCharCode(b); });
+  return btoa(binary);
+}
+
 async function pullCloud(showToast) {
-  const url = getCloudUrl();
-  if (!url) {
-    if (showToast) toast('Сначала укажите URL облака в настройках', 'warn');
-    return false;
-  }
   try {
-    const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), {
-      method: 'GET',
-      cache: 'no-store'
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    const raw = parseCloudPayload(data);
-    if (!raw || !raw.participants || !raw.participants.length) {
-      if (showToast) toast('В облаке пока пусто — нажмите «Сохранить в облако»', 'info');
-      updateCloudUi('empty');
+    let raw = null;
+    let lastErr = null;
+    for (const url of siteDataUrls()) {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && Array.isArray(data.participants) && data.participants.length) {
+          raw = data;
+          break;
+        }
+      } catch (e) { lastErr = e; }
+    }
+    if (!raw) {
+      updateCloudUi(getGhToken() ? 'empty' : 'need-token');
+      if (showToast) toast('Пока нет данных на сайте' + (lastErr ? (': ' + lastErr.message) : ''), 'info');
       return false;
     }
     const prev = JSON.stringify(state);
     applyCloudState(raw);
-    updateCloudUi('ok');
-    if (showToast) toast('Данные загружены из облака', 'success');
+    updateCloudUi(getGhToken() ? 'ok' : 'readonly');
+    if (showToast) toast('Данные загружены с сайта', 'success');
     return prev !== JSON.stringify(state);
   } catch (e) {
     updateCloudUi('error');
-    if (showToast) toast('Не удалось читать облако: ' + e.message, 'error');
+    if (showToast) toast('Не удалось загрузить data.json: ' + e.message, 'error');
     return false;
   }
 }
 
 async function pushCloud(showToast) {
-  const url = getCloudUrl();
-  if (!url) {
-    if (showToast) toast('Сначала укажите URL облака в настройках', 'warn');
+  const token = getGhToken();
+  if (!token) {
+    if (showToast) toast('Добавьте ключ GitHub в настройках, чтобы публиковать на сайт', 'warn');
+    updateCloudUi('need-token');
     return false;
   }
   if (cloudBusy) return false;
   cloudBusy = true;
   updateCloudUi('saving');
   try {
-    // text/plain — чтобы не было CORS preflight у Apps Script
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ state: state }),
-      redirect: 'follow'
+    const api = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + GH_PATH;
+    const metaRes = await fetch(api + '?ref=' + GH_BRANCH, {
+      headers: {
+        Authorization: 'Bearer ' + token,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      }
     });
-    const text = await res.text();
-    let parsed = null;
-    try { parsed = JSON.parse(text); } catch (e) {}
-    if (parsed && parsed.ok === false) throw new Error(parsed.error || 'Ошибка облака');
+    let sha;
+    if (metaRes.ok) {
+      const meta = await metaRes.json();
+      sha = meta.sha;
+    } else if (metaRes.status !== 404) {
+      const err = await metaRes.json().catch(() => ({}));
+      throw new Error(err.message || ('HTTP ' + metaRes.status));
+    }
+
+    const body = {
+      message: 'Update challenge board ' + new Date().toISOString().slice(0, 16),
+      content: toBase64Utf8(JSON.stringify(state, null, 2)),
+      branch: GH_BRANCH
+    };
+    if (sha) body.sha = sha;
+
+    const putRes = await fetch(api, {
+      method: 'PUT',
+      headers: {
+        Authorization: 'Bearer ' + token,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      },
+      body: JSON.stringify(body)
+    });
+    if (!putRes.ok) {
+      const err = await putRes.json().catch(() => ({}));
+      throw new Error(err.message || ('HTTP ' + putRes.status));
+    }
     lastCloudPushAt = Date.now();
     updateCloudUi('ok');
-    if (showToast) toast('Сохранено в облако — видно на телефоне и компьютере', 'success');
+    if (showToast) toast('Опубликовано на сайт — все увидят обновление', 'success');
     return true;
   } catch (e) {
     updateCloudUi('error');
-    if (showToast) toast('Не удалось сохранить в облако: ' + e.message, 'error');
+    if (showToast) toast('Не удалось опубликовать: ' + e.message, 'error');
     return false;
   } finally {
     cloudBusy = false;
@@ -856,29 +893,32 @@ async function pushCloud(showToast) {
 }
 
 function scheduleCloudPush() {
-  if (!getCloudUrl()) return;
+  if (!getGhToken() || !isOrganizer()) return;
   clearTimeout(cloudPushTimer);
-  cloudPushTimer = setTimeout(() => { pushCloud(false); }, 800);
+  cloudPushTimer = setTimeout(() => { pushCloud(false); }, 1200);
 }
 
 function updateCloudUi(status) {
   const alert = document.getElementById('cloudAlert');
   const text = document.getElementById('cloudAlertText');
   const hint = document.getElementById('cloudStatusHint');
-  const url = getCloudUrl();
   if (!alert || !text) return;
-  if (!url) {
+
+  if (isOrganizer() && !getGhToken()) {
     alert.classList.add('show');
-    text.textContent = 'Облако не подключено: телефон и компьютер пока с разными данными.';
-    if (hint) hint.textContent = 'не подключено';
+    text.textContent = 'Чтобы ваши отметки видели все на сайте, один раз добавьте ключ GitHub в Настройках.';
+    if (hint) hint.textContent = 'нужен ключ для публикации';
     return;
   }
+
   alert.classList.remove('show');
   if (hint) {
-    if (status === 'saving') hint.textContent = 'сохраняем…';
-    else if (status === 'error') hint.textContent = 'ошибка синхронизации';
-    else if (status === 'empty') hint.textContent = 'облако пустое';
-    else hint.textContent = 'синхронизировано';
+    if (status === 'saving') hint.textContent = 'публикуем…';
+    else if (status === 'error') hint.textContent = 'ошибка публикации';
+    else if (status === 'empty') hint.textContent = 'data.json пуст';
+    else if (status === 'need-token') hint.textContent = 'нужен ключ для публикации';
+    else if (status === 'readonly') hint.textContent = 'просмотр с сайта';
+    else hint.textContent = 'данные на сайте';
   }
 }
 
@@ -1167,7 +1207,7 @@ function renderAll() {
   renderIdentity();
   renderHero();
   renderAlert();
-  updateCloudUi(getCloudUrl() ? 'ok' : '');
+  updateCloudUi(getGhToken() ? 'ok' : (isOrganizer() ? 'need-token' : 'readonly'));
   renderMeCard();
   renderQuests(claim.quests);
   renderCircle();
@@ -1926,10 +1966,10 @@ function openSettings() {
   }
   document.getElementById('setStartDate').value = state.startDate;
   document.getElementById('setDays').value = String(state.days);
-  document.getElementById('setCloudUrl').value = getCloudUrl();
+  document.getElementById('setGhToken').value = getGhToken();
   window.editingRoster = state.participants.map(p => ({ ...p }));
   renderRosterEditor();
-  updateCloudUi(getCloudUrl() ? 'ok' : '');
+  updateCloudUi(getGhToken() ? 'ok' : 'need-token');
   document.getElementById('settingsModal').classList.add('open');
 }
 
@@ -2004,11 +2044,11 @@ function saveSettings() {
   syncRosterInputs();
   const newDays = Number(document.getElementById('setDays').value);
   const newStart = document.getElementById('setStartDate').value;
-  const cloudUrl = document.getElementById('setCloudUrl').value;
+  const ghToken = document.getElementById('setGhToken').value;
   if (!ALLOWED_DAYS.includes(newDays)) { toast('Некорректная длина', 'error'); return; }
   if (!newStart) { toast('Укажите дату старта', 'error'); return; }
 
-  setCloudUrl(cloudUrl);
+  setGhToken(ghToken);
   state.startDate = newStart;
   state.days = newDays;
   state.participants = window.editingRoster.map((p, i) => migrateParticipant(p, i, newDays));
@@ -2018,9 +2058,9 @@ function saveSettings() {
   saveState();
   closeSettings();
   renderAll();
-  updateCloudUi(getCloudUrl() ? 'ok' : '');
-  toast('Сохранено: ' + state.participants.length + ' игроков', 'success');
-  if (getCloudUrl()) pushCloud(true);
+  updateCloudUi(getGhToken() ? 'ok' : 'need-token');
+  toast('Сохранено: ' + state.participants.length + ' участников', 'success');
+  if (getGhToken()) pushCloud(true);
 }
 
 function maybeShowFinale() {
@@ -2200,20 +2240,13 @@ function claimQuestXp() {
 }
 
 async function boot() {
-  updateCloudUi(getCloudUrl() ? 'ok' : '');
-  if (getCloudUrl()) {
-    const ok = await pullCloud(false);
-    if (ok) {
-      // keep existing session if still valid
-      if (session.role === 'organizer' && !currentPlayer()) ensureOrganizerAsAnton();
-    }
-  }
+  updateCloudUi('readonly');
+  const changed = await pullCloud(false);
+  if (changed && session.role === 'organizer' && !currentPlayer()) ensureOrganizerAsAnton();
   renderAll();
-  if (getCloudUrl()) {
-    setInterval(() => {
-      pullCloud(false).then(changed => { if (changed) renderAll(); });
-    }, 45000);
-  }
+  setInterval(() => {
+    pullCloud(false).then(didChange => { if (didChange) renderAll(); });
+  }, 45000);
 }
 
 boot();
