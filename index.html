@@ -272,7 +272,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
 .code-box{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0f172a;color:#f8fafc;padding:8px 12px;border-radius:10px;font-weight:800;letter-spacing:.12em;display:inline-block}
 
 .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-.roster-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.roster-list{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:42vh;overflow-y:auto;padding-right:4px}
 .roster-row{display:flex;gap:8px;align-items:center;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px}
 .roster-row input{flex:1;border:1px solid transparent;background:transparent;font:inherit;font-weight:700;padding:6px}
 .roster-row .code{font-size:11px;font-weight:800;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}
@@ -514,13 +514,13 @@ tfoot .col-name{background:#f8fafc;color:#334155}
         </select>
       </div>
     </div>
-    <div class="section-head" style="margin-top:4px"><h2>Состав</h2><span class="hint">код нужен для личного входа</span></div>
-    <div class="roster-list" id="rosterList"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
-      <button class="btn" onclick="addPlayer()">+ Добавить игрока</button>
+    <div class="section-head" style="margin-top:4px"><h2>Состав</h2><span class="hint" id="rosterCountHint">код нужен для личного входа</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="btn btn-primary" onclick="addPlayer()">+ Добавить игрока</button>
       <button class="btn" onclick="reshuffleDuels(true)">Перемешать дуэли</button>
       <button class="btn" onclick="changeOrgPassword()">Сменить пароль организатора</button>
     </div>
+    <div class="roster-list" id="rosterList"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end">
       <button class="btn" onclick="closeSettings()">Закрыть</button>
       <button class="btn btn-primary" onclick="saveSettings()">Сохранить</button>
@@ -650,7 +650,7 @@ function defaultState() {
   return {
     startDate: new Date().toISOString().slice(0, 10),
     days,
-    participants: Array.from({ length: 5 }, (_, i) => createPlayer('Игрок ' + (i + 1), i, days)),
+    participants: Array.from({ length: 7 }, (_, i) => createPlayer('Игрок ' + (i + 1), i, days)),
     duel: { weekKey: '', pairs: [] },
     claimedTeamQuests: {},
     finaleShown: false,
@@ -1679,12 +1679,22 @@ function closeSettings() {
   window.editingRoster = null;
 }
 
+function syncRosterInputs() {
+  if (!window.editingRoster) return;
+  const inputs = document.querySelectorAll('#rosterList .roster-row input');
+  inputs.forEach((input, i) => {
+    if (window.editingRoster[i]) window.editingRoster[i].name = input.value;
+  });
+}
+
 function renderRosterEditor() {
   const list = document.getElementById('rosterList');
   if (!window.editingRoster) return;
+  const hint = document.getElementById('rosterCountHint');
+  if (hint) hint.textContent = window.editingRoster.length + ' игроков · код для личного входа';
   list.innerHTML = window.editingRoster.map((p, i) => `
     <div class="roster-row">
-      <input value="${escapeAttr(p.name)}" onchange="window.editingRoster[${i}].name=this.value">
+      <input value="${escapeAttr(p.name)}" oninput="window.editingRoster[${i}].name=this.value">
       <span class="code">${escapeHtml(p.code)}</span>
       <button class="btn" type="button" onclick="regenCode(${i})">Код</button>
       <button class="btn btn-danger" type="button" onclick="removePlayer(${i})" ${window.editingRoster.length <= 1 ? 'disabled' : ''}>✕</button>
@@ -1700,7 +1710,8 @@ function regenCode(i) {
 
 function addPlayer() {
   if (!window.editingRoster) return;
-  if (window.editingRoster.length >= 20) { toast('Максимум 20 игроков', 'warn'); return; }
+  syncRosterInputs();
+  if (window.editingRoster.length >= 30) { toast('Максимум 30 игроков', 'warn'); return; }
   const n = Number(document.getElementById('setDays').value) || state.days;
   const p = {
     id: makeId(),
@@ -1717,16 +1728,21 @@ function addPlayer() {
   };
   window.editingRoster.push(p);
   renderRosterEditor();
+  const list = document.getElementById('rosterList');
+  if (list) list.scrollTop = list.scrollHeight;
+  toast('Добавлен: ' + p.name + '. Не забудьте нажать «Сохранить».', 'success');
 }
 
 function removePlayer(i) {
   if (!window.editingRoster || window.editingRoster.length <= 1) return;
+  syncRosterInputs();
   window.editingRoster.splice(i, 1);
   renderRosterEditor();
 }
 
 function saveSettings() {
   if (!isOrganizer() || !window.editingRoster) return;
+  syncRosterInputs();
   const newDays = Number(document.getElementById('setDays').value);
   const newStart = document.getElementById('setStartDate').value;
   if (!ALLOWED_DAYS.includes(newDays)) { toast('Некорректная длина', 'error'); return; }
@@ -1741,7 +1757,7 @@ function saveSettings() {
   saveState();
   closeSettings();
   renderAll();
-  toast('Настройки рейда сохранены', 'success');
+  toast('Сохранено: ' + state.participants.length + ' игроков', 'success');
 }
 
 function maybeShowFinale() {
