@@ -194,10 +194,25 @@ body{
 .pc-book.empty{font-size:12px;font-weight:600;color:var(--muted);font-style:italic}
 .pc-book-meta{font-size:11px;color:var(--muted);font-weight:700;margin-top:2px}
 .pc-rank{font-size:12px;font-weight:800;color:var(--primary);background:#eef2ff;padding:4px 8px;border-radius:8px}
-.pc-stats{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.pc-stats{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;gap:8px}
 .pc-pct{font-size:20px;font-weight:800;color:var(--primary)}
 .pc-pct.done{color:var(--success)}
+.pc-days{font-size:14px;font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums}
+.pc-days span{color:var(--muted);font-weight:700;font-size:12px}
 .pc-xp{font-size:11px;color:var(--muted);font-weight:700}
+
+.mobile-standings{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.ms-row{
+  display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid var(--line);
+  border-radius:14px;padding:10px 12px;cursor:pointer;
+}
+.ms-row .av{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;flex-shrink:0}
+.ms-row .info{flex:1;min-width:0}
+.ms-row .nm{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-row .bk{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-row .cnt{text-align:right;flex-shrink:0}
+.ms-row .cnt .n{font-size:18px;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums;line-height:1}
+.ms-row .cnt .l{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .pc-track{height:10px;background:var(--track);border-radius:999px;overflow:hidden;margin-bottom:8px}
 .pc-fill{height:100%;border-radius:999px;width:0;background:linear-gradient(90deg,#6366f1,#06b6d4);transition:width .35s}
 .pc-fill.done{background:linear-gradient(90deg,#10b981,#059669)}
@@ -516,8 +531,9 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     </table>
   </div>
 
-  <div class="mobile-only" style="margin-bottom:12px">
-    <div class="chip">На телефоне удобнее личная карточка сверху. Полная таблица — на компьютере.</div>
+  <div class="mobile-only">
+    <div class="section-head"><h2>Кто сколько дней читал</h2><span class="hint">из <span id="mobileDaysTotal">30</span></span></div>
+    <div class="mobile-standings" id="mobileStandings"></div>
   </div>
 
 </div>
@@ -1222,6 +1238,7 @@ function renderAll() {
   renderQuests(claim.quests);
   renderCircle();
   renderPlayers();
+  renderMobileStandings();
   renderHeatmap();
   renderBarChart();
   renderTable();
@@ -1496,12 +1513,42 @@ function renderPlayers() {
           <div class="pc-rank">#${rank + 1}</div>
         </div>
         <div class="pc-stats">
+          <div>
+            <div class="pc-days">${r.rc} <span>/ ${raidDays()} дн.</span></div>
+            <div class="pc-xp">Lv. ${lvl} · ${r.xp} XP</div>
+          </div>
           <span class="pc-pct ${r.pct === 100 ? 'done' : ''}">${r.pct}%</span>
-          <span class="pc-xp">Lv. ${lvl} · ${r.xp} XP</span>
         </div>
         <div class="pc-track"><div class="pc-fill ${r.pct === 100 ? 'done' : ''}" style="width:${r.pct}%"></div></div>
         ${r.p.bookGoal ? `<div class="book-track" style="margin-bottom:8px"><div class="book-fill" style="width:${bp}%"></div></div>` : ''}
         <div class="pc-badges">${badges.map(b => `<span class="badge ${b.c}">${b.t}</span>`).join('')}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderMobileStandings() {
+  const el = document.getElementById('mobileStandings');
+  const totalHint = document.getElementById('mobileDaysTotal');
+  if (!el) return;
+  if (totalHint) totalHint.textContent = String(raidDays());
+  const ranked = state.participants
+    .map((p, idx) => ({ p, idx, rc: readCount(p) }))
+    .sort((a, b) => b.rc - a.rc || a.idx - b.idx);
+  el.innerHTML = ranked.map(r => {
+    const bg = AVATAR_COLORS[r.idx % AVATAR_COLORS.length];
+    const book = (r.p.book || '').trim();
+    return `
+      <div class="ms-row" onclick="openProfile('${r.p.id}')">
+        <div class="av" style="background:${bg}">${getInitials(r.p.name)}</div>
+        <div class="info">
+          <div class="nm">${escapeHtml(r.p.name)}</div>
+          <div class="bk">${book ? escapeHtml(book) : 'книга не указана'}</div>
+        </div>
+        <div class="cnt">
+          <div class="n">${r.rc}</div>
+          <div class="l">из ${raidDays()}</div>
+        </div>
       </div>
     `;
   }).join('');
