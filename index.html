@@ -86,6 +86,22 @@ body{
   background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:13px;font-weight:700;
 }
 .alert.show{display:flex}
+.evening-ping{
+  display:none;margin-bottom:16px;padding:14px 16px;border-radius:16px;
+  background:linear-gradient(135deg,#fff7ed,#fef3c7 60%,#ecfeff);
+  border:1px solid #fcd34d;color:#78350f;
+}
+.evening-ping.show{display:block}
+.evening-ping-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.evening-ping-title{font-size:14px;font-weight:800}
+.evening-ping-sub{font-size:12px;font-weight:600;opacity:.85}
+.evening-ping-names{display:flex;flex-wrap:wrap;gap:8px}
+.ping-chip{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:999px;
+  background:#fff;border:1px solid #fde68a;font-size:13px;font-weight:800;cursor:pointer;color:#92400e;
+}
+.ping-chip:hover{border-color:#f59e0b;background:#fffbeb}
+.ping-chip .dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;flex-shrink:0}
 
 .me-card{
   display:none;background:linear-gradient(180deg,#f8fafc,#fff);border:1px solid var(--line);
@@ -413,6 +429,14 @@ tfoot .col-name{background:#f8fafc;color:#334155}
   <div class="alert" id="todayAlert">
     <div id="todayAlertText">Сегодня ещё никто не отметился.</div>
     <button class="btn btn-primary" id="todayAlertBtn" onclick="quickMarkSelf()">Отметить себя</button>
+  </div>
+
+  <div class="evening-ping" id="eveningPing">
+    <div class="evening-ping-head">
+      <div class="evening-ping-title" id="eveningPingTitle">Вечерний пинг</div>
+      <div class="evening-ping-sub">без штрафов · просто напоминание</div>
+    </div>
+    <div class="evening-ping-names" id="eveningPingNames"></div>
   </div>
 
   <section class="day-panel" id="dayPanel">
@@ -1232,6 +1256,7 @@ function renderAll() {
   renderIdentity();
   renderHero();
   renderAlert();
+  renderEveningPing();
   updateCloudUi(getCloudUrl() ? 'ok' : (isOrganizer() ? 'need-cloud' : 'readonly'));
   renderDayPanel();
   renderMeCard();
@@ -1308,6 +1333,15 @@ function renderHero() {
   document.getElementById('heroCalendar').textContent = cal;
 }
 
+function unmarkedToday() {
+  const today = todayIndex();
+  return state.participants.filter(p => !(p.days[today] >= 1));
+}
+
+function isEveningPingHour() {
+  return new Date().getHours() >= 18;
+}
+
 function renderAlert() {
   const el = document.getElementById('todayAlert');
   const text = document.getElementById('todayAlertText');
@@ -1316,18 +1350,42 @@ function renderAlert() {
     el.classList.remove('show');
     return;
   }
-  const today = todayIndex();
-  const marked = state.participants.filter(p => p.days[today] >= 1).length;
-  if (marked === 0) {
+  const missing = unmarkedToday();
+  const marked = state.participants.length - missing.length;
+  if (missing.length === 0) {
+    el.classList.remove('show');
+  } else if (marked === 0) {
     text.textContent = 'Сегодня ещё никто не отметился. Самое время открыть книгу.';
     el.classList.add('show');
-  } else if (marked < state.participants.length) {
-    text.textContent = 'Сегодня отметились ' + marked + ' из ' + state.participants.length + '. Есть кто ещё?';
-    el.classList.add('show');
   } else {
-    el.classList.remove('show');
+    text.textContent = 'Отметились ' + marked + ' из ' + state.participants.length +
+      '. Ещё ждут: ' + missing.map(p => p.name).join(', ') + '.';
+    el.classList.add('show');
   }
   btn.style.display = currentPlayer() ? '' : 'none';
+}
+
+function renderEveningPing() {
+  const el = document.getElementById('eveningPing');
+  const title = document.getElementById('eveningPingTitle');
+  const names = document.getElementById('eveningPingNames');
+  if (!el || !names) return;
+  if (isBeforeStart() || isRaidFinished() || !isEveningPingHour()) {
+    el.classList.remove('show');
+    return;
+  }
+  const missing = unmarkedToday();
+  if (!missing.length) {
+    el.classList.remove('show');
+    return;
+  }
+  title.textContent = missing.length === 1
+    ? 'Вечерний пинг · ещё не отметился 1 человек'
+    : 'Вечерний пинг · ещё не отметились ' + missing.length;
+  names.innerHTML = missing.map(p =>
+    `<button type="button" class="ping-chip" onclick="openProfile('${p.id}')"><span class="dot"></span>${escapeHtml(p.name)}</button>`
+  ).join('');
+  el.classList.add('show');
 }
 
 function renderMeCard() {
