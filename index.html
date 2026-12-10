@@ -464,7 +464,8 @@ tfoot .col-name{background:#f8fafc;color:#334155}
   <div class="identity-bar">
     <div class="who" id="identityWho">Сейчас: <span>просмотр</span> — правки только у организатора</div>
     <div class="identity-actions">
-      <button class="btn btn-primary" id="orgEntryBtn" onclick="enterOrganizer()">Войти как организатор</button>
+      <button class="btn btn-primary" id="playerEntryBtn" onclick="openLogin()">Войти как участник</button>
+      <button class="btn" id="orgEntryBtn" onclick="enterOrganizer()">Войти как организатор</button>
       <button class="btn" id="addPeopleBtn" onclick="openParticipants()" style="display:none">+ Участники</button>
       <button class="btn btn-ghost" id="logoutBtn" style="display:none" onclick="logoutIdentity()">Выйти</button>
     </div>
@@ -1331,25 +1332,34 @@ function renderIdentity() {
   const who = document.getElementById('identityWho');
   const logoutBtn = document.getElementById('logoutBtn');
   const orgBtn = document.getElementById('orgEntryBtn');
+  const playerBtn = document.getElementById('playerEntryBtn');
   const addBtn = document.getElementById('addPeopleBtn');
   const me = currentPlayer();
   if (session.role === 'organizer') {
     who.innerHTML = me
-      ? ('Сейчас: <span>организатор · ' + escapeHtml(me.name) + '</span> — отмечаете на ПК')
-      : 'Сейчас: <span>организатор</span> — отмечаете на ПК';
+      ? ('Сейчас: <span>организатор · ' + escapeHtml(me.name) + '</span> — полный доступ')
+      : 'Сейчас: <span>организатор</span> — полный доступ';
     logoutBtn.style.display = '';
     if (orgBtn) orgBtn.style.display = 'none';
+    if (playerBtn) playerBtn.style.display = 'none';
     if (addBtn) addBtn.style.display = '';
+    document.getElementById('boardHint').textContent = 'Вы организатор: отмечайте дни за всех участников.';
+  } else if (session.role === 'player' && me) {
+    who.innerHTML = 'Сейчас: <span>' + escapeHtml(me.name) + '</span> — можно отметить свой день и книгу';
+    logoutBtn.style.display = '';
+    if (orgBtn) orgBtn.style.display = 'none';
+    if (playerBtn) playerBtn.style.display = 'none';
+    if (addBtn) addBtn.style.display = 'none';
+    document.getElementById('boardHint').textContent = 'Личный режим: меняете только свои отметки. Чужие дни защищены.';
   } else {
-    who.innerHTML = 'Сейчас: <span>просмотр</span> — табло с сайта';
+    who.innerHTML = 'Сейчас: <span>просмотр</span> — войдите под своим именем, чтобы отметить день';
     logoutBtn.style.display = 'none';
     if (orgBtn) orgBtn.style.display = '';
+    if (playerBtn) playerBtn.style.display = '';
     if (addBtn) addBtn.style.display = 'none';
+    document.getElementById('boardHint').textContent = 'Режим просмотра. Участник входит по личному коду, организатор — по паролю.';
   }
   document.getElementById('markAllBtn').style.display = isOrganizer() ? '' : 'none';
-  document.getElementById('boardHint').textContent = isOrganizer()
-    ? 'Вы организатор: отмечайте дни чтения вслух за участников.'
-    : 'Режим просмотра. Отметки вносит организатор.';
   document.getElementById('topbarSub').textContent =
     state.participants.length + ' участников · ' + raidDays() + ' дней · старт ' + formatDate(state.startDate);
 }
