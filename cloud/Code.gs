@@ -1,39 +1,33 @@
-/**
- * Облако для «30 дней чтения книг вслух».
+﻿/**
+ * Облако Google для «30 дней чтения книг вслух»
  *
- * Как включить (один раз):
- * 1. https://script.google.com → Новый проект
- * 2. Удалите код по умолчанию, вставьте этот файл целиком
- * 3. Слева ⚙ Настройки проекта → поставьте галочку
- *    «Показывать файл манифеста appsscript.json» при необходимости
- * 4. Deploy → New deployment → Type: Web app
+ * Установка (один раз, ~3 минуты):
+ * 1. Откройте https://script.google.com
+ * 2. «Новый проект»
+ * 3. Удалите код по умолчанию и вставьте ВЕСЬ этот файл
+ * 4. Deploy → New deployment → тип Web app
  *    - Execute as: Me
  *    - Who has access: Anyone
- * 5. Скопируйте URL вида
- *    https://script.google.com/macros/s/XXXX/exec
- * 6. Вставьте URL в Настройки на сайте → Сохранить
+ * 5. Deploy → скопируйте URL (.../exec)
+ * 6. Пришлите URL в чат или вставьте в Настройки на сайте
  */
 
-function doGet() {
+function doGet(e) {
   const raw = PropertiesService.getScriptProperties().getProperty('STATE');
-  const out = ContentService.createTextOutput(raw || '{}');
-  out.setMimeType(ContentService.MimeType.JSON);
-  return out;
+  return ContentService
+    .createTextOutput(raw || '{}')
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
   try {
-    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (!body || typeof body !== 'object' || !body.state) {
-      return json_({ ok: false, error: 'Нет state' });
+    const text = (e && e.postData && e.postData.contents) || '{}';
+    const body = JSON.parse(text);
+    const payload = body.state || body;
+    if (!payload || !Array.isArray(payload.participants)) {
+      return json_({ ok: false, error: 'Некорректные данные' });
     }
-    if (!body.state.participants || !Array.isArray(body.state.participants)) {
-      return json_({ ok: false, error: 'Некорректный state' });
-    }
-    PropertiesService.getScriptProperties().setProperty(
-      'STATE',
-      JSON.stringify(body.state)
-    );
+    PropertiesService.getScriptProperties().setProperty('STATE', JSON.stringify(payload));
     return json_({ ok: true, updatedAt: new Date().toISOString() });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -41,7 +35,7 @@ function doPost(e) {
 }
 
 function json_(obj) {
-  const out = ContentService.createTextOutput(JSON.stringify(obj));
-  out.setMimeType(ContentService.MimeType.JSON);
-  return out;
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
 }

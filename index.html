@@ -542,11 +542,15 @@ tfoot .col-name{background:#f8fafc;color:#334155}
         </select>
       </div>
     </div>
-    <div class="section-head" style="margin-top:8px"><h2>Как это работает</h2><span class="hint" id="cloudStatusHint">просто</span></div>
+    <div class="section-head" style="margin-top:8px"><h2>Google-облако</h2><span class="hint" id="cloudStatusHint">правки с сайта видят все</span></div>
+    <div class="field" style="margin-bottom:10px">
+      <label>URL веб-приложения Apps Script</label>
+      <input id="setCloudUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+    </div>
     <p style="margin:0 0 14px;font-size:12px;color:var(--muted);line-height:1.45">
-      На ПК дважды нажмите <b>start.bat</b> — откроется панель организатора.
-      Отмечайте дни как обычно: сохранение на общий сайт идёт само.
-      Остальные открывают только ссылку и смотрят.
+      Один раз: код из <b>cloud/Code.gs</b> →
+      <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a>
+      → Deploy → Web app → Anyone → вставьте URL сюда → Сохранить.
     </p>
     <div class="section-head" style="margin-top:4px"><h2>Состав</h2><span class="hint" id="rosterCountHint">имена участников</span></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
@@ -612,6 +616,9 @@ const GH_OWNER = 'sintez-msk';
 const GH_REPO = 'gp';
 const GH_PATH = 'data.json';
 const GH_BRANCH = 'main';
+const CLOUD_URL_KEY = 'reading_challenge_cloud_url_v1';
+/** После деплоя Apps Script вставьте URL сюда — подхватится у всех после публикации сайта */
+const DEFAULT_CLOUD_URL = '';
 const AVATAR_COLORS = [
   'linear-gradient(135deg,#4f46e5,#7c3aed)',
   'linear-gradient(135deg,#0284c7,#06b6d4)',
@@ -631,7 +638,6 @@ let confirmCallback = null;
 window.editingRoster = null;
 let cloudPushTimer = null;
 let cloudBusy = false;
-let pcOrganizerMode = false;
 
 function raidDays() { return (state && state.days) || 30; }
 
@@ -768,42 +774,58 @@ function siteDataUrls() {
   ];
 }
 
-async function detectPcMode() {
+function getCloudUrl() {
   try {
-    const res = await fetch('/api/ping', { cache: 'no-store' });
-    if (!res.ok) return false;
-    const data = await res.json();
-    pcOrganizerMode = !!(data && data.ok);
-  } catch (e) {
-    pcOrganizerMode = false;
-  }
-  return pcOrganizerMode;
+    const saved = (localStorage.getItem(CLOUD_URL_KEY) || '').trim();
+    if (saved) return saved.replace(/\/$/, '');
+  } catch (e) {}
+  return (DEFAULT_CLOUD_URL || '').trim().replace(/\/$/, '');
+}
+
+function setCloudUrl(url) {
+  const clean = String(url || '').trim().replace(/\/$/, '');
+  try {
+    if (clean) localStorage.setItem(CLOUD_URL_KEY, clean);
+    else localStorage.removeItem(CLOUD_URL_KEY);
+  } catch (e) {}
+}
+
+function parseCloudPayload(data) {
+  if (!data || typeof data !== 'object') return null;
+  if (data.state && Array.isArray(data.state.participants)) return data.state;
+  if (Array.isArray(data.participants)) return data;
+  return null;
 }
 
 async function pullCloud(showToast) {
+  const cloudUrl = getCloudUrl();
   try {
     let raw = null;
     let lastErr = null;
-    for (const url of siteDataUrls()) {
+    const urls = cloudUrl
+      ? [cloudUrl + (cloudUrl.includes('?') ? '&' : '?') + 't=' + Date.now()]
+      : siteDataUrls();
+    for (const url of urls) {
       try {
-        const res = await fetch(url, { cache: 'no-store' });
+        const res = await fetch(url, { cache: 'no-store', redirect: 'follow' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        if (data && Array.isArray(data.participants) && data.participants.length) {
-          raw = data;
+        const parsed = parseCloudPayload(data);
+        if (parsed && Array.isArray(parsed.participants) && parsed.participants.length) {
+          raw = parsed;
           break;
         }
       } catch (e) { lastErr = e; }
     }
     if (!raw) {
-      updateCloudUi(pcOrganizerMode ? 'pc' : 'local');
-      if (showToast) toast('На сайте пока нет данных' + (lastErr ? (': ' + lastErr.message) : ''), 'info');
+      updateCloudUi(cloudUrl ? 'empty' : 'need-cloud');
+      if (showToast) toast('Пока нет общих данных' + (lastErr ? (': ' + lastErr.message) : ''), 'info');
       return false;
     }
     const prev = JSON.stringify(state);
     applyCloudState(raw);
-    updateCloudUi(pcOrganizerMode ? 'pc' : 'readonly');
-    if (showToast) toast('Данные загружены с сайта', 'success');
+    updateCloudUi(cloudUrl ? 'ok' : 'readonly');
+    if (showToast) toast('Данные загружены', 'success');
     return prev !== JSON.stringify(state);
   } catch (e) {
     updateCloudUi('error');
@@ -813,25 +835,29 @@ async function pullCloud(showToast) {
 }
 
 async function pushCloud(showToast) {
-  if (!pcOrganizerMode) {
-    if (showToast) toast('Запустите start.bat на ПК — тогда правки увидят все', 'warn');
+  const cloudUrl = getCloudUrl();
+  if (!cloudUrl) {
+    updateCloudUi('need-cloud');
+    if (showToast) toast('Сначала вставьте URL Google Apps Script в настройках', 'warn');
     return false;
   }
   if (cloudBusy) return false;
   cloudBusy = true;
   updateCloudUi('saving');
   try {
-    const res = await fetch('/api/save', {
+    // text/plain — меньше проблем с CORS у Apps Script
+    const res = await fetch(cloudUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(state)
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ state: state }),
+      redirect: 'follow'
     });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
-    updateCloudUi(data.published ? 'pc' : 'local');
-    if (showToast) {
-      toast(data.published ? 'Сохранено — все увидят на сайте' : ('Сохранено локально. Push: ' + (data.message || '')), data.published ? 'success' : 'warn');
-    }
+    const text = await res.text();
+    let data = null;
+    try { data = JSON.parse(text); } catch (e) {}
+    if (data && data.ok === false) throw new Error(data.error || 'Ошибка Google');
+    updateCloudUi('ok');
+    if (showToast) toast('Сохранено в Google — все увидят на сайте', 'success');
     return true;
   } catch (e) {
     updateCloudUi('error');
@@ -843,43 +869,43 @@ async function pushCloud(showToast) {
 }
 
 function scheduleCloudPush() {
-  if (!pcOrganizerMode || !isOrganizer()) return;
+  if (!isOrganizer() || !getCloudUrl()) return;
   clearTimeout(cloudPushTimer);
-  cloudPushTimer = setTimeout(() => { pushCloud(false); }, 700);
+  cloudPushTimer = setTimeout(() => { pushCloud(false); }, 800);
 }
 
 function updateCloudUi(status) {
   const alert = document.getElementById('syncAlert');
   const text = document.getElementById('syncAlertText');
   const hint = document.getElementById('cloudStatusHint');
+  const hasCloud = !!getCloudUrl();
 
   if (alert && text) {
-    if (pcOrganizerMode && isOrganizer()) {
+    if (isOrganizer() && !hasCloud) {
       alert.classList.add('show');
-      text.textContent = status === 'saving'
-        ? 'Сохраняем на сайт…'
-        : 'Режим ПК: изменения сами появятся у всех на сайте.';
-    } else if (!pcOrganizerMode && isOrganizer()) {
-      alert.classList.add('show');
-      text.textContent = 'Чтобы все видели правки, на ПК запустите start.bat и работайте через открывшуюся страницу.';
       alert.style.background = '#fff7ed';
       alert.style.borderColor = '#fed7aa';
       alert.style.color = '#9a3412';
+      text.textContent = 'Подключите Google в Настройках — тогда правки с сайта увидят все.';
+    } else if (isOrganizer() && hasCloud) {
+      alert.classList.add('show');
+      alert.style.background = '#ecfdf5';
+      alert.style.borderColor = '#a7f3d0';
+      alert.style.color = '#065f46';
+      text.textContent = status === 'saving' ? 'Сохраняем в Google…' : 'Google подключён: изменения с сайта видят все.';
     } else {
       alert.classList.remove('show');
-      alert.style.background = '';
-      alert.style.borderColor = '';
-      alert.style.color = '';
     }
   }
 
   if (hint) {
     if (status === 'saving') hint.textContent = 'сохраняем…';
-    else if (status === 'pc') hint.textContent = 'ПК → сайт автоматически';
-    else if (status === 'readonly') hint.textContent = 'просмотр';
+    else if (status === 'ok') hint.textContent = 'Google подключён';
+    else if (status === 'need-cloud') hint.textContent = 'нужен URL Apps Script';
+    else if (status === 'empty') hint.textContent = 'облако пустое';
     else if (status === 'error') hint.textContent = 'ошибка';
-    else if (status === 'local') hint.textContent = 'только этот браузер';
-    else hint.textContent = 'просто';
+    else if (status === 'readonly') hint.textContent = 'просмотр';
+    else hint.textContent = 'правки с сайта видят все';
   }
 }
 
@@ -1168,7 +1194,7 @@ function renderAll() {
   renderIdentity();
   renderHero();
   renderAlert();
-  updateCloudUi(pcOrganizerMode ? 'pc' : (isOrganizer() ? 'local' : 'readonly'));
+  updateCloudUi(getCloudUrl() ? 'ok' : (isOrganizer() ? 'need-cloud' : 'readonly'));
   renderMeCard();
   renderQuests(claim.quests);
   renderCircle();
@@ -1927,9 +1953,10 @@ function openSettings() {
   }
   document.getElementById('setStartDate').value = state.startDate;
   document.getElementById('setDays').value = String(state.days);
+  document.getElementById('setCloudUrl').value = getCloudUrl();
   window.editingRoster = state.participants.map(p => ({ ...p }));
   renderRosterEditor();
-  updateCloudUi(pcOrganizerMode ? 'pc' : 'local');
+  updateCloudUi(getCloudUrl() ? 'ok' : 'need-cloud');
   document.getElementById('settingsModal').classList.add('open');
 }
 
@@ -2007,6 +2034,7 @@ function saveSettings() {
   if (!ALLOWED_DAYS.includes(newDays)) { toast('Некорректная длина', 'error'); return; }
   if (!newStart) { toast('Укажите дату старта', 'error'); return; }
 
+  setCloudUrl(document.getElementById('setCloudUrl').value);
   state.startDate = newStart;
   state.days = newDays;
   state.participants = window.editingRoster.map((p, i) => migrateParticipant(p, i, newDays));
@@ -2016,9 +2044,9 @@ function saveSettings() {
   saveState();
   closeSettings();
   renderAll();
-  updateCloudUi(pcOrganizerMode ? 'pc' : 'local');
+  updateCloudUi(getCloudUrl() ? 'ok' : 'need-cloud');
   toast('Сохранено: ' + state.participants.length + ' участников', 'success');
-  if (pcOrganizerMode) pushCloud(true);
+  if (getCloudUrl()) pushCloud(true);
 }
 
 function maybeShowFinale() {
@@ -2198,13 +2226,11 @@ function claimQuestXp() {
 }
 
 async function boot() {
-  await detectPcMode();
   await pullCloud(false);
-  if (pcOrganizerMode) ensureOrganizerAsAnton();
-  else if (session.role === 'organizer' && !currentPlayer()) ensureOrganizerAsAnton();
+  if (session.role === 'organizer' && !currentPlayer()) ensureOrganizerAsAnton();
   renderAll();
   setInterval(() => {
-    if (pcOrganizerMode || isOrganizer()) return;
+    if (isOrganizer()) return;
     pullCloud(false).then(didChange => { if (didChange) renderAll(); });
   }, 15000);
 }
