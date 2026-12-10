@@ -124,20 +124,26 @@ body{
 .quest-xp{margin-left:auto;font-size:11px;font-weight:800;color:#b45309;background:#fffbeb;border:1px solid #fde68a;padding:3px 8px;border-radius:999px;white-space:nowrap;height:fit-content}
 .quest.done .quest-xp{background:#d1fae5;border-color:#6ee7b7;color:#047857}
 
-.duel{background:linear-gradient(135deg,#111827,#1f2937);border-radius:16px;padding:16px 18px;margin-bottom:22px;color:#e5e7eb}
-.duel-head{display:flex;justify-content:space-between;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.8;margin-bottom:12px;gap:8px;flex-wrap:wrap}
-.duel-list{display:flex;flex-direction:column;gap:12px}
-.duel-pair{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px}
-.duel-row{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:10px}
-.duel-player{display:flex;align-items:center;gap:10px;min-width:0}
-.duel-player.right{justify-content:flex-end;text-align:right}
-.duel-avatar{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0}
-.duel-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.duel-score{font-size:11px;opacity:.7}
-.duel-vs{font-size:12px;font-weight:800;opacity:.6}
-.duel-bar{height:8px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;display:flex}
-.duel-bar-left{background:linear-gradient(90deg,#6366f1,#06b6d4);height:100%;transition:width .35s}
-.duel-bar-right{background:linear-gradient(90deg,#f59e0b,#f43f5e);height:100%;margin-left:auto;transition:width .35s}
+.circle{background:linear-gradient(135deg,#0f172a,#1e293b);border-radius:16px;padding:16px 18px;margin-bottom:22px;color:#e5e7eb}
+.circle-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.85;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.circle-goal{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.circle-goal-title{font-size:14px;font-weight:800;margin-bottom:4px}
+.circle-goal-desc{font-size:12px;opacity:.75;line-height:1.4;margin-bottom:10px}
+.circle-track{height:10px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}
+.circle-fill{height:100%;background:linear-gradient(90deg,#34d399,#06b6d4);border-radius:999px;width:0;transition:width .35s}
+.circle-meta{display:flex;justify-content:space-between;font-size:11px;opacity:.75;margin-top:6px;font-weight:700}
+.circle-list{display:flex;flex-direction:column;gap:10px}
+.circle-pair{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px}
+.circle-row{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:8px}
+.circle-player{display:flex;align-items:center;gap:10px;min-width:0}
+.circle-player.right{justify-content:flex-end;text-align:right}
+.circle-avatar{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0}
+.circle-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.circle-score{font-size:11px;opacity:.7}
+.circle-and{font-size:11px;font-weight:800;opacity:.55;text-transform:uppercase}
+.circle-note{font-size:11px;opacity:.7;line-height:1.35}
+.circle-pair-bar{height:8px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;margin-top:8px}
+.circle-pair-fill{height:100%;background:linear-gradient(90deg,#818cf8,#34d399);border-radius:999px;width:0;transition:width .35s}
 
 .players-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:22px}
 .player-card{
@@ -406,12 +412,19 @@ tfoot .col-name{background:#f8fafc;color:#334155}
   <div class="section-head"><h2>Ежедневные квесты</h2><span class="hint" id="questsDate"></span></div>
   <div class="quests-grid" id="questsGrid"></div>
 
-  <div class="duel">
-    <div class="duel-head">
-      <span>⚔️ Дуэли недели</span>
-      <span id="duelWeekLabel">случайные пары</span>
+  <div class="circle">
+    <div class="circle-head">
+      <span>📖 Круг чтения на этой неделе</span>
+      <span id="circleWeekLabel">чтение вслух вместе</span>
     </div>
-    <div class="duel-list" id="duelList"></div>
+    <div class="circle-goal">
+      <div class="circle-goal-title" id="circleGoalTitle">Цель недели</div>
+      <div class="circle-goal-desc">Не соревнование, а общий ритм: как можно больше дней чтения вслух у всей группы.</div>
+      <div class="circle-track"><div class="circle-fill" id="circleFill"></div></div>
+      <div class="circle-meta"><span id="circleMetaLeft">0 / 0 дней</span><span id="circleMetaRight">0%</span></div>
+    </div>
+    <div class="section-head" style="margin:4px 0 10px"><h2 style="color:rgba(226,232,240,.7)">Пары поддержки</h2><span class="hint" style="color:rgba(226,232,240,.55)">напомнить другу про книгу</span></div>
+    <div class="circle-list" id="circleList"></div>
   </div>
 
   <div class="section-head"><h2>Рейтинг игроков</h2><span class="hint">Лидеры сверху · клик — профиль</span></div>
@@ -517,7 +530,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     <div class="section-head" style="margin-top:4px"><h2>Состав</h2><span class="hint" id="rosterCountHint">код нужен для личного входа</span></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
       <button class="btn btn-primary" onclick="addPlayer()">+ Добавить игрока</button>
-      <button class="btn" onclick="reshuffleDuels(true)">Перемешать дуэли</button>
+      <button class="btn" onclick="reshufflePairs(true)">Новые пары поддержки</button>
       <button class="btn" onclick="changeOrgPassword()">Сменить пароль организатора</button>
     </div>
     <div class="roster-list" id="rosterList"></div>
@@ -876,16 +889,16 @@ function playerIndex(p) {
   return state.participants.findIndex(x => x.id === p.id);
 }
 
-function ensureDuels() {
+function ensurePairs() {
   const key = weekKeyOf();
   const ids = state.participants.map(p => p.id);
   const valid = state.duel && state.duel.weekKey === key && Array.isArray(state.duel.pairs) &&
     state.duel.pairs.every(pair => pair.every(id => ids.includes(id)));
   if (valid && state.duel.pairs.length) return;
-  reshuffleDuels(false);
+  reshufflePairs(false);
 }
 
-function reshuffleDuels(toastMsg) {
+function reshufflePairs(toastMsg) {
   const key = weekKeyOf();
   const ids = state.participants.map(p => p.id);
   const shuffled = [...ids].sort(() => Math.random() - 0.5);
@@ -893,15 +906,25 @@ function reshuffleDuels(toastMsg) {
   for (let i = 0; i + 1 < shuffled.length; i += 2) pairs.push([shuffled[i], shuffled[i + 1]]);
   if (shuffled.length % 2 === 1) {
     const bye = shuffled[shuffled.length - 1];
-    if (pairs.length) pairs[0].push(bye);
+    if (pairs.length) pairs.push([bye]);
     else pairs.push([bye]);
   }
   state.duel = { weekKey: key, pairs };
   saveState();
   if (toastMsg) {
     renderAll();
-    toast('Дуэли недели перемешаны', 'success');
+    toast('Пары поддержки обновлены', 'success');
   }
+}
+
+function weekReadTotal() {
+  let total = 0;
+  state.participants.forEach(p => { total += last7Count(p); });
+  return total;
+}
+
+function weekReadMax() {
+  return Math.max(1, state.participants.length * 7);
 }
 
 function awardBadge(p, key, label) {
@@ -966,7 +989,7 @@ function badgesFor(p) {
 }
 
 function renderAll() {
-  ensureDuels();
+  ensurePairs();
   if (session.role === 'organizer' && !currentPlayer()) {
     ensureOrganizerAsAnton();
   }
@@ -980,7 +1003,7 @@ function renderAll() {
   renderAlert();
   renderMeCard();
   renderQuests(claim.quests);
-  renderDuel();
+  renderCircle();
   renderPlayers();
   renderHeatmap();
   renderBarChart();
@@ -1128,11 +1151,19 @@ function renderQuests(quests) {
   }).join('');
 }
 
-function renderDuel() {
-  document.getElementById('duelWeekLabel').textContent = state.duel.weekKey || 'неделя';
-  const list = document.getElementById('duelList');
+function renderCircle() {
+  const total = weekReadTotal();
+  const max = weekReadMax();
+  const pct = Math.round(total / max * 100);
+  document.getElementById('circleWeekLabel').textContent = state.duel.weekKey || 'эта неделя';
+  document.getElementById('circleGoalTitle').textContent = 'Общий ритм чтения вслух';
+  document.getElementById('circleFill').style.width = pct + '%';
+  document.getElementById('circleMetaLeft').textContent = total + ' / ' + max + ' дней у группы за 7 дней';
+  document.getElementById('circleMetaRight').textContent = pct + '%';
+
+  const list = document.getElementById('circleList');
   if (!state.duel.pairs || !state.duel.pairs.length) {
-    list.innerHTML = '<div style="opacity:.7;font-size:13px">Добавьте хотя бы 2 игроков для дуэлей</div>';
+    list.innerHTML = '<div style="opacity:.7;font-size:13px">Добавьте участников, чтобы собрать пары поддержки</div>';
     return;
   }
   list.innerHTML = state.duel.pairs.map(pair => {
@@ -1140,28 +1171,33 @@ function renderDuel() {
     const b = state.participants.find(p => p.id === pair[1]);
     if (!a) return '';
     if (!b) {
-      return `<div class="duel-pair"><div class="duel-name">${escapeHtml(a.name)} — без пары на этой неделе</div></div>`;
+      const as = last7Count(a);
+      return `<div class="circle-pair">
+        <div class="circle-name">${escapeHtml(a.name)}</div>
+        <div class="circle-note" style="margin-top:6px">На этой неделе без пары — держим ритм сами: ${as} из 7 дней чтения вслух.</div>
+      </div>`;
     }
     const ai = playerIndex(a), bi = playerIndex(b);
     const as = last7Count(a), bs = last7Count(b);
-    const max = Math.max(1, as, bs);
+    const pairTotal = as + bs;
+    const pairMax = 14;
+    const pairPct = Math.round(pairTotal / pairMax * 100);
     return `
-      <div class="duel-pair">
-        <div class="duel-row">
-          <div class="duel-player">
-            <div class="duel-avatar" style="background:${AVATAR_COLORS[ai % AVATAR_COLORS.length]}">${getInitials(a.name)}</div>
-            <div><div class="duel-name">${escapeHtml(a.name)}</div><div class="duel-score">${as} дней</div></div>
+      <div class="circle-pair">
+        <div class="circle-row">
+          <div class="circle-player">
+            <div class="circle-avatar" style="background:${AVATAR_COLORS[ai % AVATAR_COLORS.length]}">${getInitials(a.name)}</div>
+            <div><div class="circle-name">${escapeHtml(a.name)}</div><div class="circle-score">${as} из 7 дней</div></div>
           </div>
-          <div class="duel-vs">VS</div>
-          <div class="duel-player right">
-            <div><div class="duel-name">${escapeHtml(b.name)}</div><div class="duel-score">${bs} дней</div></div>
-            <div class="duel-avatar" style="background:${AVATAR_COLORS[bi % AVATAR_COLORS.length]}">${getInitials(b.name)}</div>
+          <div class="circle-and">и</div>
+          <div class="circle-player right">
+            <div><div class="circle-name">${escapeHtml(b.name)}</div><div class="circle-score">${bs} из 7 дней</div></div>
+            <div class="circle-avatar" style="background:${AVATAR_COLORS[bi % AVATAR_COLORS.length]}">${getInitials(b.name)}</div>
           </div>
         </div>
-        <div class="duel-bar">
-          <div class="duel-bar-left" style="width:${as / max * 100}%"></div>
-          <div class="duel-bar-right" style="width:${bs / max * 100}%"></div>
-        </div>
+        <div class="circle-note">Поддерживаете друг друга: спросить, что читали вслух, и не дать серии оборваться.</div>
+        <div class="circle-pair-bar"><div class="circle-pair-fill" style="width:${pairPct}%"></div></div>
+        <div class="circle-meta"><span>вместе ${pairTotal} / ${pairMax}</span><span>${pairPct}%</span></div>
       </div>
     `;
   }).join('');
@@ -1774,7 +1810,7 @@ function saveSettings() {
   state.participants = window.editingRoster.map((p, i) => migrateParticipant(p, i, newDays));
   state.duel = { weekKey: '', pairs: [] };
   state.finaleShown = false;
-  ensureDuels();
+  ensurePairs();
   saveState();
   closeSettings();
   renderAll();
