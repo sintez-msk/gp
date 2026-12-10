@@ -1546,7 +1546,7 @@ function buildChatReminder() {
   msg += '\n';
   if (missing.length) {
     msg += 'Ещё не отметились: ' + missing.map(p => p.name).join(', ') + '.\n';
-    msg += 'Хватит 5 минут — день засчитывается. Кидайте отчёт + аудио в группу.\n';
+    msg += 'Кидайте отчёт + аудио в группу.\n';
   } else if (dayNum) {
     msg += 'Сегодня уже все отметились 👏\n';
   }
