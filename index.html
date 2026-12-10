@@ -467,22 +467,27 @@ tfoot .col-name{background:#f8fafc;color:#334155}
   </div>
 </div>
 
-<!-- Organizer login -->
+<!-- Organizer login / setup -->
 <div class="modal" id="orgModal" onclick="if(event.target===this)closeOrganizerLogin()">
   <div class="modal-content" style="max-width:420px">
     <div class="modal-head">
-      <h3>Режим организатора</h3>
+      <h3 id="orgModalTitle">Режим организатора</h3>
       <button class="modal-close" onclick="closeOrganizerLogin()">✕</button>
     </div>
-    <div class="field" style="margin-bottom:16px">
-      <label>Код организатора</label>
-      <input id="orgCode" maxlength="20" placeholder="0000" autocomplete="off" inputmode="numeric"
+    <p id="orgModalHint" style="margin:0 0 14px;font-size:12px;color:var(--muted);line-height:1.45"></p>
+    <div class="field" style="margin-bottom:12px">
+      <label id="orgCodeLabel">Пароль</label>
+      <input id="orgCode" type="password" maxlength="64" placeholder="••••••••" autocomplete="current-password"
         onkeydown="if(event.key==='Enter'){event.preventDefault();submitOrganizer();}">
     </div>
-    <p style="margin:0 0 16px;font-size:12px;color:var(--muted);line-height:1.4">Введите код <b>0000</b> и нажмите «Войти».</p>
+    <div class="field" id="orgCodeConfirmWrap" style="margin-bottom:16px;display:none">
+      <label>Повторите пароль</label>
+      <input id="orgCodeConfirm" type="password" maxlength="64" placeholder="••••••••" autocomplete="new-password"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();submitOrganizer();}">
+    </div>
     <div style="display:flex;gap:10px;justify-content:flex-end">
       <button class="btn" onclick="closeOrganizerLogin()">Отмена</button>
-      <button class="btn btn-primary" onclick="submitOrganizer()">Войти</button>
+      <button class="btn btn-primary" id="orgSubmitBtn" onclick="submitOrganizer()">Войти</button>
     </div>
   </div>
 </div>
@@ -514,6 +519,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
       <button class="btn" onclick="addPlayer()">+ Добавить игрока</button>
       <button class="btn" onclick="reshuffleDuels(true)">Перемешать дуэли</button>
+      <button class="btn" onclick="changeOrgPassword()">Сменить пароль организатора</button>
     </div>
     <div style="display:flex;gap:10px;justify-content:flex-end">
       <button class="btn" onclick="closeSettings()">Закрыть</button>
@@ -647,7 +653,8 @@ function defaultState() {
     participants: Array.from({ length: 5 }, (_, i) => createPlayer('Игрок ' + (i + 1), i, days)),
     duel: { weekKey: '', pairs: [] },
     claimedTeamQuests: {},
-    finaleShown: false
+    finaleShown: false,
+    orgPassHash: ''
   };
 }
 
@@ -678,15 +685,15 @@ function loadState() {
     const p = JSON.parse(raw);
     if (!p || !Array.isArray(p.participants) || !p.participants.length) return defaultState();
     const days = ALLOWED_DAYS.includes(Number(p.days)) ? Number(p.days) : 30;
-    const stateObj = {
+    return {
       startDate: p.startDate || new Date().toISOString().slice(0, 10),
       days,
       participants: p.participants.map((x, i) => migrateParticipant(x, i, days)),
       duel: p.duel && typeof p.duel === 'object' ? p.duel : { weekKey: '', pairs: [] },
       claimedTeamQuests: p.claimedTeamQuests && typeof p.claimedTeamQuests === 'object' ? p.claimedTeamQuests : {},
-      finaleShown: !!p.finaleShown
+      finaleShown: !!p.finaleShown,
+      orgPassHash: typeof p.orgPassHash === 'string' ? p.orgPassHash : ''
     };
-    return stateObj;
   } catch (e) {
     return defaultState();
   }
@@ -1546,32 +1553,105 @@ function submitLogin() {
   toast('Вы вошли как ' + p.name, 'success');
 }
 
-function enterOrganizer() {
+let orgModalMode = 'login'; // login | setup | change
+
+async function hashPassword(pass) {
+  const data = new TextEncoder().encode('raid-org::' + String(pass));
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function needsOrgSetup() {
+  return !state.orgPassHash;
+}
+
+function openOrgModal(mode) {
+  orgModalMode = mode;
+  const setupLike = mode === 'setup' || mode === 'change';
+  document.getElementById('orgModalTitle').textContent =
+    mode === 'setup' ? 'Создать пароль организатора' :
+    mode === 'change' ? 'Сменить пароль организатора' :
+    'Режим организатора';
+  document.getElementById('orgModalHint').textContent =
+    mode === 'setup' ? 'Придумайте свой пароль. Он нигде на сайте не показывается — запомните его.' :
+    mode === 'change' ? 'Задайте новый пароль. Старый больше не будет действовать.' :
+    'Введите ваш пароль. Он скрыт и не отображается на сайте.';
+  document.getElementById('orgCodeLabel').textContent = setupLike ? 'Новый пароль' : 'Пароль';
+  document.getElementById('orgSubmitBtn').textContent =
+    mode === 'setup' ? 'Сохранить и войти' :
+    mode === 'change' ? 'Обновить пароль' :
+    'Войти';
+  document.getElementById('orgCodeConfirmWrap').style.display = setupLike ? '' : 'none';
   document.getElementById('orgCode').value = '';
+  document.getElementById('orgCodeConfirm').value = '';
   document.getElementById('orgModal').classList.add('open');
-  setTimeout(() => {
-    const input = document.getElementById('orgCode');
-    input.focus();
-    input.select();
-  }, 50);
+  setTimeout(() => document.getElementById('orgCode').focus(), 50);
+}
+
+function enterOrganizer() {
+  openOrgModal(needsOrgSetup() ? 'setup' : 'login');
 }
 
 function closeOrganizerLogin() {
   document.getElementById('orgModal').classList.remove('open');
+  orgModalMode = 'login';
 }
 
-function submitOrganizer() {
-  const pass = String(document.getElementById('orgCode').value || '').trim();
-  if (pass !== '0000' && pass.toLowerCase() !== 'орган') {
-    toast('Неверный код. Нужно: 0000', 'error');
+async function submitOrganizer() {
+  const pass = String(document.getElementById('orgCode').value || '');
+  if (pass.length < 4) {
+    toast('Пароль слишком короткий (минимум 4 символа)', 'warn');
     document.getElementById('orgCode').focus();
     return;
   }
-  session = { role: 'organizer', playerId: null };
-  saveSession();
-  closeOrganizerLogin();
-  renderAll();
-  toast('Режим организатора включён', 'success');
+
+  try {
+    if (orgModalMode === 'setup' || orgModalMode === 'change') {
+      const confirm = String(document.getElementById('orgCodeConfirm').value || '');
+      if (pass !== confirm) {
+        toast('Пароли не совпадают', 'error');
+        document.getElementById('orgCodeConfirm').focus();
+        return;
+      }
+      if (orgModalMode === 'change' && !isOrganizer()) {
+        toast('Сначала войдите как организатор', 'warn');
+        return;
+      }
+      state.orgPassHash = await hashPassword(pass);
+      saveState();
+      if (orgModalMode === 'setup') {
+        session = { role: 'organizer', playerId: null };
+        saveSession();
+        closeOrganizerLogin();
+        renderAll();
+        toast('Пароль сохранён. Режим организатора включён', 'success');
+      } else {
+        closeOrganizerLogin();
+        toast('Пароль организатора обновлён', 'success');
+      }
+      return;
+    }
+
+    const hash = await hashPassword(pass);
+    if (hash !== state.orgPassHash) {
+      toast('Неверный пароль', 'error');
+      document.getElementById('orgCode').value = '';
+      document.getElementById('orgCode').focus();
+      return;
+    }
+    session = { role: 'organizer', playerId: null };
+    saveSession();
+    closeOrganizerLogin();
+    renderAll();
+    toast('Режим организатора включён', 'success');
+  } catch (e) {
+    toast('Не удалось проверить пароль', 'error');
+  }
+}
+
+function changeOrgPassword() {
+  if (!isOrganizer()) { toast('Сначала войдите как организатор', 'warn'); return; }
+  openOrgModal('change');
 }
 
 function logoutIdentity() {
@@ -1583,7 +1663,7 @@ function logoutIdentity() {
 
 function openSettings() {
   if (!isOrganizer()) {
-    toast('Сначала войдите как организатор (код 0000)', 'warn');
+    toast('Сначала войдите как организатор', 'warn');
     enterOrganizer();
     return;
   }
@@ -1733,7 +1813,8 @@ function importJson(event) {
         participants: p.participants.map((x, i) => migrateParticipant(x, i, days)),
         duel: p.duel && typeof p.duel === 'object' ? p.duel : { weekKey: '', pairs: [] },
         claimedTeamQuests: p.claimedTeamQuests && typeof p.claimedTeamQuests === 'object' ? p.claimedTeamQuests : {},
-        finaleShown: !!p.finaleShown
+        finaleShown: !!p.finaleShown,
+        orgPassHash: typeof p.orgPassHash === 'string' ? p.orgPassHash : ''
       };
       session = { role: 'guest', playerId: null };
       saveSession();
