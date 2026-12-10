@@ -414,10 +414,21 @@ tfoot .col-name{background:#f8fafc;color:#334155}
 .roster-row{display:flex;gap:8px;align-items:center;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px}
 .roster-row input{flex:1;border:1px solid transparent;background:transparent;font:inherit;font-weight:700;padding:6px}
 .roster-row .code{font-size:11px;font-weight:800;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}
-.finale-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:16px 0}
+.finale-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
 .finale-card{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
 .finale-card .val{font-size:22px;font-weight:800;color:var(--primary)}
 .finale-card .lbl{font-size:11px;color:var(--muted);font-weight:700;margin-top:4px}
+.finale-section{margin:18px 0 8px}
+.finale-section h2{margin:0 0 8px;font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.finale-people{display:flex;flex-wrap:wrap;gap:8px}
+.finale-pill{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;
+  background:#fffbeb;border:1px solid #fde68a;font-size:13px;font-weight:800;color:#92400e;
+}
+.finale-pill.steel{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
+.finale-pill.fire{background:#fff7ed;border-color:#fed7aa;color:#c2410c}
+.finale-pill .mini{font-size:11px;font-weight:700;opacity:.8}
+.finale-empty{font-size:13px;color:var(--muted);font-weight:600;padding:4px 0}
 .achievements{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 
 .confetti{position:fixed;top:-10px;width:8px;height:14px;opacity:.95;z-index:9999;pointer-events:none;animation:fall linear forwards}
@@ -468,6 +479,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     <div class="topbar-actions">
       <button class="btn btn-primary" onclick="shareBoard()">↗ Поделиться</button>
       <button class="btn" onclick="copyChatReminder()">💬 В Telegram</button>
+      <button class="btn" id="finaleBtn" onclick="showFinale()" style="display:none">🏁 Итог</button>
       <button class="btn" onclick="openSettings()">⚙️ Настройки</button>
       <button class="btn btn-danger" onclick="confirmReset()">Сбросить</button>
     </div>
@@ -746,9 +758,9 @@ tfoot .col-name{background:#f8fafc;color:#334155}
 
 <!-- Finale -->
 <div class="modal" id="finaleModal" onclick="if(event.target===this)closeFinale()">
-  <div class="modal-content">
+  <div class="modal-content wide">
     <div class="modal-head">
-      <h3>🏁 30 дней позади</h3>
+      <h3 id="finaleTitle">🏁 Челлендж завершён</h3>
       <button class="modal-close" onclick="closeFinale()">✕</button>
     </div>
     <div id="finaleBody"></div>
@@ -1485,6 +1497,8 @@ function renderIdentity() {
     document.getElementById('boardHint').textContent = 'Режим просмотра. Участник входит по личному коду, организатор — по паролю.';
   }
   document.getElementById('markAllBtn').style.display = isOrganizer() ? '' : 'none';
+  const finaleBtn = document.getElementById('finaleBtn');
+  if (finaleBtn) finaleBtn.style.display = isRaidFinished() ? '' : 'none';
   document.getElementById('topbarSub').textContent =
     state.participants.length + ' участников · ' + raidDays() + ' дней · старт ' + formatDate(state.startDate);
 }
@@ -2578,6 +2592,17 @@ function saveSettings() {
   if (getCloudUrl()) pushCloud(true);
 }
 
+function neverBrokeStreak(p) {
+  for (let i = 0; i < raidDays(); i++) {
+    if (isTrueMiss(p, i)) return false;
+  }
+  return true;
+}
+
+function isMagister(p) {
+  return !!(p.earnedBadges && p.earnedBadges.title_legend) || bestStreak(p) >= 30;
+}
+
 function maybeShowFinale() {
   if (!isRaidFinished() || state.finaleShown) return;
   state.finaleShown = true;
@@ -2587,34 +2612,105 @@ function maybeShowFinale() {
 }
 
 function showFinale() {
-  const ranked = [...state.participants]
-    .map(p => ({ p, rc: readCount(p), xp: xpOf(p) }))
-    .sort((a, b) => b.rc - a.rc || b.xp - a.xp);
-  const winner = ranked[0];
+  const ranked = state.participants
+    .map(p => ({
+      p,
+      rc: readCount(p),
+      xp: xpOf(p),
+      bs: bestStreak(p),
+      unbroken: neverBrokeStreak(p),
+      magister: isMagister(p)
+    }))
+    .sort((a, b) => b.rc - a.rc || b.bs - a.bs || b.xp - a.xp);
+
+  const magisters = ranked.filter(r => r.magister);
+  const unbroken = ranked.filter(r => r.unbroken);
+  const byStreak = [...ranked].sort((a, b) => b.bs - a.bs || b.rc - a.rc);
+  const topStreak = byStreak[0] ? byStreak[0].bs : 0;
+  const streakLeaders = byStreak.filter(r => r.bs > 0 && r.bs === topStreak);
   const totalReads = ranked.reduce((s, r) => s + r.rc, 0);
+  const totalXp = ranked.reduce((s, r) => s + r.xp, 0);
+  const winner = ranked[0];
+
+  const titleEl = document.getElementById('finaleTitle');
+  if (titleEl) titleEl.textContent = '🏁 ' + raidDays() + ' дней позади';
+
+  const peoplePills = (list, cls, extra) => list.length
+    ? `<div class="finale-people">${list.map(r =>
+        `<span class="finale-pill ${cls || ''}">${escapeHtml(r.p.name)}${extra ? extra(r) : ''}</span>`
+      ).join('')}</div>`
+    : '<div class="finale-empty">Пока никого — в следующий раз!</div>';
+
   const body = document.getElementById('finaleBody');
   body.innerHTML = `
-    <p style="margin:0 0 8px;color:var(--muted);line-height:1.5">${raidDays()} дней чтения книг вслух позади. Вот итог.</p>
+    <p style="margin:0 0 8px;color:var(--muted);line-height:1.5">
+      ${raidDays()} дней чтения вслух завершены. Магистры, серии и те, кто не сорвался ни разу.
+    </p>
     <div class="finale-grid">
-      <div class="finale-card"><div class="val">${escapeHtml(winner ? winner.p.name : '—')}</div><div class="lbl">чемпион</div></div>
-      <div class="finale-card"><div class="val">${totalReads}</div><div class="lbl">дней чтения всего</div></div>
-      <div class="finale-card"><div class="val">${ranked.reduce((s, r) => s + r.xp, 0)}</div><div class="lbl">суммарный XP</div></div>
+      <div class="finale-card"><div class="val">${escapeHtml(winner ? winner.p.name : '—')}</div><div class="lbl">лидер по дням</div></div>
+      <div class="finale-card"><div class="val">${topStreak}</div><div class="lbl">лучшая серия</div></div>
+      <div class="finale-card"><div class="val">${unbroken.length}</div><div class="lbl">без срывов</div></div>
+      <div class="finale-card"><div class="val">${totalReads}</div><div class="lbl">дней чтения · ${totalXp} XP</div></div>
     </div>
-    <div class="section-head"><h2>Итоговый рейтинг</h2></div>
-    <div class="roster-list">
-      ${ranked.map((r, i) => `
-        <div class="roster-row">
-          <strong style="width:28px">#${i + 1}</strong>
-          <span style="flex:1;font-weight:700">${escapeHtml(r.p.name)}</span>
-          <span class="code">${r.rc}/${raidDays()} · ${r.xp} XP</span>
-        </div>
-      `).join('')}
+
+    <div class="finale-section">
+      <h2>👑 Магистры чтения</h2>
+      ${peoplePills(magisters, '', r => `<span class="mini">· серия ${r.bs}</span>`)}
     </div>
-    <div style="display:flex;justify-content:flex-end;margin-top:12px">
+
+    <div class="finale-section">
+      <h2>🔥 Лучшие серии</h2>
+      <div class="finale-people">
+        ${byStreak.filter(r => r.bs > 0).slice(0, 7).map((r, i) =>
+          `<span class="finale-pill fire">${i === 0 ? '🥇 ' : ''}${escapeHtml(r.p.name)}<span class="mini">· ${r.bs} дн.</span></span>`
+        ).join('') || '<span class="finale-empty">Серий пока нет</span>'}
+      </div>
+      ${streakLeaders.length > 1 ? `<div class="finale-empty" style="margin-top:6px">Рекорд поделили: ${streakLeaders.map(r => escapeHtml(r.p.name)).join(', ')}</div>` : ''}
+    </div>
+
+    <div class="finale-section">
+      <h2>🛡️ Ни разу не сорвались</h2>
+      ${peoplePills(unbroken, 'steel', r => `<span class="mini">· ${r.rc}/${raidDays()}</span>`)}
+    </div>
+
+    <div class="finale-section">
+      <h2>Итоговый рейтинг</h2>
+      <div class="roster-list">
+        ${ranked.map((r, i) => `
+          <div class="roster-row">
+            <strong style="width:28px">#${i + 1}</strong>
+            <span style="flex:1;font-weight:700">${escapeHtml(r.p.name)}${r.magister ? ' 👑' : ''}${r.unbroken ? ' 🛡️' : ''}</span>
+            <span class="code">${r.rc}/${raidDays()} · серия ${r.bs} · ${r.xp} XP</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px">
+      <button class="btn" onclick="copyFinaleSummary()">💬 Итог в Telegram</button>
       <button class="btn btn-primary" onclick="closeFinale()">К доске</button>
     </div>
   `;
   document.getElementById('finaleModal').classList.add('open');
+}
+
+function buildFinaleSummary() {
+  const ranked = state.participants
+    .map(p => ({ p, rc: readCount(p), bs: bestStreak(p), unbroken: neverBrokeStreak(p), magister: isMagister(p) }))
+    .sort((a, b) => b.rc - a.rc || b.bs - a.bs);
+  const magisters = ranked.filter(r => r.magister).map(r => r.p.name);
+  const unbroken = ranked.filter(r => r.unbroken).map(r => r.p.name);
+  const top = [...ranked].sort((a, b) => b.bs - a.bs)[0];
+  let msg = '🏁 Итог: ' + raidDays() + ' дней чтения вслух\n';
+  if (magisters.length) msg += '👑 Магистры: ' + magisters.join(', ') + '\n';
+  if (top && top.bs > 0) msg += '🔥 Лучшая серия: ' + top.p.name + ' · ' + top.bs + ' дн.\n';
+  if (unbroken.length) msg += '🛡️ Без срывов: ' + unbroken.join(', ') + '\n';
+  msg += location.href.split('#')[0];
+  return msg;
+}
+
+async function copyFinaleSummary() {
+  await copyText(buildFinaleSummary(), 'Итог для Telegram скопирован');
 }
 
 function closeFinale() {
