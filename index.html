@@ -349,6 +349,10 @@ tfoot .col-name{background:#f8fafc;color:#334155}
       <button class="btn btn-ghost" id="logoutBtn" style="display:none" onclick="logoutIdentity()">Выйти</button>
     </div>
   </div>
+  <div class="alert" id="cloudAlert" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af">
+    <div id="cloudAlertText">Облако не подключено: телефон и компьютер пока с разными данными.</div>
+    <button class="btn btn-primary" onclick="openSettings()">Подключить облако</button>
+  </div>
 
   <div class="alert" id="todayAlert">
     <div id="todayAlertText">Сегодня ещё никто не отметился.</div>
@@ -508,10 +512,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
         onkeydown="if(event.key==='Enter'){event.preventDefault();submitOrganizer();}">
     </div>
     <div id="orgTransferHint" style="display:none;margin:0 0 14px;padding:10px 12px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--muted);line-height:1.45">
-      Уже вели челлендж на компьютере? На телефоне сначала нажмите <b>Импорт</b> и загрузите JSON-файл с ПК — тогда подойдёт тот же пароль организатора.
-      <div style="margin-top:10px">
-        <button class="btn btn-primary" type="button" style="width:100%" onclick="closeOrganizerLogin();document.getElementById('importFile').click()">📤 Импортировать с компьютера</button>
-      </div>
+      Если облако уже включено — просто войдите с тем же паролем на телефоне. Если нет: Настройки → укажите URL облака (см. cloud/Code.gs).
     </div>
     <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
       <button class="btn" onclick="closeOrganizerLogin()">Отмена</button>
@@ -541,6 +542,21 @@ tfoot .col-name{background:#f8fafc;color:#334155}
           <option value="45">45 дней</option>
         </select>
       </div>
+    </div>
+    <div class="section-head" style="margin-top:8px"><h2>Облако</h2><span class="hint" id="cloudStatusHint">телефон и компьютер с одними данными</span></div>
+    <div class="field" style="margin-bottom:10px">
+      <label>URL веб-приложения Google (Apps Script)</label>
+      <input id="setCloudUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+    </div>
+    <p style="margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.45">
+      Один раз: откройте файл <b>cloud/Code.gs</b> в репозитории → вставьте в
+      <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a>
+      → Deploy → Web app → доступ <b>Anyone</b> → вставьте URL сюда → Сохранить.
+      После этого экспорт/импорт вручную не нужен.
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="btn" type="button" onclick="pullCloud(true)">⬇ Обновить из облака</button>
+      <button class="btn btn-primary" type="button" onclick="pushCloud(true)">⬆ Сохранить в облако</button>
     </div>
     <div class="section-head" style="margin-top:4px"><h2>Состав</h2><span class="hint" id="rosterCountHint">код нужен для личного входа</span></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
@@ -602,6 +618,9 @@ const XP_RETURN_BONUS = 10;
 const XP_PAGES = 1; // per 10 pages logged today
 const STORAGE_KEY = 'reading_challenge_v4';
 const SESSION_KEY = 'reading_challenge_session_v1';
+const CLOUD_URL_KEY = 'reading_challenge_cloud_url_v1';
+/** После деплоя Apps Script можно прописать URL сюда — тогда подхватится у всех */
+const DEFAULT_CLOUD_URL = '';
 const AVATAR_COLORS = [
   'linear-gradient(135deg,#4f46e5,#7c3aed)',
   'linear-gradient(135deg,#0284c7,#06b6d4)',
@@ -619,6 +638,9 @@ let state = loadState();
 let session = loadSession();
 let confirmCallback = null;
 window.editingRoster = null;
+let cloudPushTimer = null;
+let cloudBusy = false;
+let lastCloudPushAt = 0;
 
 function raidDays() { return (state && state.days) || 30; }
 
@@ -729,6 +751,136 @@ function loadState() {
 
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  scheduleCloudPush();
+}
+
+function getCloudUrl() {
+  try {
+    const saved = (localStorage.getItem(CLOUD_URL_KEY) || '').trim();
+    if (saved) return saved.replace(/\/$/, '');
+  } catch (e) {}
+  return (DEFAULT_CLOUD_URL || '').trim().replace(/\/$/, '');
+}
+
+function setCloudUrl(url) {
+  const clean = String(url || '').trim().replace(/\/$/, '');
+  try {
+    if (clean) localStorage.setItem(CLOUD_URL_KEY, clean);
+    else localStorage.removeItem(CLOUD_URL_KEY);
+  } catch (e) {}
+}
+
+function parseCloudPayload(data) {
+  if (!data || typeof data !== 'object') return null;
+  if (data.state && Array.isArray(data.state.participants)) return data.state;
+  if (Array.isArray(data.participants)) return data;
+  return null;
+}
+
+function applyCloudState(raw) {
+  const days = ALLOWED_DAYS.includes(Number(raw.days)) ? Number(raw.days) : 30;
+  state = {
+    startDate: raw.startDate || new Date().toISOString().slice(0, 10),
+    days,
+    participants: raw.participants.map((x, i) => migrateParticipant(x, i, days)),
+    duel: raw.duel && typeof raw.duel === 'object' ? raw.duel : { weekKey: '', pairs: [] },
+    claimedTeamQuests: raw.claimedTeamQuests && typeof raw.claimedTeamQuests === 'object' ? raw.claimedTeamQuests : {},
+    finaleShown: !!raw.finaleShown,
+    orgPassHash: typeof raw.orgPassHash === 'string' ? raw.orgPassHash : ''
+  };
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+async function pullCloud(showToast) {
+  const url = getCloudUrl();
+  if (!url) {
+    if (showToast) toast('Сначала укажите URL облака в настройках', 'warn');
+    return false;
+  }
+  try {
+    const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), {
+      method: 'GET',
+      cache: 'no-store'
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const raw = parseCloudPayload(data);
+    if (!raw || !raw.participants || !raw.participants.length) {
+      if (showToast) toast('В облаке пока пусто — нажмите «Сохранить в облако»', 'info');
+      updateCloudUi('empty');
+      return false;
+    }
+    const prev = JSON.stringify(state);
+    applyCloudState(raw);
+    updateCloudUi('ok');
+    if (showToast) toast('Данные загружены из облака', 'success');
+    return prev !== JSON.stringify(state);
+  } catch (e) {
+    updateCloudUi('error');
+    if (showToast) toast('Не удалось читать облако: ' + e.message, 'error');
+    return false;
+  }
+}
+
+async function pushCloud(showToast) {
+  const url = getCloudUrl();
+  if (!url) {
+    if (showToast) toast('Сначала укажите URL облака в настройках', 'warn');
+    return false;
+  }
+  if (cloudBusy) return false;
+  cloudBusy = true;
+  updateCloudUi('saving');
+  try {
+    // text/plain — чтобы не было CORS preflight у Apps Script
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ state: state }),
+      redirect: 'follow'
+    });
+    const text = await res.text();
+    let parsed = null;
+    try { parsed = JSON.parse(text); } catch (e) {}
+    if (parsed && parsed.ok === false) throw new Error(parsed.error || 'Ошибка облака');
+    lastCloudPushAt = Date.now();
+    updateCloudUi('ok');
+    if (showToast) toast('Сохранено в облако — видно на телефоне и компьютере', 'success');
+    return true;
+  } catch (e) {
+    updateCloudUi('error');
+    if (showToast) toast('Не удалось сохранить в облако: ' + e.message, 'error');
+    return false;
+  } finally {
+    cloudBusy = false;
+  }
+}
+
+function scheduleCloudPush() {
+  if (!getCloudUrl()) return;
+  clearTimeout(cloudPushTimer);
+  cloudPushTimer = setTimeout(() => { pushCloud(false); }, 800);
+}
+
+function updateCloudUi(status) {
+  const alert = document.getElementById('cloudAlert');
+  const text = document.getElementById('cloudAlertText');
+  const hint = document.getElementById('cloudStatusHint');
+  const url = getCloudUrl();
+  if (!alert || !text) return;
+  if (!url) {
+    alert.classList.add('show');
+    text.textContent = 'Облако не подключено: телефон и компьютер пока с разными данными.';
+    if (hint) hint.textContent = 'не подключено';
+    return;
+  }
+  alert.classList.remove('show');
+  if (hint) {
+    if (status === 'saving') hint.textContent = 'сохраняем…';
+    else if (status === 'error') hint.textContent = 'ошибка синхронизации';
+    else if (status === 'empty') hint.textContent = 'облако пустое';
+    else hint.textContent = 'синхронизировано';
+  }
 }
 
 function loadSession() {
@@ -1016,6 +1168,7 @@ function renderAll() {
   renderIdentity();
   renderHero();
   renderAlert();
+  updateCloudUi(getCloudUrl() ? 'ok' : '');
   renderMeCard();
   renderQuests(claim.quests);
   renderCircle();
@@ -1771,8 +1924,10 @@ function openSettings() {
   }
   document.getElementById('setStartDate').value = state.startDate;
   document.getElementById('setDays').value = String(state.days);
+  document.getElementById('setCloudUrl').value = getCloudUrl();
   window.editingRoster = state.participants.map(p => ({ ...p }));
   renderRosterEditor();
+  updateCloudUi(getCloudUrl() ? 'ok' : '');
   document.getElementById('settingsModal').classList.add('open');
 }
 
@@ -1847,9 +2002,11 @@ function saveSettings() {
   syncRosterInputs();
   const newDays = Number(document.getElementById('setDays').value);
   const newStart = document.getElementById('setStartDate').value;
+  const cloudUrl = document.getElementById('setCloudUrl').value;
   if (!ALLOWED_DAYS.includes(newDays)) { toast('Некорректная длина', 'error'); return; }
   if (!newStart) { toast('Укажите дату старта', 'error'); return; }
 
+  setCloudUrl(cloudUrl);
   state.startDate = newStart;
   state.days = newDays;
   state.participants = window.editingRoster.map((p, i) => migrateParticipant(p, i, newDays));
@@ -1859,7 +2016,9 @@ function saveSettings() {
   saveState();
   closeSettings();
   renderAll();
+  updateCloudUi(getCloudUrl() ? 'ok' : '');
   toast('Сохранено: ' + state.participants.length + ' игроков', 'success');
+  if (getCloudUrl()) pushCloud(true);
 }
 
 function maybeShowFinale() {
@@ -2038,7 +2197,24 @@ function claimQuestXp() {
   return { quests, awarded, newly };
 }
 
-renderAll();
+async function boot() {
+  updateCloudUi(getCloudUrl() ? 'ok' : '');
+  if (getCloudUrl()) {
+    const ok = await pullCloud(false);
+    if (ok) {
+      // keep existing session if still valid
+      if (session.role === 'organizer' && !currentPlayer()) ensureOrganizerAsAnton();
+    }
+  }
+  renderAll();
+  if (getCloudUrl()) {
+    setInterval(() => {
+      pullCloud(false).then(changed => { if (changed) renderAll(); });
+    }, 45000);
+  }
+}
+
+boot();
 </script>
 </body>
 </html>
