@@ -1310,23 +1310,16 @@ function evaluateBadges(p) {
   return newly;
 }
 
-function evaluateTeamBadges() {
-  const today = todayIndex();
-  const allToday = state.participants.length > 0 && state.participants.every(p => p.days[today] >= 1);
-  if (allToday) {
-    state.participants.forEach(p => awardBadge(p, 'team_day', '🤝 Командный день'));
-  }
-}
-
 function badgesFor(p) {
-  const list = Object.values(p.earnedBadges || {});
+  const list = Object.values(p.earnedBadges || {})
+    .filter(t => t !== '🤝 Командный день');
   if (!list.length) return [{ t: '🌱 Старт', c: '' }];
   return list.slice(0, 6).map(t => {
     let c = '';
     if (t.includes('🔥') || t.includes('⚡') || t.includes('✨')) c = 'fire';
     else if (t.includes('🏁') || t.includes('👑') || t.includes('⚔️') || t.includes('🌟')) c = 'gold';
     else if (t.includes('📚') || t.includes('📖') || t.includes('🛡️') || t.includes('📗')) c = 'green';
-    else if (t.includes('❄️') || t.includes('🤝')) c = 'blue';
+    else if (t.includes('❄️')) c = 'blue';
     else if (t.includes('🔁')) c = 'purple';
     return { t, c };
   });
@@ -1349,7 +1342,10 @@ function renderAll() {
       if (STREAK_TITLES.some(t => t.label === label)) newTitles.push(p.name + ': ' + label);
     });
   });
-  evaluateTeamBadges();
+  // Drop legacy team-day badge if it was saved earlier
+  state.participants.forEach(p => {
+    if (p.earnedBadges && p.earnedBadges.team_day) delete p.earnedBadges.team_day;
+  });
   saveState();
 
   renderIdentity();
@@ -1994,7 +1990,9 @@ function openProfile(id) {
     return `<div class="profile-day ${d === today ? 'today' : ''}" data-state="${v}" title="${escapeAttr(title)}" ${click}>${d + 1}</div>`;
   }).join('');
 
-  const badgeHtml = Object.values(p.earnedBadges || {}).map(t => `<span class="badge">${escapeHtml(t)}</span>`).join('') || '<span class="badge">🌱 Старт</span>';
+  const badgeHtml = Object.values(p.earnedBadges || {})
+    .filter(t => t !== '🤝 Командный день')
+    .map(t => `<span class="badge">${escapeHtml(t)}</span>`).join('') || '<span class="badge">🌱 Старт</span>';
   const todayMeta = (p.dayMeta && p.dayMeta[today]) || { pages: 0, note: '' };
   const noteItems = [];
   for (let d = raidDays() - 1; d >= 0; d--) {
