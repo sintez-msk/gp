@@ -586,7 +586,7 @@ let session = loadSession();
 let confirmCallback = null;
 window.editingRoster = null;
 
-function raidDays() { return state.days; }
+function raidDays() { return (state && state.days) || 30; }
 
 function makeCode() {
   return String(Math.floor(1000 + Math.random() * 9000));
@@ -622,8 +622,8 @@ function normalizeMeta(meta, n) {
   return out;
 }
 
-function createPlayer(name, i) {
-  const n = raidDays();
+function createPlayer(name, i, daysCount) {
+  const n = daysCount || 30;
   return {
     id: makeId(),
     name: name || ('Игрок ' + (i + 1)),
@@ -640,10 +640,11 @@ function createPlayer(name, i) {
 }
 
 function defaultState() {
+  const days = 30;
   return {
     startDate: new Date().toISOString().slice(0, 10),
-    days: 30,
-    participants: Array.from({ length: 5 }, (_, i) => createPlayer('Игрок ' + (i + 1), i)),
+    days,
+    participants: Array.from({ length: 5 }, (_, i) => createPlayer('Игрок ' + (i + 1), i, days)),
     duel: { weekKey: '', pairs: [] },
     claimedTeamQuests: {},
     finaleShown: false
