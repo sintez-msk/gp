@@ -312,6 +312,14 @@ tfoot .col-name{background:#f8fafc;color:#334155}
   .topbar h1{font-size:20px}
   .hero-value{font-size:22px}
   .hero-badge .val{font-size:18px}
+  .identity-bar{flex-direction:column;align-items:stretch}
+  .identity-actions{width:100%}
+  .identity-actions .btn{flex:1 1 calc(50% - 4px);text-align:center;justify-content:center}
+  .identity-actions .btn-primary{flex:1 1 100%}
+  .modal{padding:12px;align-items:flex-end}
+  .modal-content{max-height:92vh;border-radius:20px 20px 12px 12px;padding:18px}
+  .topbar-actions{width:100%}
+  .topbar-actions .btn{flex:1 1 calc(50% - 4px)}
 }
 </style>
 </head>
@@ -335,7 +343,8 @@ tfoot .col-name{background:#f8fafc;color:#334155}
   <div class="identity-bar">
     <div class="who" id="identityWho">Сейчас: <span>гость (только просмотр чужих дней)</span></div>
     <div class="identity-actions">
-      <button class="btn btn-primary" onclick="openLogin()">Войти как игрок</button>
+      <button class="btn btn-primary" onclick="openParticipants()">+ Добавить участника</button>
+      <button class="btn" onclick="openLogin()">Войти как игрок</button>
       <button class="btn" onclick="enterOrganizer()">Режим организатора</button>
       <button class="btn btn-ghost" id="logoutBtn" style="display:none" onclick="logoutIdentity()">Выйти</button>
     </div>
@@ -498,7 +507,13 @@ tfoot .col-name{background:#f8fafc;color:#334155}
       <input id="orgCodeConfirm" type="password" maxlength="64" placeholder="••••••••" autocomplete="new-password"
         onkeydown="if(event.key==='Enter'){event.preventDefault();submitOrganizer();}">
     </div>
-    <div style="display:flex;gap:10px;justify-content:flex-end">
+    <div id="orgTransferHint" style="display:none;margin:0 0 14px;padding:10px 12px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--muted);line-height:1.45">
+      Уже вели челлендж на компьютере? На телефоне сначала нажмите <b>Импорт</b> и загрузите JSON-файл с ПК — тогда подойдёт тот же пароль организатора.
+      <div style="margin-top:10px">
+        <button class="btn btn-primary" type="button" style="width:100%" onclick="closeOrganizerLogin();document.getElementById('importFile').click()">📤 Импортировать с компьютера</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
       <button class="btn" onclick="closeOrganizerLogin()">Отмена</button>
       <button class="btn btn-primary" id="orgSubmitBtn" onclick="submitOrganizer()">Войти</button>
     </div>
@@ -529,7 +544,7 @@ tfoot .col-name{background:#f8fafc;color:#334155}
     </div>
     <div class="section-head" style="margin-top:4px"><h2>Состав</h2><span class="hint" id="rosterCountHint">код нужен для личного входа</span></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      <button class="btn btn-primary" onclick="addPlayer()">+ Добавить игрока</button>
+      <button class="btn btn-primary" id="addPlayerBtn" onclick="addPlayer()">+ Добавить участника</button>
       <button class="btn" onclick="reshufflePairs(true)">Новые пары поддержки</button>
       <button class="btn" onclick="changeOrgPassword()">Сменить пароль организатора</button>
     </div>
@@ -1613,6 +1628,7 @@ function submitLogin() {
 }
 
 let orgModalMode = 'login'; // login | setup | change
+let pendingOpenParticipants = false;
 
 async function hashPassword(pass) {
   const data = new TextEncoder().encode('raid-org::' + String(pass));
@@ -1630,19 +1646,21 @@ function openOrgModal(mode) {
   document.getElementById('orgModalTitle').textContent =
     mode === 'setup' ? 'Создать пароль организатора' :
     mode === 'change' ? 'Сменить пароль организатора' :
-    'Режим организатора';
+    'Вход организатора';
   document.getElementById('orgModalHint').textContent =
-    mode === 'setup' ? 'Придумайте свой пароль. Он нигде на сайте не показывается — запомните его.' :
+    mode === 'setup' ? 'Придумайте пароль (с телефона или компьютера — один и тот же сайт). Запомните его: на экране он больше не покажется.' :
     mode === 'change' ? 'Задайте новый пароль. Старый больше не будет действовать.' :
-    'Введите ваш пароль. Он скрыт и не отображается на сайте.';
+    'Введите пароль организатора. Работает и с телефона, и с компьютера на этом же сайте.';
   document.getElementById('orgCodeLabel').textContent = setupLike ? 'Новый пароль' : 'Пароль';
   document.getElementById('orgSubmitBtn').textContent =
     mode === 'setup' ? 'Сохранить и войти' :
     mode === 'change' ? 'Обновить пароль' :
     'Войти';
   document.getElementById('orgCodeConfirmWrap').style.display = setupLike ? '' : 'none';
+  document.getElementById('orgTransferHint').style.display = mode === 'setup' ? '' : 'none';
   document.getElementById('orgCode').value = '';
   document.getElementById('orgCodeConfirm').value = '';
+  document.getElementById('orgCode').setAttribute('autocomplete', setupLike ? 'new-password' : 'current-password');
   document.getElementById('orgModal').classList.add('open');
   setTimeout(() => document.getElementById('orgCode').focus(), 50);
 }
@@ -1683,6 +1701,10 @@ async function submitOrganizer() {
         closeOrganizerLogin();
         renderAll();
         toast('Пароль сохранён. Вы вошли как организатор и участник «' + me.name + '»', 'success');
+        if (pendingOpenParticipants) {
+          pendingOpenParticipants = false;
+          openParticipants();
+        }
       } else {
         closeOrganizerLogin();
         toast('Пароль организатора обновлён', 'success');
@@ -1701,6 +1723,10 @@ async function submitOrganizer() {
     closeOrganizerLogin();
     renderAll();
     toast('Вы вошли как организатор и участник «' + me.name + '»', 'success');
+    if (pendingOpenParticipants) {
+      pendingOpenParticipants = false;
+      openParticipants();
+    }
   } catch (e) {
     toast('Не удалось проверить пароль', 'error');
   }
@@ -1718,8 +1744,27 @@ function logoutIdentity() {
   toast('Вы вышли', 'info');
 }
 
+function openParticipants() {
+  pendingOpenParticipants = true;
+  if (!isOrganizer()) {
+    toast('Чтобы добавить участников, войдите как организатор', 'warn');
+    enterOrganizer();
+    return;
+  }
+  pendingOpenParticipants = false;
+  openSettings();
+  setTimeout(() => {
+    const btn = document.getElementById('addPlayerBtn');
+    if (btn) {
+      btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      btn.focus();
+    }
+  }, 100);
+}
+
 function openSettings() {
   if (!isOrganizer()) {
+    pendingOpenParticipants = true;
     toast('Сначала войдите как организатор', 'warn');
     enterOrganizer();
     return;
@@ -1893,7 +1938,10 @@ function importJson(event) {
       saveSession();
       saveState();
       renderAll();
-      toast('Данные импортированы', 'success');
+      toast('Данные импортированы. Теперь можно войти как организатор с тем же паролем.', 'success');
+      if (state.orgPassHash) {
+        setTimeout(() => enterOrganizer(), 400);
+      }
     } catch (err) {
       toast('Не удалось прочитать файл: ' + err.message, 'error');
     }
