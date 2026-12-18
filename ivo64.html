@@ -9,7 +9,7 @@
   --bg1:#0b1220;--bg2:#1a1030;
   --surface:#ffffff;--text:#0f172a;--muted:#64748b;
   --line:#e2e8f0;--primary:#0f766e;--accent:#b45309;
-  --track:#e2e8f0;--radius:20px;
+  --track:#e2e8f0;--radius:20px;--ok:#059669;--bad:#dc2626;
 }
 *{box-sizing:border-box}
 body{
@@ -20,7 +20,7 @@ body{
     radial-gradient(circle at 85% 15%,rgba(180,83,9,.18),transparent 42%),
     linear-gradient(180deg,var(--bg1),var(--bg2));
 }
-.app{max-width:920px;margin:0 auto;background:var(--surface);border-radius:var(--radius);padding:22px;box-shadow:0 24px 60px -20px rgba(15,23,42,.4)}
+.app{max-width:960px;margin:0 auto;background:var(--surface);border-radius:var(--radius);padding:22px;box-shadow:0 24px 60px -20px rgba(15,23,42,.4)}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
 h1{margin:0 0 4px;font-size:24px;font-weight:800;letter-spacing:-.02em}
 .sub{margin:0;color:var(--muted);font-size:13px;line-height:1.4}
@@ -30,11 +30,13 @@ h1{margin:0 0 4px;font-size:24px;font-weight:800;letter-spacing:-.02em}
 }
 .btn{
   border:1px solid var(--line);background:#fff;color:var(--text);
-  padding:9px 14px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;
+  padding:9px 14px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;
 }
 .btn:hover{background:#f8fafc}
 .btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
 .btn-primary:hover{background:#0d9488;border-color:#0d9488;color:#fff}
+.btn-danger{color:#b91c1c}
+.btn.active{background:#134e4a;border-color:#134e4a;color:#fff}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 14px}
 .tab{
   border:1px solid var(--line);background:#f8fafc;border-radius:999px;padding:8px 14px;
@@ -43,10 +45,16 @@ h1{margin:0 0 4px;font-size:24px;font-weight:800;letter-spacing:-.02em}
 .tab.active{background:#134e4a;border-color:#134e4a;color:#fff}
 .panel{display:none}
 .panel.active{display:block}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:14px}
 .stat{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
 .stat .v{font-size:20px;font-weight:800;color:var(--primary)}
 .stat .l{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.field-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.field-row label{font-size:12px;font-weight:700;color:var(--muted)}
+.field-row select,.field-row input{
+  border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-weight:700;
+}
 .card{
   background:linear-gradient(180deg,#f8fafc,#fff);border:1px solid var(--line);
   border-radius:18px;padding:22px;min-height:180px;display:flex;flex-direction:column;justify-content:center;align-items:center;
@@ -56,6 +64,11 @@ h1{margin:0 0 4px;font-size:24px;font-weight:800;letter-spacing:-.02em}
 .card .title{font-size:22px;font-weight:800;line-height:1.3;max-width:28ch}
 .card .hint{margin-top:14px;font-size:12px;color:var(--muted);font-weight:600}
 .actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.quiz-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;font-weight:700;color:var(--muted)}
+.timer{
+  height:8px;background:var(--track);border-radius:999px;overflow:hidden;margin-bottom:12px;display:none;
+}
+.timer>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#dc2626);transform-origin:left center}
 .quiz-q{font-size:18px;font-weight:800;margin:0 0 14px;text-align:center;line-height:1.35}
 .choices{display:grid;gap:8px}
 .choice{
@@ -67,24 +80,42 @@ h1{margin:0 0 4px;font-size:24px;font-weight:800;letter-spacing:-.02em}
 .choice.bad{border-color:#fecaca;background:#fef2f2;color:#b91c1c}
 .choice:disabled{cursor:default}
 .feedback{min-height:22px;margin-top:10px;text-align:center;font-size:13px;font-weight:700;color:var(--muted)}
+.grid64{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.cell64{
+  aspect-ratio:1;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;background:#f8fafc;color:#64748b;cursor:default;
+}
+.cell64.good{background:#d1fae5;border-color:#6ee7b7;color:#047857}
+.cell64.mid{background:#fef3c7;border-color:#fcd34d;color:#b45309}
+.cell64.bad{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+.cell64.empty{background:#f8fafc}
 .list{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;max-height:62vh;overflow:auto;padding-right:4px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;max-height:58vh;overflow:auto;padding-right:4px;
 }
 .item{
   display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);
   border-radius:12px;background:#f8fafc;
 }
-.item.known{border-color:#a7f3d0;background:#ecfdf5}
-.item.weak{border-color:#fed7aa;background:#fff7ed}
+.item.good{border-color:#a7f3d0;background:#ecfdf5}
+.item.mid{border-color:#fde68a;background:#fffbeb}
+.item.bad{border-color:#fecaca;background:#fef2f2}
 .item .n{flex:0 0 28px;font-weight:900;color:var(--primary)}
 .item .t{font-size:13px;font-weight:700;line-height:1.3}
+.item .m{font-size:11px;color:var(--muted);font-weight:700;margin-top:2px}
 .progress{height:10px;background:var(--track);border-radius:999px;overflow:hidden;margin:8px 0 16px}
 .progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0f766e,#f59e0b);border-radius:999px;transition:width .25s}
 .note{font-size:12px;color:var(--muted);line-height:1.45;margin:12px 0 0}
+.exam-result{
+  text-align:center;padding:18px;border-radius:16px;background:#f8fafc;border:1px solid var(--line);margin-top:12px;display:none;
+}
+.exam-result .big{font-size:42px;font-weight:900;color:var(--primary);line-height:1}
+.exam-result .lbl{margin-top:6px;font-size:13px;font-weight:700;color:var(--muted)}
 @media(max-width:640px){
   .app{padding:16px}
   h1{font-size:20px}
   .card .title{font-size:18px}
+  .grid64{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+  .cell64{font-size:10px;border-radius:8px}
 }
 </style>
 </head>
@@ -98,51 +129,99 @@ h1{margin:0 0 4px;font-size:24px;font-weight:800;letter-spacing:-.02em}
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a class="btn" href="./">← К табло чтения</a>
-      <button class="btn" type="button" onclick="resetProgress()">Сбросить прогресс</button>
+      <button class="btn btn-danger" type="button" onclick="resetProgress()">Сбросить прогресс</button>
     </div>
   </div>
 
   <div class="tabs">
     <button class="tab active" data-tab="learn" type="button">Карточки</button>
     <button class="tab" data-tab="quiz" type="button">Тест</button>
-    <button class="tab" data-tab="list" type="button">Список 1–64</button>
+    <button class="tab" data-tab="progress" type="button">Прогресс</button>
+    <button class="tab" data-tab="list" type="button">Список</button>
   </div>
 
   <div class="stats">
-    <div class="stat"><div class="v" id="stKnown">0</div><div class="l">знаю</div></div>
-    <div class="stat"><div class="v" id="stWeak">0</div><div class="l">слабые</div></div>
-    <div class="stat"><div class="v" id="stScore">0%</div><div class="l">точность теста</div></div>
+    <div class="stat"><div class="v" id="stKnown">0</div><div class="l">хорошо знаю</div></div>
+    <div class="stat"><div class="v" id="stWeak">0</div><div class="l">сложные</div></div>
+    <div class="stat"><div class="v" id="stScore">0%</div><div class="l">точность</div></div>
     <div class="stat"><div class="v" id="stDone">0</div><div class="l">ответов</div></div>
   </div>
   <div class="progress"><i id="progFill"></i></div>
 
   <section class="panel active" id="panel-learn">
+    <div class="modes">
+      <button class="btn active" id="cardModeNameNum" type="button" onclick="setCardMode('name-num')">Название → номер</button>
+      <button class="btn" id="cardModeNumName" type="button" onclick="setCardMode('num-name')">Номер → название</button>
+      <button class="btn" id="cardOnlyHard" type="button" onclick="toggleCardHardOnly()">Только сложные</button>
+    </div>
     <div class="card" id="flashCard" onclick="flipCard()">
       <div class="num" id="flashNum">Часть 1</div>
-      <div class="title" id="flashTitle">образ ИВО</div>
+      <div class="title" id="flashTitle">—</div>
       <div class="hint" id="flashHint">Нажмите, чтобы перевернуть</div>
     </div>
     <div class="actions">
       <button class="btn" type="button" onclick="prevCard()">← Назад</button>
-      <button class="btn" type="button" onclick="markWeak()">Снова</button>
-      <button class="btn btn-primary" type="button" onclick="markKnown()">Знаю ✓</button>
+      <button class="btn btn-danger" type="button" onclick="markDontKnow()">Не знаю</button>
+      <button class="btn btn-primary" type="button" onclick="markKnow()">Знаю ✓</button>
       <button class="btn" type="button" onclick="nextCard()">Дальше →</button>
     </div>
-    <p class="note">Сначала номер, по клику — название. «Знаю» и «Снова» помогают повторять слабые части.</p>
+    <p class="note">Карточки с переворотом: вспоминаете ответ, затем отмечаете «Знаю» или «Не знаю». Сложные откладываются отдельно.</p>
   </section>
 
   <section class="panel" id="panel-quiz">
-    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px">
-      <button class="btn btn-primary" id="modeNumName" type="button" onclick="setQuizMode('num-name')">Номер → название</button>
-      <button class="btn" id="modeNameNum" type="button" onclick="setQuizMode('name-num')">Название → номер</button>
+    <div class="modes" id="quizModes">
+      <button class="btn active" data-mode="num-name" type="button">Номер → название</button>
+      <button class="btn" data-mode="name-num" type="button">Название → номер</button>
+      <button class="btn" data-mode="mixed" type="button">Смешанный</button>
+      <button class="btn" data-mode="hard" type="button">Сложные</button>
+      <button class="btn" data-mode="speed" type="button">Скоростной</button>
+      <button class="btn" data-mode="chain" type="button">Цепочка</button>
+      <button class="btn" data-mode="block" type="button">Блоки</button>
+      <button class="btn" data-mode="fix" type="button">Исправь ошибку</button>
+      <button class="btn" data-mode="exam" type="button">Финальный экзамен</button>
     </div>
+
+    <div class="field-row" id="chainControls" style="display:none">
+      <label>С</label>
+      <input id="chainFrom" type="number" min="1" max="64" value="1" style="width:70px">
+      <label>по</label>
+      <input id="chainTo" type="number" min="1" max="64" value="10" style="width:70px">
+      <button class="btn" type="button" onclick="restartQuiz()">Применить</button>
+    </div>
+
+    <div class="field-row" id="blockControls" style="display:none">
+      <label>Размер блока</label>
+      <select id="blockSize">
+        <option value="8">8 частей</option>
+        <option value="16">16 частей</option>
+      </select>
+      <label>Блок</label>
+      <select id="blockIndex"></select>
+      <button class="btn" type="button" onclick="restartQuiz()">Применить</button>
+    </div>
+
+    <div class="quiz-meta">
+      <span id="quizModeLabel">Режим: номер → название</span>
+      <span id="quizCounter">Вопрос —</span>
+    </div>
+    <div class="timer" id="timerBar"><i id="timerFill"></i></div>
     <div class="quiz-q" id="quizQ">—</div>
     <div class="choices" id="quizChoices"></div>
     <div class="feedback" id="quizFeedback"></div>
     <div class="actions">
-      <button class="btn btn-primary" type="button" id="quizNextBtn" onclick="nextQuiz()" style="display:none">Следующий вопрос</button>
+      <button class="btn btn-primary" type="button" id="quizNextBtn" onclick="nextQuizQuestion()" style="display:none">Следующий</button>
+      <button class="btn" type="button" onclick="restartQuiz()">Заново</button>
     </div>
-    <p class="note">Тест анонимный: считается только локальный счёт на этом устройстве.</p>
+    <div class="exam-result" id="examResult">
+      <div class="big" id="examPct">0%</div>
+      <div class="lbl" id="examLbl">Результат экзамена</div>
+    </div>
+    <p class="note" id="quizNote">Выберите режим теста. Прогресс хранится только в браузере.</p>
+  </section>
+
+  <section class="panel" id="panel-progress">
+    <p class="note" style="margin-top:0">Зелёный — хорошо знаете, жёлтый — средне, красный — часто ошибаетесь, серый — ещё не было ответов.</p>
+    <div class="grid64" id="progressGrid"></div>
   </section>
 
   <section class="panel" id="panel-list">
@@ -152,127 +231,109 @@ h1{margin:0 0 4px;font-size:24px;font-weight:800;letter-spacing:-.02em}
 
 <script>
 const PARTS = [
-  'Образ ИВО',
-  'Слово ИВО',
-  'Душа ИВО',
-  'Размышление ИВО',
-  'Осмысленность ИВО',
-  'Сообразительность ИВО',
-  'Идейность ИВО',
-  'Компетенция жизни ИВО',
-  'Тонкое мировое тело ИВО',
-  'Вера ИВО',
-  'Головерсум ИВО',
-  'Логика ИВО',
-  'Грааль ИВО',
-  'Рацио ИВО',
-  'Синтезтело ИВО',
-  'Посвящение репликации ИВО',
-  'Огненное мировое тело ИВО',
-  'Пламя ИВО',
-  'Куб синтеза ИВО',
-  'Интуиция ИВО',
-  'Голос полномочий ИВО',
-  'Наблюдатель ИВО',
-  'Восприятие ИВО',
-  'Статус созидания ИВО',
-  'Синтезное мировое тело ИВО',
-  'Образ-тип ИВО',
-  'Эталонность ИВО',
-  'Диалектика ИВО',
-  'Стратагемия ИВО',
-  'Интеллект ИВО',
-  'Транзистор ИВО',
-  'Творящий синтез ИВО',
-  'Реализованное мировое тело ИВО',
-  'Мероощущение ИВО',
-  'Чувствознание ИВО',
-  'Мышление ИВО',
-  'Престол ИВО',
-  'Нить синтеза ИВО',
-  'Столп ИВО',
-  'Совершенство любви ИВО',
-  'Иерархическое мировое тело ИВО',
-  'Проницание ИВО',
-  'Провидение ИВО',
-  'Прозрение ИВО',
-  'Око ИВО',
-  'Истина ИВО',
-  'Ипостасное тело ИВО',
-  'Иерархизация мудрости ИВО',
-  'Сверхмировое тело ИВО',
-  'Поядающий огонь ИВО',
-  'Виртуозность ИВО',
-  'Ум ИВО',
-  'Память ИВО',
-  'Сознание ИВО',
-  'Синтезообраз ИВО',
-  'Ивдивость воли ИВО',
-  'Монада ИВО',
-  'Омега ИВО',
-  'Абсолют ИВО',
-  'Хум ИВО',
-  'Сердце ИВО',
-  'Разум ИВО',
-  'Физическое тело ИВО',
-  'ИВДИВО реальностного Человека ИВО'
+  'Образ ИВО','Слово ИВО','Душа ИВО','Размышление ИВО','Осмысленность ИВО','Сообразительность ИВО','Идейность ИВО','Компетенция жизни ИВО',
+  'Тонкое мировое тело ИВО','Вера ИВО','Головерсум ИВО','Логика ИВО','Грааль ИВО','Рацио ИВО','Синтезтело ИВО','Посвящение репликации ИВО',
+  'Огненное мировое тело ИВО','Пламя ИВО','Куб синтеза ИВО','Интуиция ИВО','Голос полномочий ИВО','Наблюдатель ИВО','Восприятие ИВО','Статус созидания ИВО',
+  'Синтезное мировое тело ИВО','Образ-тип ИВО','Эталонность ИВО','Диалектика ИВО','Стратагемия ИВО','Интеллект ИВО','Транзистор ИВО','Творящий синтез ИВО',
+  'Реализованное мировое тело ИВО','Мероощущение ИВО','Чувствознание ИВО','Мышление ИВО','Престол ИВО','Нить синтеза ИВО','Столп ИВО','Совершенство любви ИВО',
+  'Иерархическое мировое тело ИВО','Проницание ИВО','Провидение ИВО','Прозрение ИВО','Око ИВО','Истина ИВО','Ипостасное тело ИВО','Иерархизация мудрости ИВО',
+  'Сверхмировое тело ИВО','Поядающий огонь ИВО','Виртуозность ИВО','Ум ИВО','Память ИВО','Сознание ИВО','Синтезообраз ИВО','Ивдивость воли ИВО',
+  'Монада ИВО','Омега ИВО','Абсолют ИВО','Хум ИВО','Сердце ИВО','Разум ИВО','Физическое тело ИВО','ИВДИВО реальностного Человека ИВО'
 ];
 
-const STORAGE_KEY = 'ivo64_anonymous_progress_v1';
+const STORAGE_KEY = 'ivo64_progress_v2';
+const SPEED_SEC = 6;
 
-let progress = loadProgress();
+let state = loadState();
+let cardMode = 'name-num';
+let cardHardOnly = false;
 let cardIndex = 0;
 let flipped = false;
 let quizMode = 'num-name';
-let currentQuiz = null;
+let currentQ = null;
+let retryQueue = [];
+let examQueue = [];
+let examScore = { correct: 0, total: 0 };
+let timerId = null;
+let timerStarted = 0;
 
-function loadProgress() {
+function emptyPartStats() {
+  return Array.from({ length: 64 }, () => ({ correct: 0, wrong: 0, known: false, hard: false }));
+}
+
+function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return emptyProgress();
+    if (!raw) return { parts: emptyPartStats(), correct: 0, total: 0 };
     const p = JSON.parse(raw);
+    const parts = emptyPartStats();
+    if (Array.isArray(p.parts)) {
+      for (let i = 0; i < 64; i++) {
+        const x = p.parts[i] || {};
+        parts[i] = {
+          correct: Math.max(0, Number(x.correct) || 0),
+          wrong: Math.max(0, Number(x.wrong) || 0),
+          known: !!x.known,
+          hard: !!x.hard
+        };
+      }
+    }
     return {
-      known: Array.isArray(p.known) ? p.known.filter(n => n >= 0 && n < 64) : [],
-      weak: Array.isArray(p.weak) ? p.weak.filter(n => n >= 0 && n < 64) : [],
+      parts,
       correct: Math.max(0, Number(p.correct) || 0),
       total: Math.max(0, Number(p.total) || 0)
     };
   } catch (e) {
-    return emptyProgress();
+    return { parts: emptyPartStats(), correct: 0, total: 0 };
   }
 }
 
-function emptyProgress() {
-  return { known: [], weak: [], correct: 0, total: 0 };
-}
-
-function saveProgress() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   renderStats();
+  renderProgressGrid();
   renderList();
 }
 
 function resetProgress() {
-  if (!confirm('Сбросить локальный прогресс на этом устройстве?')) return;
-  progress = emptyProgress();
-  saveProgress();
+  if (!confirm('Сбросить весь локальный прогресс?')) return;
+  state = { parts: emptyPartStats(), correct: 0, total: 0 };
+  saveState();
+  restartQuiz();
   showCard();
-  nextQuiz();
+}
+
+function partLevel(i) {
+  const p = state.parts[i];
+  const attempts = p.correct + p.wrong;
+  if (!attempts && !p.known && !p.hard) return 'empty';
+  if (p.hard || (attempts && p.wrong > p.correct)) return 'bad';
+  if (p.known || (attempts && p.correct >= 2 && p.correct > p.wrong)) return 'good';
+  return 'mid';
+}
+
+function hardIndexes() {
+  return state.parts.map((p, i) => ({ i, score: p.wrong * 3 + (p.hard ? 5 : 0) - p.correct }))
+    .filter(x => state.parts[x.i].hard || state.parts[x.i].wrong > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(x => x.i);
 }
 
 function renderStats() {
-  document.getElementById('stKnown').textContent = String(progress.known.length);
-  document.getElementById('stWeak').textContent = String(progress.weak.length);
-  document.getElementById('stDone').textContent = String(progress.total);
-  const pct = progress.total ? Math.round(progress.correct / progress.total * 100) : 0;
-  document.getElementById('stScore').textContent = pct + '%';
-  document.getElementById('progFill').style.width = Math.round(progress.known.length / 64 * 100) + '%';
+  const known = state.parts.filter((p, i) => partLevel(i) === 'good').length;
+  const weak = state.parts.filter((p, i) => partLevel(i) === 'bad' || p.hard).length;
+  document.getElementById('stKnown').textContent = String(known);
+  document.getElementById('stWeak').textContent = String(weak);
+  document.getElementById('stDone').textContent = String(state.total);
+  document.getElementById('stScore').textContent = (state.total ? Math.round(state.correct / state.total * 100) : 0) + '%';
+  document.getElementById('progFill').style.width = Math.round(known / 64 * 100) + '%';
 }
 
 function showTab(name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
-  if (name === 'quiz') nextQuiz();
+  if (name === 'quiz') restartQuiz();
+  if (name === 'progress') renderProgressGrid();
   if (name === 'list') renderList();
 }
 
@@ -280,56 +341,125 @@ document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => showTab(tab.dataset.tab));
 });
 
-function showCard() {
-  flipped = false;
-  const title = PARTS[cardIndex];
-  document.getElementById('flashNum').textContent = 'Часть ' + (cardIndex + 1);
-  document.getElementById('flashTitle').textContent = '???';
-  document.getElementById('flashHint').textContent = 'Нажмите, чтобы увидеть название';
-  document.getElementById('flashCard').dataset.title = title;
+/* ===== Cards ===== */
+function cardPool() {
+  if (cardHardOnly) {
+    const hard = hardIndexes();
+    return hard.length ? hard : Array.from({ length: 64 }, (_, i) => i);
+  }
+  return Array.from({ length: 64 }, (_, i) => i);
 }
 
-function flipCard() {
-  flipped = !flipped;
-  const title = PARTS[cardIndex];
-  if (flipped) {
-    document.getElementById('flashTitle').textContent = title;
-    document.getElementById('flashHint').textContent = 'Нажмите, чтобы скрыть';
+function setCardMode(mode) {
+  cardMode = mode;
+  document.getElementById('cardModeNameNum').classList.toggle('active', mode === 'name-num');
+  document.getElementById('cardModeNumName').classList.toggle('active', mode === 'num-name');
+  showCard();
+}
+
+function toggleCardHardOnly() {
+  cardHardOnly = !cardHardOnly;
+  document.getElementById('cardOnlyHard').classList.toggle('active', cardHardOnly);
+  const pool = cardPool();
+  cardIndex = pool[0] || 0;
+  showCard();
+}
+
+function showCard() {
+  flipped = false;
+  const pool = cardPool();
+  if (!pool.includes(cardIndex)) cardIndex = pool[0] || 0;
+  const i = cardIndex;
+  if (cardMode === 'name-num') {
+    document.getElementById('flashNum').textContent = 'Как называется часть';
+    document.getElementById('flashTitle').textContent = PARTS[i];
+    document.getElementById('flashHint').textContent = 'Нажмите, чтобы увидеть номер';
   } else {
+    document.getElementById('flashNum').textContent = 'Часть № ' + (i + 1);
     document.getElementById('flashTitle').textContent = '???';
     document.getElementById('flashHint').textContent = 'Нажмите, чтобы увидеть название';
   }
 }
 
+function flipCard() {
+  flipped = !flipped;
+  const i = cardIndex;
+  if (cardMode === 'name-num') {
+    document.getElementById('flashTitle').textContent = flipped ? ('№ ' + (i + 1)) : PARTS[i];
+    document.getElementById('flashHint').textContent = flipped ? 'Нажмите, чтобы скрыть номер' : 'Нажмите, чтобы увидеть номер';
+  } else {
+    document.getElementById('flashTitle').textContent = flipped ? PARTS[i] : '???';
+    document.getElementById('flashHint').textContent = flipped ? 'Нажмите, чтобы скрыть название' : 'Нажмите, чтобы увидеть название';
+  }
+}
+
 function nextCard() {
-  cardIndex = (cardIndex + 1) % 64;
+  const pool = cardPool();
+  const pos = Math.max(0, pool.indexOf(cardIndex));
+  cardIndex = pool[(pos + 1) % pool.length];
   showCard();
 }
 
 function prevCard() {
-  cardIndex = (cardIndex + 63) % 64;
+  const pool = cardPool();
+  const pos = Math.max(0, pool.indexOf(cardIndex));
+  cardIndex = pool[(pos - 1 + pool.length) % pool.length];
   showCard();
 }
 
-function markKnown() {
-  progress.known = Array.from(new Set(progress.known.concat(cardIndex)));
-  progress.weak = progress.weak.filter(i => i !== cardIndex);
-  saveProgress();
+function markKnow() {
+  state.parts[cardIndex].known = true;
+  state.parts[cardIndex].hard = false;
+  state.parts[cardIndex].correct += 1;
+  saveState();
   nextCard();
 }
 
-function markWeak() {
-  progress.weak = Array.from(new Set(progress.weak.concat(cardIndex)));
-  progress.known = progress.known.filter(i => i !== cardIndex);
-  saveProgress();
+function markDontKnow() {
+  state.parts[cardIndex].known = false;
+  state.parts[cardIndex].hard = true;
+  state.parts[cardIndex].wrong += 1;
+  saveState();
   nextCard();
 }
 
-function setQuizMode(mode) {
-  quizMode = mode;
-  document.getElementById('modeNumName').classList.toggle('btn-primary', mode === 'num-name');
-  document.getElementById('modeNameNum').classList.toggle('btn-primary', mode === 'name-num');
-  nextQuiz();
+/* ===== Quiz ===== */
+document.querySelectorAll('#quizModes .btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    quizMode = btn.dataset.mode;
+    document.querySelectorAll('#quizModes .btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.getElementById('chainControls').style.display = quizMode === 'chain' ? 'flex' : 'none';
+    document.getElementById('blockControls').style.display = quizMode === 'block' ? 'flex' : 'none';
+    fillBlockSelect();
+    restartQuiz();
+  });
+});
+
+function fillBlockSelect() {
+  const size = Number(document.getElementById('blockSize').value) || 8;
+  const sel = document.getElementById('blockIndex');
+  const count = Math.ceil(64 / size);
+  sel.innerHTML = Array.from({ length: count }, (_, i) => {
+    const from = i * size + 1;
+    const to = Math.min(64, (i + 1) * size);
+    return `<option value="${i}">${from}–${to}</option>`;
+  }).join('');
+}
+
+document.getElementById('blockSize').addEventListener('change', fillBlockSelect);
+
+function modeLabel() {
+  return ({
+    'num-name': 'Номер → название',
+    'name-num': 'Название → номер',
+    mixed: 'Смешанный тест',
+    hard: 'Сложные',
+    speed: 'Скоростной (6 сек)',
+    chain: 'Цепочка',
+    block: 'Блоки',
+    fix: 'Исправь ошибку',
+    exam: 'Финальный экзамен'
+  })[quizMode] || quizMode;
 }
 
 function shuffle(arr) {
@@ -341,26 +471,134 @@ function shuffle(arr) {
   return a;
 }
 
-function pickPool() {
-  if (progress.weak.length >= 4 && Math.random() < 0.55) return progress.weak.slice();
+function rangeIndexes(from, to) {
+  const a = Math.max(1, Math.min(64, from));
+  const b = Math.max(1, Math.min(64, to));
+  const lo = Math.min(a, b) - 1;
+  const hi = Math.max(a, b) - 1;
+  return Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+}
+
+function quizPool() {
+  if (quizMode === 'hard') {
+    const hard = hardIndexes();
+    return hard.length ? hard : Array.from({ length: 64 }, (_, i) => i);
+  }
+  if (quizMode === 'chain') {
+    return rangeIndexes(Number(document.getElementById('chainFrom').value) || 1, Number(document.getElementById('chainTo').value) || 10);
+  }
+  if (quizMode === 'block') {
+    const size = Number(document.getElementById('blockSize').value) || 8;
+    const idx = Number(document.getElementById('blockIndex').value) || 0;
+    const from = idx * size + 1;
+    const to = Math.min(64, (idx + 1) * size);
+    return rangeIndexes(from, to);
+  }
+  if (quizMode === 'exam') {
+    if (!examQueue.length) examQueue = shuffle(Array.from({ length: 64 }, (_, i) => i));
+    return examQueue;
+  }
   return Array.from({ length: 64 }, (_, i) => i);
 }
 
-function nextQuiz() {
-  const pool = pickPool();
-  const answer = pool[Math.floor(Math.random() * pool.length)];
+function pickAnswer() {
+  if (quizMode === 'fix' && retryQueue.length) return retryQueue.shift();
+  if (quizMode === 'exam' || quizMode === 'chain') {
+    if (!examQueue.length) return null;
+    return examQueue.shift();
+  }
+  const pool = quizPool();
+  if (!pool.length) return null;
+  if (quizMode === 'hard') {
+    const weighted = [];
+    pool.forEach(i => {
+      const w = 1 + state.parts[i].wrong * 2 + (state.parts[i].hard ? 3 : 0);
+      for (let k = 0; k < w; k++) weighted.push(i);
+    });
+    return weighted[Math.floor(Math.random() * weighted.length)];
+  }
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function questionDirection() {
+  if (quizMode === 'name-num') return 'name-num';
+  if (quizMode === 'mixed') return Math.random() < 0.5 ? 'num-name' : 'name-num';
+  return 'num-name';
+}
+
+function clearTimer() {
+  if (timerId) cancelAnimationFrame(timerId);
+  timerId = null;
+  document.getElementById('timerBar').style.display = 'none';
+}
+
+function startTimer() {
+  clearTimer();
+  if (quizMode !== 'speed') return;
+  const bar = document.getElementById('timerBar');
+  const fill = document.getElementById('timerFill');
+  bar.style.display = 'block';
+  timerStarted = performance.now();
+  const tick = (now) => {
+    const t = (now - timerStarted) / (SPEED_SEC * 1000);
+    fill.style.transform = 'scaleX(' + Math.max(0, 1 - t) + ')';
+    if (t >= 1) {
+      clearTimer();
+      if (currentQ) finishQuestion(-1, true);
+      return;
+    }
+    timerId = requestAnimationFrame(tick);
+  };
+  fill.style.transform = 'scaleX(1)';
+  timerId = requestAnimationFrame(tick);
+}
+
+function restartQuiz() {
+  clearTimer();
+  retryQueue = [];
+  examQueue = [];
+  examScore = { correct: 0, total: 0 };
+  document.getElementById('examResult').style.display = 'none';
+  document.getElementById('quizNextBtn').style.display = 'none';
+  if (quizMode === 'exam' || quizMode === 'chain') {
+    const pool = quizPool();
+    examQueue = quizMode === 'exam' ? shuffle(pool) : pool.slice();
+  }
+  nextQuizQuestion();
+}
+
+function nextQuizQuestion() {
+  clearTimer();
+  document.getElementById('examResult').style.display = 'none';
+  const answer = pickAnswer();
+  if (answer == null) {
+    showExamResult();
+    return;
+  }
   let options = [answer];
-  const all = Array.from({ length: 64 }, (_, i) => i);
+  const distractorPool = Array.from({ length: 64 }, (_, i) => i);
   while (options.length < 4) {
-    const n = all[Math.floor(Math.random() * all.length)];
+    const n = distractorPool[Math.floor(Math.random() * distractorPool.length)];
     if (!options.includes(n)) options.push(n);
   }
   options = shuffle(options);
-  currentQuiz = { answer, options };
+  const dir = questionDirection();
+  currentQ = { answer, options, dir };
+  document.getElementById('quizModeLabel').textContent = 'Режим: ' + modeLabel();
+  if (quizMode === 'exam') {
+    document.getElementById('quizCounter').textContent = 'Вопрос ' + (examScore.total + 1) + ' / 64';
+  } else if (quizMode === 'chain') {
+    const from = Number(document.getElementById('chainFrom').value) || 1;
+    const to = Number(document.getElementById('chainTo').value) || 10;
+    const total = Math.abs(to - from) + 1;
+    document.getElementById('quizCounter').textContent = 'Шаг ' + (examScore.total + 1) + ' / ' + total;
+  } else {
+    document.getElementById('quizCounter').textContent = 'Вопрос';
+  }
   document.getElementById('quizFeedback').textContent = '';
   document.getElementById('quizNextBtn').style.display = 'none';
 
-  if (quizMode === 'num-name') {
+  if (dir === 'num-name') {
     document.getElementById('quizQ').textContent = 'Как называется часть № ' + (answer + 1) + '?';
     document.getElementById('quizChoices').innerHTML = options.map(i =>
       `<button class="choice" type="button" onclick="answerQuiz(${i})">${escapeHtml(PARTS[i])}</button>`
@@ -371,60 +609,133 @@ function nextQuiz() {
       `<button class="choice" type="button" onclick="answerQuiz(${i})">№ ${i + 1}</button>`
     ).join('');
   }
+  document.getElementById('quizNote').textContent = noteForMode();
+  startTimer();
+}
+
+function noteForMode() {
+  return ({
+    'num-name': 'Классика: видите номер — выбираете название.',
+    'name-num': 'Видите название — выбираете номер.',
+    mixed: 'Смешанный тест: половина вопросов в каждую сторону.',
+    hard: 'Сложные части показываются чаще по вашей статистике ошибок.',
+    speed: 'Скоростной режим: на ответ 6 секунд.',
+    chain: 'Цепочка: идёте по выбранному диапазону подряд.',
+    block: 'Блок: тренируете группу из 8 или 16 частей.',
+    fix: 'После ошибки часть вернётся через несколько вопросов.',
+    exam: 'Финальный экзамен: все 64 части в случайном порядке.'
+  })[quizMode] || '';
 }
 
 function answerQuiz(choice) {
-  if (!currentQuiz) return;
+  if (!currentQ) return;
+  finishQuestion(choice, false);
+}
+
+function finishQuestion(choice, timedOut) {
+  if (!currentQ) return;
+  clearTimer();
+  const q = currentQ;
+  currentQ = null;
   const buttons = Array.from(document.querySelectorAll('#quizChoices .choice'));
   buttons.forEach((btn, idx) => {
-    const val = currentQuiz.options[idx];
+    const val = q.options[idx];
     btn.disabled = true;
-    if (val === currentQuiz.answer) btn.classList.add('ok');
-    if (val === choice && choice !== currentQuiz.answer) btn.classList.add('bad');
+    if (val === q.answer) btn.classList.add('ok');
+    if (val === choice && choice !== q.answer) btn.classList.add('bad');
   });
-  progress.total += 1;
-  if (choice === currentQuiz.answer) {
-    progress.correct += 1;
-    progress.known = Array.from(new Set(progress.known.concat(currentQuiz.answer)));
-    progress.weak = progress.weak.filter(i => i !== currentQuiz.answer);
-    document.getElementById('quizFeedback').textContent = 'Верно';
+
+  const ok = !timedOut && choice === q.answer;
+  state.total += 1;
+  examScore.total += 1;
+  if (ok) {
+    state.correct += 1;
+    examScore.correct += 1;
+    state.parts[q.answer].correct += 1;
+    if (state.parts[q.answer].correct >= state.parts[q.answer].wrong + 2) {
+      state.parts[q.answer].known = true;
+      state.parts[q.answer].hard = false;
+    }
+    document.getElementById('quizFeedback').textContent = timedOut ? '' : 'Верно';
     document.getElementById('quizFeedback').style.color = '#047857';
   } else {
-    progress.weak = Array.from(new Set(progress.weak.concat(currentQuiz.answer)));
-    progress.known = progress.known.filter(i => i !== currentQuiz.answer);
-    document.getElementById('quizFeedback').textContent =
-      quizMode === 'num-name'
-        ? ('Нужно: ' + PARTS[currentQuiz.answer])
-        : ('Нужно: № ' + (currentQuiz.answer + 1));
+    state.parts[q.answer].wrong += 1;
+    state.parts[q.answer].hard = true;
+    state.parts[q.answer].known = false;
+    const right = q.dir === 'num-name' ? PARTS[q.answer] : ('№ ' + (q.answer + 1));
+    document.getElementById('quizFeedback').textContent = (timedOut ? 'Время вышло. ' : '') + 'Правильно: ' + right;
     document.getElementById('quizFeedback').style.color = '#b91c1c';
+    if (quizMode === 'fix') {
+      // re-ask after a few questions
+      const insertAt = Math.min(retryQueue.length, 2 + Math.floor(Math.random() * 3));
+      retryQueue.splice(insertAt, 0, q.answer);
+    }
   }
-  saveProgress();
+  saveState();
+
+  if (quizMode === 'exam' || quizMode === 'chain') {
+    if ((quizMode === 'exam' && examQueue.length === 0) || (quizMode === 'chain' && examQueue.length === 0)) {
+      document.getElementById('quizNextBtn').style.display = '';
+      document.getElementById('quizNextBtn').textContent = 'Показать результат';
+      document.getElementById('quizNextBtn').onclick = showExamResult;
+      return;
+    }
+  }
   document.getElementById('quizNextBtn').style.display = '';
-  currentQuiz = null;
+  document.getElementById('quizNextBtn').textContent = 'Следующий';
+  document.getElementById('quizNextBtn').onclick = nextQuizQuestion;
+
+  if (quizMode === 'speed' && ok) {
+    setTimeout(() => { if (!currentQ) nextQuizQuestion(); }, 450);
+  }
+}
+
+function showExamResult() {
+  clearTimer();
+  currentQ = null;
+  const pct = examScore.total ? Math.round(examScore.correct / examScore.total * 100) : 0;
+  document.getElementById('examResult').style.display = 'block';
+  document.getElementById('examPct').textContent = pct + '%';
+  document.getElementById('examLbl').textContent =
+    (quizMode === 'exam' ? 'Финальный экзамен' : 'Цепочка') +
+    ': ' + examScore.correct + ' из ' + examScore.total + ' верно';
+  document.getElementById('quizQ').textContent = 'Готово';
+  document.getElementById('quizChoices').innerHTML = '';
+  document.getElementById('quizFeedback').textContent = '';
+  document.getElementById('quizNextBtn').style.display = 'none';
+}
+
+/* ===== Progress / list ===== */
+function renderProgressGrid() {
+  document.getElementById('progressGrid').innerHTML = Array.from({ length: 64 }, (_, i) => {
+    const lvl = partLevel(i);
+    return `<div class="cell64 ${lvl}" title="${escapeHtml(PARTS[i])}">${i + 1}</div>`;
+  }).join('');
 }
 
 function renderList() {
-  const known = new Set(progress.known);
-  const weak = new Set(progress.weak);
   document.getElementById('fullList').innerHTML = PARTS.map((title, i) => {
-    const cls = known.has(i) ? 'known' : (weak.has(i) ? 'weak' : '');
-    return `<div class="item ${cls}"><div class="n">${i + 1}</div><div class="t">${escapeHtml(title)}</div></div>`;
+    const p = state.parts[i];
+    const lvl = partLevel(i);
+    return `<div class="item ${lvl}">
+      <div class="n">${i + 1}</div>
+      <div>
+        <div class="t">${escapeHtml(title)}</div>
+        <div class="m">✓ ${p.correct} · ✗ ${p.wrong}${p.hard ? ' · сложная' : ''}${p.known ? ' · знаю' : ''}</div>
+      </div>
+    </div>`;
   }).join('');
 }
 
 function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-
+fillBlockSelect();
 renderStats();
+renderProgressGrid();
 renderList();
 showCard();
-nextQuiz();
 </script>
 </body>
 </html>
