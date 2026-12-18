@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>64 части ИВО · анонимный тренажёр</title>
+<style>
+:root{
+  --bg1:#0b1220;--bg2:#1a1030;
+  --surface:#ffffff;--text:#0f172a;--muted:#64748b;
+  --line:#e2e8f0;--primary:#0f766e;--accent:#b45309;
+  --track:#e2e8f0;--radius:20px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;padding:24px 16px 48px;min-height:100vh;color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:
+    radial-gradient(circle at 20% 10%,rgba(15,118,110,.28),transparent 40%),
+    radial-gradient(circle at 85% 15%,rgba(180,83,9,.18),transparent 42%),
+    linear-gradient(180deg,var(--bg1),var(--bg2));
+}
+.app{max-width:920px;margin:0 auto;background:var(--surface);border-radius:var(--radius);padding:22px;box-shadow:0 24px 60px -20px rgba(15,23,42,.4)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+h1{margin:0 0 4px;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.sub{margin:0;color:var(--muted);font-size:13px;line-height:1.4}
+.anon{
+  display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 10px;border-radius:999px;
+  background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-size:12px;font-weight:800;
+}
+.btn{
+  border:1px solid var(--line);background:#fff;color:var(--text);
+  padding:9px 14px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;
+}
+.btn:hover{background:#f8fafc}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:#0d9488;border-color:#0d9488;color:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 14px}
+.tab{
+  border:1px solid var(--line);background:#f8fafc;border-radius:999px;padding:8px 14px;
+  font-size:13px;font-weight:800;cursor:pointer;color:#334155;
+}
+.tab.active{background:#134e4a;border-color:#134e4a;color:#fff}
+.panel{display:none}
+.panel.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px}
+.stat{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat .v{font-size:20px;font-weight:800;color:var(--primary)}
+.stat .l{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.card{
+  background:linear-gradient(180deg,#f8fafc,#fff);border:1px solid var(--line);
+  border-radius:18px;padding:22px;min-height:180px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;cursor:pointer;user-select:none;
+}
+.card .num{font-size:13px;font-weight:800;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.card .title{font-size:22px;font-weight:800;line-height:1.3;max-width:28ch}
+.card .hint{margin-top:14px;font-size:12px;color:var(--muted);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.quiz-q{font-size:18px;font-weight:800;margin:0 0 14px;text-align:center;line-height:1.35}
+.choices{display:grid;gap:8px}
+.choice{
+  text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+  background:#fff;font-weight:700;cursor:pointer;font-size:14px;
+}
+.choice:hover{border-color:#99f6e4;background:#f0fdfa}
+.choice.ok{border-color:#6ee7b7;background:#ecfdf5;color:#047857}
+.choice.bad{border-color:#fecaca;background:#fef2f2;color:#b91c1c}
+.choice:disabled{cursor:default}
+.feedback{min-height:22px;margin-top:10px;text-align:center;font-size:13px;font-weight:700;color:var(--muted)}
+.list{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;max-height:62vh;overflow:auto;padding-right:4px;
+}
+.item{
+  display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);
+  border-radius:12px;background:#f8fafc;
+}
+.item.known{border-color:#a7f3d0;background:#ecfdf5}
+.item.weak{border-color:#fed7aa;background:#fff7ed}
+.item .n{flex:0 0 28px;font-weight:900;color:var(--primary)}
+.item .t{font-size:13px;font-weight:700;line-height:1.3}
+.progress{height:10px;background:var(--track);border-radius:999px;overflow:hidden;margin:8px 0 16px}
+.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0f766e,#f59e0b);border-radius:999px;transition:width .25s}
+.note{font-size:12px;color:var(--muted);line-height:1.45;margin:12px 0 0}
+@media(max-width:640px){
+  .app{padding:16px}
+  h1{font-size:20px}
+  .card .title{font-size:18px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div>
+      <h1>64 части ИВО</h1>
+      <p class="sub">Отдельный анонимный тренажёр · без имён, без табло участников, без облака челленджа</p>
+      <div class="anon">🔒 Только на этом устройстве · прогресс никуда не отправляется</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="./">← К табло чтения</a>
+      <button class="btn" type="button" onclick="resetProgress()">Сбросить прогресс</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="learn" type="button">Карточки</button>
+    <button class="tab" data-tab="quiz" type="button">Тест</button>
+    <button class="tab" data-tab="list" type="button">Список 1–64</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="v" id="stKnown">0</div><div class="l">знаю</div></div>
+    <div class="stat"><div class="v" id="stWeak">0</div><div class="l">слабые</div></div>
+    <div class="stat"><div class="v" id="stScore">0%</div><div class="l">точность теста</div></div>
+    <div class="stat"><div class="v" id="stDone">0</div><div class="l">ответов</div></div>
+  </div>
+  <div class="progress"><i id="progFill"></i></div>
+
+  <section class="panel active" id="panel-learn">
+    <div class="card" id="flashCard" onclick="flipCard()">
+      <div class="num" id="flashNum">Часть 1</div>
+      <div class="title" id="flashTitle">образ ИВО</div>
+      <div class="hint" id="flashHint">Нажмите, чтобы перевернуть</div>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" onclick="prevCard()">← Назад</button>
+      <button class="btn" type="button" onclick="markWeak()">Снова</button>
+      <button class="btn btn-primary" type="button" onclick="markKnown()">Знаю ✓</button>
+      <button class="btn" type="button" onclick="nextCard()">Дальше →</button>
+    </div>
+    <p class="note">Сначала номер, по клику — название. «Знаю» и «Снова» помогают повторять слабые части.</p>
+  </section>
+
+  <section class="panel" id="panel-quiz">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px">
+      <button class="btn btn-primary" id="modeNumName" type="button" onclick="setQuizMode('num-name')">Номер → название</button>
+      <button class="btn" id="modeNameNum" type="button" onclick="setQuizMode('name-num')">Название → номер</button>
+    </div>
+    <div class="quiz-q" id="quizQ">—</div>
+    <div class="choices" id="quizChoices"></div>
+    <div class="feedback" id="quizFeedback"></div>
+    <div class="actions">
+      <button class="btn btn-primary" type="button" id="quizNextBtn" onclick="nextQuiz()" style="display:none">Следующий вопрос</button>
+    </div>
+    <p class="note">Тест анонимный: считается только локальный счёт на этом устройстве.</p>
+  </section>
+
+  <section class="panel" id="panel-list">
+    <div class="list" id="fullList"></div>
+  </section>
+</div>
+
+<script>
+const PARTS = [
+  'образ ИВО',
+  'слово ИВО',
+  'душа ИВО',
+  'размышление ИВО',
+  'осмысленность ИВО',
+  'сообразительность ИВО',
+  'идейность ИВО',
+  'компетенция жизни ИВО',
+  'тонкое мировое тело ИВО',
+  'вера ИВО',
+  'головерсум ИВО',
+  'логика ИВО',
+  'грааль ИВО',
+  'радио ИВО',
+  'синтезтело ИВО',
+  'посвящение репликации ИВО',
+  'огненное мировое тело ИВО',
+  'пламя ИВО',
+  'куб синтеза ИВО',
+  'интуиция ИВО',
+  'голос полномочий ИВО',
+  'наблюдатель ИВО',
+  'восприятие ИВО',
+  'статус созидания ИВО',
+  'синтезное мировое тело ИВО',
+  'образ-тип ИВО',
+  'эталонность ИВО',
+  'диалектика ИВО',
+  'стратагемия ИВО',
+  'интеллект ИВО',
+  'транзистор ИВО',
+  'творящий синтез ИВО',
+  'реализованное мировое тело ИВО',
+  'мероощущение ИВО',
+  'чувствознание ИВО',
+  'мышление ИВО',
+  'престол ИВО',
+  'нить синтеза ИВО',
+  'столб ИВО',
+  'совершенство любви ИВО',
+  'иерархическое мировое тело ИВО',
+  'проницание ИВО',
+  'провидение ИВО',
+  'прозрение ИВО',
+  'око ИВО',
+  'истина ИВО',
+  'ипостасное тело ИВО',
+  'иерархизация мудрости ИВО',
+  'сверхмировое тело ИВО',
+  'поядающий огонь ИВО',
+  'виртуозность ИВО',
+  'ум ИВО',
+  'память ИВО',
+  'сознание ИВО',
+  'синтезообраз ИВО',
+  'идивидость воли ИВО',
+  'монада ИВО',
+  'омега ИВО',
+  'абсолют ИВО',
+  'хум ИВО',
+  'сердце ИВО',
+  'разум ИВО',
+  'физическое тело ИВО',
+  'ИВДИВО реальностного Человека ИВО'
+];
+
+const STORAGE_KEY = 'ivo64_anonymous_progress_v1';
+
+let progress = loadProgress();
+let cardIndex = 0;
+let flipped = false;
+let quizMode = 'num-name';
+let currentQuiz = null;
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return emptyProgress();
+    const p = JSON.parse(raw);
+    return {
+      known: Array.isArray(p.known) ? p.known.filter(n => n >= 0 && n < 64) : [],
+      weak: Array.isArray(p.weak) ? p.weak.filter(n => n >= 0 && n < 64) : [],
+      correct: Math.max(0, Number(p.correct) || 0),
+      total: Math.max(0, Number(p.total) || 0)
+    };
+  } catch (e) {
+    return emptyProgress();
+  }
+}
+
+function emptyProgress() {
+  return { known: [], weak: [], correct: 0, total: 0 };
+}
+
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+  renderStats();
+  renderList();
+}
+
+function resetProgress() {
+  if (!confirm('Сбросить локальный прогресс на этом устройстве?')) return;
+  progress = emptyProgress();
+  saveProgress();
+  showCard();
+  nextQuiz();
+}
+
+function renderStats() {
+  document.getElementById('stKnown').textContent = String(progress.known.length);
+  document.getElementById('stWeak').textContent = String(progress.weak.length);
+  document.getElementById('stDone').textContent = String(progress.total);
+  const pct = progress.total ? Math.round(progress.correct / progress.total * 100) : 0;
+  document.getElementById('stScore').textContent = pct + '%';
+  document.getElementById('progFill').style.width = Math.round(progress.known.length / 64 * 100) + '%';
+}
+
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  if (name === 'quiz') nextQuiz();
+  if (name === 'list') renderList();
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => showTab(tab.dataset.tab));
+});
+
+function showCard() {
+  flipped = false;
+  const title = PARTS[cardIndex];
+  document.getElementById('flashNum').textContent = 'Часть ' + (cardIndex + 1);
+  document.getElementById('flashTitle').textContent = '???';
+  document.getElementById('flashHint').textContent = 'Нажмите, чтобы увидеть название';
+  document.getElementById('flashCard').dataset.title = title;
+}
+
+function flipCard() {
+  flipped = !flipped;
+  const title = PARTS[cardIndex];
+  if (flipped) {
+    document.getElementById('flashTitle').textContent = title;
+    document.getElementById('flashHint').textContent = 'Нажмите, чтобы скрыть';
+  } else {
+    document.getElementById('flashTitle').textContent = '???';
+    document.getElementById('flashHint').textContent = 'Нажмите, чтобы увидеть название';
+  }
+}
+
+function nextCard() {
+  cardIndex = (cardIndex + 1) % 64;
+  showCard();
+}
+
+function prevCard() {
+  cardIndex = (cardIndex + 63) % 64;
+  showCard();
+}
+
+function markKnown() {
+  progress.known = Array.from(new Set(progress.known.concat(cardIndex)));
+  progress.weak = progress.weak.filter(i => i !== cardIndex);
+  saveProgress();
+  nextCard();
+}
+
+function markWeak() {
+  progress.weak = Array.from(new Set(progress.weak.concat(cardIndex)));
+  progress.known = progress.known.filter(i => i !== cardIndex);
+  saveProgress();
+  nextCard();
+}
+
+function setQuizMode(mode) {
+  quizMode = mode;
+  document.getElementById('modeNumName').classList.toggle('btn-primary', mode === 'num-name');
+  document.getElementById('modeNameNum').classList.toggle('btn-primary', mode === 'name-num');
+  nextQuiz();
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function pickPool() {
+  if (progress.weak.length >= 4 && Math.random() < 0.55) return progress.weak.slice();
+  return Array.from({ length: 64 }, (_, i) => i);
+}
+
+function nextQuiz() {
+  const pool = pickPool();
+  const answer = pool[Math.floor(Math.random() * pool.length)];
+  let options = [answer];
+  const all = Array.from({ length: 64 }, (_, i) => i);
+  while (options.length < 4) {
+    const n = all[Math.floor(Math.random() * all.length)];
+    if (!options.includes(n)) options.push(n);
+  }
+  options = shuffle(options);
+  currentQuiz = { answer, options };
+  document.getElementById('quizFeedback').textContent = '';
+  document.getElementById('quizNextBtn').style.display = 'none';
+
+  if (quizMode === 'num-name') {
+    document.getElementById('quizQ').textContent = 'Как называется часть № ' + (answer + 1) + '?';
+    document.getElementById('quizChoices').innerHTML = options.map(i =>
+      `<button class="choice" type="button" onclick="answerQuiz(${i})">${escapeHtml(PARTS[i])}</button>`
+    ).join('');
+  } else {
+    document.getElementById('quizQ').textContent = 'Какой номер у «' + PARTS[answer] + '»?';
+    document.getElementById('quizChoices').innerHTML = options.map(i =>
+      `<button class="choice" type="button" onclick="answerQuiz(${i})">№ ${i + 1}</button>`
+    ).join('');
+  }
+}
+
+function answerQuiz(choice) {
+  if (!currentQuiz) return;
+  const buttons = Array.from(document.querySelectorAll('#quizChoices .choice'));
+  buttons.forEach((btn, idx) => {
+    const val = currentQuiz.options[idx];
+    btn.disabled = true;
+    if (val === currentQuiz.answer) btn.classList.add('ok');
+    if (val === choice && choice !== currentQuiz.answer) btn.classList.add('bad');
+  });
+  progress.total += 1;
+  if (choice === currentQuiz.answer) {
+    progress.correct += 1;
+    progress.known = Array.from(new Set(progress.known.concat(currentQuiz.answer)));
+    progress.weak = progress.weak.filter(i => i !== currentQuiz.answer);
+    document.getElementById('quizFeedback').textContent = 'Верно';
+    document.getElementById('quizFeedback').style.color = '#047857';
+  } else {
+    progress.weak = Array.from(new Set(progress.weak.concat(currentQuiz.answer)));
+    progress.known = progress.known.filter(i => i !== currentQuiz.answer);
+    document.getElementById('quizFeedback').textContent =
+      quizMode === 'num-name'
+        ? ('Нужно: ' + PARTS[currentQuiz.answer])
+        : ('Нужно: № ' + (currentQuiz.answer + 1));
+    document.getElementById('quizFeedback').style.color = '#b91c1c';
+  }
+  saveProgress();
+  document.getElementById('quizNextBtn').style.display = '';
+  currentQuiz = null;
+}
+
+function renderList() {
+  const known = new Set(progress.known);
+  const weak = new Set(progress.weak);
+  document.getElementById('fullList').innerHTML = PARTS.map((title, i) => {
+    const cls = known.has(i) ? 'known' : (weak.has(i) ? 'weak' : '');
+    return `<div class="item ${cls}"><div class="n">${i + 1}</div><div class="t">${escapeHtml(title)}</div></div>`;
+  }).join('');
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+
+renderStats();
+renderList();
+showCard();
+nextQuiz();
+</script>
+</body>
+</html>
