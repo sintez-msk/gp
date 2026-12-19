@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>64 Части ИВО</title>
+<title>Тесты ИВО</title>
 <style>
 :root{
   --bg1:#0b1220;--bg2:#1a1030;
   --surface:#ffffff;--text:#0f172a;--muted:#64748b;
   --line:#e2e8f0;--primary:#0f766e;--accent:#b45309;
   --track:#e2e8f0;--radius:20px;--ok:#059669;--bad:#dc2626;
+  --grid-cols:8;
 }
 *{box-sizing:border-box}
 body{
@@ -37,6 +38,14 @@ h1{margin:0 0 4px;font-size:24px;font-weight:800;letter-spacing:-.02em}
 .btn-primary:hover{background:#0d9488;border-color:#0d9488;color:#fff}
 .btn-danger{color:#b91c1c}
 .btn.active{background:#134e4a;border-color:#134e4a;color:#fff}
+.decks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.deck-btn{
+  border:1px solid var(--line);background:#fff7ed;border-radius:14px;padding:10px 14px;
+  font-size:13px;font-weight:800;cursor:pointer;color:#9a3412;text-align:left;
+}
+.deck-btn small{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#b45309;opacity:.85}
+.deck-btn.active{background:#134e4a;border-color:#134e4a;color:#fff}
+.deck-btn.active small{color:#99f6e4;opacity:1}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 14px}
 .tab{
   border:1px solid var(--line);background:#f8fafc;border-radius:999px;padding:8px 14px;
@@ -80,7 +89,7 @@ h1{margin:0 0 4px;font-size:24px;font-weight:800;letter-spacing:-.02em}
 .choice.bad{border-color:#fecaca;background:#fef2f2;color:#b91c1c}
 .choice:disabled{cursor:default}
 .feedback{min-height:22px;margin-top:10px;text-align:center;font-size:13px;font-weight:700;color:var(--muted)}
-.grid64{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.grid64{display:grid;grid-template-columns:repeat(var(--grid-cols),1fr);gap:6px}
 .cell64{
   aspect-ratio:1;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
   font-size:11px;font-weight:800;background:#f8fafc;color:#64748b;cursor:default;
@@ -114,7 +123,7 @@ h1{margin:0 0 4px;font-size:24px;font-weight:800;letter-spacing:-.02em}
   .app{padding:16px}
   h1{font-size:20px}
   .card .title{font-size:18px}
-  .grid64{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+  .grid64{grid-template-columns:repeat(var(--grid-cols),minmax(0,1fr));gap:4px}
   .cell64{font-size:10px;border-radius:8px}
 }
 </style>
@@ -123,14 +132,19 @@ h1{margin:0 0 4px;font-size:24px;font-weight:800;letter-spacing:-.02em}
 <div class="app">
   <div class="top">
     <div>
-      <h1>64 Части ИВО</h1>
-      <p class="sub">Изучение Стандартов Синтеза ИВО</p>
+      <h1 id="deckTitle">64 Части ИВО</h1>
+      <p class="sub" id="deckSub">Изучение Стандартов Синтеза ИВО</p>
       <div class="anon">🔒 Только на этом устройстве · прогресс никуда не отправляется</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a class="btn" href="./">← К табло чтения</a>
       <button class="btn btn-danger" type="button" onclick="resetProgress()">Сбросить прогресс</button>
     </div>
+  </div>
+
+  <div class="decks" id="deckSwitch">
+    <button class="deck-btn active" data-deck="ivo64" type="button">64 Части ИВО<small>Стандарты Синтеза ИВО</small></button>
+    <button class="deck-btn" data-deck="ivdivo16" type="button">16-рица ИВДИВО-Развития<small>Образ Жизни → Синтез</small></button>
   </div>
 
   <div class="tabs">
@@ -191,10 +205,7 @@ h1{margin:0 0 4px;font-size:24px;font-weight:800;letter-spacing:-.02em}
 
     <div class="field-row" id="blockControls" style="display:none">
       <label>Размер блока</label>
-      <select id="blockSize">
-        <option value="8">8 частей</option>
-        <option value="16">16 частей</option>
-      </select>
+      <select id="blockSize"></select>
       <label>Блок</label>
       <select id="blockIndex"></select>
       <button class="btn" type="button" onclick="restartQuiz()">Применить</button>
@@ -230,21 +241,56 @@ h1{margin:0 0 4px;font-size:24px;font-weight:800;letter-spacing:-.02em}
 </div>
 
 <script>
-const PARTS = [
-  'Образ ИВО','Слово ИВО','Душа ИВО','Размышление ИВО','Осмысленность ИВО','Сообразительность ИВО','Идейность ИВО','Компетенция жизни ИВО',
-  'Тонкое мировое тело ИВО','Вера ИВО','Головерсум ИВО','Логика ИВО','Грааль ИВО','Рацио ИВО','Синтезтело ИВО','Посвящение репликации ИВО',
-  'Огненное мировое тело ИВО','Пламя ИВО','Куб Синтеза ИВО','Интуиция ИВО','Голос полномочий ИВО','Наблюдатель ИВО','Восприятие ИВО','Статус созидания ИВО',
-  'Синтезное мировое тело ИВО','Образ-тип ИВО','Эталонность ИВО','Диалектика ИВО','Стратагемия ИВО','Интеллект ИВО','Транзистор ИВО','Творящий синтез ИВО',
-  'Реализованное мировое тело ИВО','Мероощущение ИВО','Чувствознание ИВО','Мышление ИВО','Престол ИВО','Нить синтеза ИВО','Столп ИВО','Совершенство любви ИВО',
-  'Иерархическое мировое тело ИВО','Проницание ИВО','Провидение ИВО','Прозрение ИВО','Око ИВО','Истина ИВО','Ипостасное тело ИВО','Иерархизация мудрости ИВО',
-  'Сверхмировое тело ИВО','Поядающий огонь ИВО','Виртуозность ИВО','Ум ИВО','Память ИВО','Сознание ИВО','Синтезообраз ИВО','Ивдивость воли ИВО',
-  'Монада ИВО','Омега ИВО','Абсолют ИВО','Хум ИВО','Сердце ИВО','Разум ИВО','Физическое тело ИВО','ИВДИВО реальностного Человека ИВО'
-];
+const DECKS = {
+  ivo64: {
+    id: 'ivo64',
+    title: '64 Части ИВО',
+    subtitle: 'Изучение Стандартов Синтеза ИВО',
+    pageTitle: '64 Части ИВО',
+    storageKey: 'ivo64_progress_v2',
+    unit: 'часть',
+    unitCap: 'Часть',
+    unitForms: { one: 'часть', few: 'части', many: 'частей' },
+    gridCols: 8,
+    blockSizes: [8, 16],
+    chainTo: 10,
+    items: [
+      'Образ ИВО','Слово ИВО','Душа ИВО','Размышление ИВО','Осмысленность ИВО','Сообразительность ИВО','Идейность ИВО','Компетенция жизни ИВО',
+      'Тонкое мировое тело ИВО','Вера ИВО','Головерсум ИВО','Логика ИВО','Грааль ИВО','Рацио ИВО','Синтезтело ИВО','Посвящение репликации ИВО',
+      'Огненное мировое тело ИВО','Пламя ИВО','Куб Синтеза ИВО','Интуиция ИВО','Голос полномочий ИВО','Наблюдатель ИВО','Восприятие ИВО','Статус созидания ИВО',
+      'Синтезное мировое тело ИВО','Образ-тип ИВО','Эталонность ИВО','Диалектика ИВО','Стратагемия ИВО','Интеллект ИВО','Транзистор ИВО','Творящий синтез ИВО',
+      'Реализованное мировое тело ИВО','Мероощущение ИВО','Чувствознание ИВО','Мышление ИВО','Престол ИВО','Нить синтеза ИВО','Столп ИВО','Совершенство любви ИВО',
+      'Иерархическое мировое тело ИВО','Проницание ИВО','Провидение ИВО','Прозрение ИВО','Око ИВО','Истина ИВО','Ипостасное тело ИВО','Иерархизация мудрости ИВО',
+      'Сверхмировое тело ИВО','Поядающий огонь ИВО','Виртуозность ИВО','Ум ИВО','Память ИВО','Сознание ИВО','Синтезообраз ИВО','Ивдивость воли ИВО',
+      'Монада ИВО','Омега ИВО','Абсолют ИВО','Хум ИВО','Сердце ИВО','Разум ИВО','Физическое тело ИВО','ИВДИВО реальностного Человека ИВО'
+    ]
+  },
+  ivdivo16: {
+    id: 'ivdivo16',
+    title: '16-рица ИВДИВО-Развития',
+    subtitle: 'Изучение 16-рицы ИВДИВО-Развития',
+    pageTitle: '16-рица ИВДИВО-Развития',
+    storageKey: 'ivdivo16_progress_v1',
+    unit: 'позиция',
+    unitCap: 'Позиция',
+    unitForms: { one: 'позиция', few: 'позиции', many: 'позиций' },
+    gridCols: 4,
+    blockSizes: [4, 8],
+    chainTo: 8,
+    items: [
+      'Образ Жизни','Слово','Распознание','Понимание',
+      'Погружение','Генезис','Миракль','Магнит',
+      'Практика','Тренинг','Созидание','Творение',
+      'Любовь','Мудрость','Воля','Синтез'
+    ]
+  }
+};
 
-const STORAGE_KEY = 'ivo64_progress_v2';
 const SPEED_SEC = 6;
 
-let state = loadState();
+let deckId = 'ivo64';
+let deck = DECKS.ivo64;
+let state = null;
 let cardMode = 'name-num';
 let cardHardOnly = false;
 let cardIndex = 0;
@@ -257,18 +303,30 @@ let examScore = { correct: 0, total: 0 };
 let timerId = null;
 let timerStarted = 0;
 
+function n() { return deck.items.length; }
+function items() { return deck.items; }
+
+function countLabel(num) {
+  const mod10 = num % 10;
+  const mod100 = num % 100;
+  const f = deck.unitForms;
+  if (mod10 === 1 && mod100 !== 11) return num + ' ' + f.one;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return num + ' ' + f.few;
+  return num + ' ' + f.many;
+}
+
 function emptyPartStats() {
-  return Array.from({ length: 64 }, () => ({ correct: 0, wrong: 0, known: false, hard: false }));
+  return Array.from({ length: n() }, () => ({ correct: 0, wrong: 0, known: false, hard: false }));
 }
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(deck.storageKey);
     if (!raw) return { parts: emptyPartStats(), correct: 0, total: 0 };
     const p = JSON.parse(raw);
     const parts = emptyPartStats();
     if (Array.isArray(p.parts)) {
-      for (let i = 0; i < 64; i++) {
+      for (let i = 0; i < n(); i++) {
         const x = p.parts[i] || {};
         parts[i] = {
           correct: Math.max(0, Number(x.correct) || 0),
@@ -289,14 +347,59 @@ function loadState() {
 }
 
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  try { localStorage.setItem(deck.storageKey, JSON.stringify(state)); } catch (e) {}
   renderStats();
   renderProgressGrid();
   renderList();
 }
 
+function applyDeckUi() {
+  document.title = deck.pageTitle;
+  document.getElementById('deckTitle').textContent = deck.title;
+  document.getElementById('deckSub').textContent = deck.subtitle;
+  document.documentElement.style.setProperty('--grid-cols', String(deck.gridCols));
+  document.querySelectorAll('#deckSwitch .deck-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.deck === deckId);
+  });
+  const max = n();
+  const from = document.getElementById('chainFrom');
+  const to = document.getElementById('chainTo');
+  from.max = String(max);
+  to.max = String(max);
+  from.value = '1';
+  to.value = String(deck.chainTo);
+  const sizeSel = document.getElementById('blockSize');
+  sizeSel.innerHTML = deck.blockSizes.map(size =>
+    `<option value="${size}">${countLabel(size)}</option>`
+  ).join('');
+  fillBlockSelect();
+}
+
+function setDeck(id, pushUrl) {
+  if (!DECKS[id]) id = 'ivo64';
+  deckId = id;
+  deck = DECKS[id];
+  state = loadState();
+  cardHardOnly = false;
+  cardIndex = 0;
+  flipped = false;
+  document.getElementById('cardOnlyHard').classList.remove('active');
+  applyDeckUi();
+  renderStats();
+  renderProgressGrid();
+  renderList();
+  showCard();
+  if (document.getElementById('panel-quiz').classList.contains('active')) restartQuiz();
+  if (pushUrl) {
+    const url = new URL(location.href);
+    if (id === 'ivo64') url.searchParams.delete('deck');
+    else url.searchParams.set('deck', id);
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }
+}
+
 function resetProgress() {
-  if (!confirm('Сбросить весь локальный прогресс?')) return;
+  if (!confirm('Сбросить локальный прогресс этого теста?')) return;
   state = { parts: emptyPartStats(), correct: 0, total: 0 };
   saveState();
   restartQuiz();
@@ -326,7 +429,7 @@ function renderStats() {
   document.getElementById('stWeak').textContent = String(weak);
   document.getElementById('stDone').textContent = String(state.total);
   document.getElementById('stScore').textContent = (state.total ? Math.round(state.correct / state.total * 100) : 0) + '%';
-  document.getElementById('progFill').style.width = Math.round(known / 64 * 100) + '%';
+  document.getElementById('progFill').style.width = Math.round(known / n() * 100) + '%';
 }
 
 function showTab(name) {
@@ -341,13 +444,17 @@ document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => showTab(tab.dataset.tab));
 });
 
+document.querySelectorAll('#deckSwitch .deck-btn').forEach(btn => {
+  btn.addEventListener('click', () => setDeck(btn.dataset.deck, true));
+});
+
 /* ===== Cards ===== */
 function cardPool() {
   if (cardHardOnly) {
     const hard = hardIndexes();
-    return hard.length ? hard : Array.from({ length: 64 }, (_, i) => i);
+    return hard.length ? hard : Array.from({ length: n() }, (_, i) => i);
   }
-  return Array.from({ length: 64 }, (_, i) => i);
+  return Array.from({ length: n() }, (_, i) => i);
 }
 
 function setCardMode(mode) {
@@ -371,11 +478,11 @@ function showCard() {
   if (!pool.includes(cardIndex)) cardIndex = pool[0] || 0;
   const i = cardIndex;
   if (cardMode === 'name-num') {
-    document.getElementById('flashNum').textContent = 'Как называется часть';
-    document.getElementById('flashTitle').textContent = PARTS[i];
+    document.getElementById('flashNum').textContent = 'Как называется ' + deck.unit;
+    document.getElementById('flashTitle').textContent = items()[i];
     document.getElementById('flashHint').textContent = 'Нажмите, чтобы увидеть номер';
   } else {
-    document.getElementById('flashNum').textContent = 'Часть № ' + (i + 1);
+    document.getElementById('flashNum').textContent = deck.unitCap + ' № ' + (i + 1);
     document.getElementById('flashTitle').textContent = '???';
     document.getElementById('flashHint').textContent = 'Нажмите, чтобы увидеть название';
   }
@@ -385,10 +492,10 @@ function flipCard() {
   flipped = !flipped;
   const i = cardIndex;
   if (cardMode === 'name-num') {
-    document.getElementById('flashTitle').textContent = flipped ? ('№ ' + (i + 1)) : PARTS[i];
+    document.getElementById('flashTitle').textContent = flipped ? ('№ ' + (i + 1)) : items()[i];
     document.getElementById('flashHint').textContent = flipped ? 'Нажмите, чтобы скрыть номер' : 'Нажмите, чтобы увидеть номер';
   } else {
-    document.getElementById('flashTitle').textContent = flipped ? PARTS[i] : '???';
+    document.getElementById('flashTitle').textContent = flipped ? items()[i] : '???';
     document.getElementById('flashHint').textContent = flipped ? 'Нажмите, чтобы скрыть название' : 'Нажмите, чтобы увидеть название';
   }
 }
@@ -436,12 +543,12 @@ document.querySelectorAll('#quizModes .btn').forEach(btn => {
 });
 
 function fillBlockSelect() {
-  const size = Number(document.getElementById('blockSize').value) || 8;
+  const size = Number(document.getElementById('blockSize').value) || deck.blockSizes[0];
   const sel = document.getElementById('blockIndex');
-  const count = Math.ceil(64 / size);
+  const count = Math.ceil(n() / size);
   sel.innerHTML = Array.from({ length: count }, (_, i) => {
     const from = i * size + 1;
-    const to = Math.min(64, (i + 1) * size);
+    const to = Math.min(n(), (i + 1) * size);
     return `<option value="${i}">${from}–${to}</option>`;
   }).join('');
 }
@@ -472,8 +579,8 @@ function shuffle(arr) {
 }
 
 function rangeIndexes(from, to) {
-  const a = Math.max(1, Math.min(64, from));
-  const b = Math.max(1, Math.min(64, to));
+  const a = Math.max(1, Math.min(n(), from));
+  const b = Math.max(1, Math.min(n(), to));
   const lo = Math.min(a, b) - 1;
   const hi = Math.max(a, b) - 1;
   return Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
@@ -482,23 +589,23 @@ function rangeIndexes(from, to) {
 function quizPool() {
   if (quizMode === 'hard') {
     const hard = hardIndexes();
-    return hard.length ? hard : Array.from({ length: 64 }, (_, i) => i);
+    return hard.length ? hard : Array.from({ length: n() }, (_, i) => i);
   }
   if (quizMode === 'chain') {
-    return rangeIndexes(Number(document.getElementById('chainFrom').value) || 1, Number(document.getElementById('chainTo').value) || 10);
+    return rangeIndexes(Number(document.getElementById('chainFrom').value) || 1, Number(document.getElementById('chainTo').value) || deck.chainTo);
   }
   if (quizMode === 'block') {
-    const size = Number(document.getElementById('blockSize').value) || 8;
+    const size = Number(document.getElementById('blockSize').value) || deck.blockSizes[0];
     const idx = Number(document.getElementById('blockIndex').value) || 0;
     const from = idx * size + 1;
-    const to = Math.min(64, (idx + 1) * size);
+    const to = Math.min(n(), (idx + 1) * size);
     return rangeIndexes(from, to);
   }
   if (quizMode === 'exam') {
-    if (!examQueue.length) examQueue = shuffle(Array.from({ length: 64 }, (_, i) => i));
+    if (!examQueue.length) examQueue = shuffle(Array.from({ length: n() }, (_, i) => i));
     return examQueue;
   }
-  return Array.from({ length: 64 }, (_, i) => i);
+  return Array.from({ length: n() }, (_, i) => i);
 }
 
 function pickAnswer() {
@@ -575,21 +682,22 @@ function nextQuizQuestion() {
     showExamResult();
     return;
   }
+  const choiceCount = Math.min(4, n());
   let options = [answer];
-  const distractorPool = Array.from({ length: 64 }, (_, i) => i);
-  while (options.length < 4) {
-    const n = distractorPool[Math.floor(Math.random() * distractorPool.length)];
-    if (!options.includes(n)) options.push(n);
+  const distractorPool = Array.from({ length: n() }, (_, i) => i);
+  while (options.length < choiceCount) {
+    const cand = distractorPool[Math.floor(Math.random() * distractorPool.length)];
+    if (!options.includes(cand)) options.push(cand);
   }
   options = shuffle(options);
   const dir = questionDirection();
   currentQ = { answer, options, dir };
   document.getElementById('quizModeLabel').textContent = 'Режим: ' + modeLabel();
   if (quizMode === 'exam') {
-    document.getElementById('quizCounter').textContent = 'Вопрос ' + (examScore.total + 1) + ' / 64';
+    document.getElementById('quizCounter').textContent = 'Вопрос ' + (examScore.total + 1) + ' / ' + n();
   } else if (quizMode === 'chain') {
     const from = Number(document.getElementById('chainFrom').value) || 1;
-    const to = Number(document.getElementById('chainTo').value) || 10;
+    const to = Number(document.getElementById('chainTo').value) || deck.chainTo;
     const total = Math.abs(to - from) + 1;
     document.getElementById('quizCounter').textContent = 'Шаг ' + (examScore.total + 1) + ' / ' + total;
   } else {
@@ -599,12 +707,12 @@ function nextQuizQuestion() {
   document.getElementById('quizNextBtn').style.display = 'none';
 
   if (dir === 'num-name') {
-    document.getElementById('quizQ').textContent = 'Как называется часть № ' + (answer + 1) + '?';
+    document.getElementById('quizQ').textContent = 'Как называется ' + deck.unit + ' № ' + (answer + 1) + '?';
     document.getElementById('quizChoices').innerHTML = options.map(i =>
-      `<button class="choice" type="button" onclick="answerQuiz(${i})">${escapeHtml(PARTS[i])}</button>`
+      `<button class="choice" type="button" onclick="answerQuiz(${i})">${escapeHtml(items()[i])}</button>`
     ).join('');
   } else {
-    document.getElementById('quizQ').textContent = 'Какой номер у «' + PARTS[answer] + '»?';
+    document.getElementById('quizQ').textContent = 'Какой номер у «' + items()[answer] + '»?';
     document.getElementById('quizChoices').innerHTML = options.map(i =>
       `<button class="choice" type="button" onclick="answerQuiz(${i})">№ ${i + 1}</button>`
     ).join('');
@@ -614,16 +722,18 @@ function nextQuizQuestion() {
 }
 
 function noteForMode() {
+  const small = deck.blockSizes[0];
+  const large = deck.blockSizes[1];
   return ({
     'num-name': 'Классика: видите номер — выбираете название.',
     'name-num': 'Видите название — выбираете номер.',
     mixed: 'Смешанный тест: половина вопросов в каждую сторону.',
-    hard: 'Сложные части показываются чаще по вашей статистике ошибок.',
+    hard: 'Сложные пункты показываются чаще по вашей статистике ошибок.',
     speed: 'Скоростной режим: на ответ 6 секунд.',
     chain: 'Цепочка: идёте по выбранному диапазону подряд.',
-    block: 'Блок: тренируете группу из 8 или 16 частей.',
-    fix: 'После ошибки часть вернётся через несколько вопросов.',
-    exam: 'Финальный экзамен: все 64 части в случайном порядке.'
+    block: 'Блок: тренируете группу из ' + countLabel(small) + ' или ' + countLabel(large) + '.',
+    fix: 'После ошибки пункт вернётся через несколько вопросов.',
+    exam: 'Финальный экзамен: все ' + countLabel(n()) + ' в случайном порядке.'
   })[quizMode] || '';
 }
 
@@ -662,11 +772,10 @@ function finishQuestion(choice, timedOut) {
     state.parts[q.answer].wrong += 1;
     state.parts[q.answer].hard = true;
     state.parts[q.answer].known = false;
-    const right = q.dir === 'num-name' ? PARTS[q.answer] : ('№ ' + (q.answer + 1));
+    const right = q.dir === 'num-name' ? items()[q.answer] : ('№ ' + (q.answer + 1));
     document.getElementById('quizFeedback').textContent = (timedOut ? 'Время вышло. ' : '') + 'Правильно: ' + right;
     document.getElementById('quizFeedback').style.color = '#b91c1c';
     if (quizMode === 'fix') {
-      // re-ask after a few questions
       const insertAt = Math.min(retryQueue.length, 2 + Math.floor(Math.random() * 3));
       retryQueue.splice(insertAt, 0, q.answer);
     }
@@ -674,7 +783,7 @@ function finishQuestion(choice, timedOut) {
   saveState();
 
   if (quizMode === 'exam' || quizMode === 'chain') {
-    if ((quizMode === 'exam' && examQueue.length === 0) || (quizMode === 'chain' && examQueue.length === 0)) {
+    if (examQueue.length === 0) {
       document.getElementById('quizNextBtn').style.display = '';
       document.getElementById('quizNextBtn').textContent = 'Показать результат';
       document.getElementById('quizNextBtn').onclick = showExamResult;
@@ -707,14 +816,14 @@ function showExamResult() {
 
 /* ===== Progress / list ===== */
 function renderProgressGrid() {
-  document.getElementById('progressGrid').innerHTML = Array.from({ length: 64 }, (_, i) => {
+  document.getElementById('progressGrid').innerHTML = Array.from({ length: n() }, (_, i) => {
     const lvl = partLevel(i);
-    return `<div class="cell64 ${lvl}" title="${escapeHtml(PARTS[i])}">${i + 1}</div>`;
+    return `<div class="cell64 ${lvl}" title="${escapeHtml(items()[i])}">${i + 1}</div>`;
   }).join('');
 }
 
 function renderList() {
-  document.getElementById('fullList').innerHTML = PARTS.map((title, i) => {
+  document.getElementById('fullList').innerHTML = items().map((title, i) => {
     const p = state.parts[i];
     const lvl = partLevel(i);
     return `<div class="item ${lvl}">
@@ -731,11 +840,11 @@ function escapeHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-fillBlockSelect();
-renderStats();
-renderProgressGrid();
-renderList();
-showCard();
+(function init() {
+  const params = new URLSearchParams(location.search);
+  const requested = params.get('deck');
+  setDeck(DECKS[requested] ? requested : 'ivo64', false);
+})();
 </script>
 </body>
 </html>
