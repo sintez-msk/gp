@@ -145,6 +145,9 @@ h1{margin:0 0 4px;font-size:24px;font-weight:800;letter-spacing:-.02em}
   <div class="decks" id="deckSwitch">
     <button class="deck-btn active" data-deck="ivo64" type="button">64 Части ИВО<small>Стандарты Синтеза ИВО</small></button>
     <button class="deck-btn" data-deck="ivdivo16" type="button">16-рица ИВДИВО-Развития<small>Образ Жизни → Синтез</small></button>
+    <button class="deck-btn" data-deck="sistemy16" type="button">Системы<small>ДНК → Дом</small></button>
+    <button class="deck-btn" data-deck="apparaty16" type="button">Аппараты<small>Масса → Фундаментальность</small></button>
+    <button class="deck-btn" data-deck="ogneobrazy16" type="button">Огнеобразы<small>Спин → Ядро</small></button>
   </div>
 
   <div class="tabs">
@@ -282,6 +285,63 @@ const DECKS = {
       'Погружение','Генезис','Миракль','Магнит',
       'Практика','Тренинг','Созидание','Творение',
       'Любовь','Мудрость','Воля','Синтез'
+    ]
+  },
+  sistemy16: {
+    id: 'sistemy16',
+    title: 'Системы',
+    subtitle: 'Изучение систем',
+    pageTitle: 'Системы',
+    storageKey: 'sistemy16_progress_v1',
+    unit: 'система',
+    unitCap: 'Система',
+    unitForms: { one: 'система', few: 'системы', many: 'систем' },
+    gridCols: 4,
+    blockSizes: [4, 8],
+    chainTo: 8,
+    items: [
+      'ДНК','Ген','Чакра','Сфера',
+      'Сила','Разряд','Столпность','Магнитность',
+      'Меримость','Реплика','Фора','Огнеобраз',
+      'Эталон','Теза','Стать','Дом'
+    ]
+  },
+  apparaty16: {
+    id: 'apparaty16',
+    title: 'Аппараты',
+    subtitle: 'Изучение аппаратов',
+    pageTitle: 'Аппараты',
+    storageKey: 'apparaty16_progress_v1',
+    unit: 'аппарат',
+    unitCap: 'Аппарат',
+    unitForms: { one: 'аппарат', few: 'аппарата', many: 'аппаратов' },
+    gridCols: 4,
+    blockSizes: [4, 8],
+    chainTo: 8,
+    items: [
+      'Масса','Флюидичность','Матрица','Единица',
+      'Импульс','Заряд','Плотность','Аннигиляция',
+      'Размерность','Асимметрия','Абсолют','Метрика',
+      'Спектр','Гравитация','Тело','Фундаментальность'
+    ]
+  },
+  ogneobrazy16: {
+    id: 'ogneobrazy16',
+    title: 'Огнеобразы',
+    subtitle: 'Изучение огнеобразов',
+    pageTitle: 'Огнеобразы',
+    storageKey: 'ogneobrazy16_progress_v1',
+    unit: 'огнеобраз',
+    unitCap: 'Огнеобраз',
+    unitForms: { one: 'огнеобраз', few: 'огнеобраза', many: 'огнеобразов' },
+    gridCols: 4,
+    blockSizes: [4, 8],
+    chainTo: 8,
+    items: [
+      'Спин','Частица','Атом','Молекула',
+      'Элемент','Точка','Точка-Искра','Искра',
+      'Капля','Шар','Объём','Континуум',
+      'Версум','Империо','Есмь','Ядро'
     ]
   }
 };
