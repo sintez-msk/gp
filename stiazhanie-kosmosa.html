@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Стяжание космоса — Практика по Синтезу</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение шрифта Inter и Lora для комфортного чтения -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Lora', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Плавные переходы для смены темы */
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        /* Подсветка подставленных значений */
+        .highlight-cosmos {
+            background-color: rgba(99, 102, 241, 0.14);
+            color: #4338ca;
+            padding: 0.08rem 0.35rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            border-bottom: 1.5px solid rgba(99, 102, 241, 0.4);
+            transition: all 0.2s ease;
+        }
+        .dark .highlight-cosmos {
+            background-color: rgba(129, 140, 248, 0.2);
+            color: #c7d2fe;
+            border-bottom-color: rgba(129, 140, 248, 0.5);
+        }
+
+        .highlight-num {
+            background-color: rgba(217, 119, 6, 0.14);
+            color: #b45309;
+            padding: 0.08rem 0.35rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            border-bottom: 1.5px solid rgba(217, 119, 6, 0.4);
+            transition: all 0.2s ease;
+        }
+        .dark .highlight-num {
+            background-color: rgba(251, 191, 36, 0.2);
+            color: #fde68a;
+            border-bottom-color: rgba(251, 191, 36, 0.5);
+        }
+
+        .highlight-absolut {
+            background-color: rgba(5, 150, 105, 0.14);
+            color: #047857;
+            padding: 0.08rem 0.35rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            border-bottom: 1.5px solid rgba(5, 150, 105, 0.4);
+            transition: all 0.2s ease;
+        }
+        .dark .highlight-absolut {
+            background-color: rgba(52, 211, 153, 0.2);
+            color: #a7f3d0;
+            border-bottom-color: rgba(52, 211, 153, 0.5);
+        }
+
+        /* Когда подсветка отключена */
+        .no-highlight .highlight-cosmos,
+        .no-highlight .highlight-num,
+        .no-highlight .highlight-absolut {
+            background-color: transparent !important;
+            color: inherit !important;
+            padding: 0 !important;
+            border-bottom: none !important;
+            font-weight: inherit !important;
+        }
+
+        /* Стилизация скроллбара */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.6);
+        }
+
+        /* Анимация появления тост-уведомления */
+        @keyframes toastIn {
+            from { opacity: 0; transform: translate(-50%, 16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-animate {
+            animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-indigo-200 dark:selection:bg-indigo-800">
+
+    <!-- Закреплённая верхняя панель управления -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-stone-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-3xl mx-auto px-4 py-3 sm:py-4">
+            
+            <!-- Верхняя строка: название и инструменты чтения -->
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <a href="./cosmos.html" class="inline-flex items-center justify-center px-2 py-1 rounded-lg text-xs font-medium text-stone-600 dark:text-slate-300 bg-stone-100 dark:bg-slate-800 border border-stone-200/80 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 transition" title="К списку практик">← Практики</a>
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3m15.364-6.364l-12.728 12.728m0-12.728l12.728 12.728"/>
+                        </svg>
+                    </span>
+                    <h1 class="text-sm sm:text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                        Стяжание космоса
+                    </h1>
+                </div>
+
+                <!-- Кнопки размера шрифта и темы -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <div class="flex items-center bg-stone-100 dark:bg-slate-800 rounded-lg p-0.5 border border-stone-200/80 dark:border-slate-700">
+                        <button id="fontMinusBtn" type="button" title="Уменьшить шрифт"
+                            class="px-2 py-1 text-xs font-medium rounded-md text-stone-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 hover:shadow-xs transition cursor-pointer">
+                            A−
+                        </button>
+                        <span id="fontSizeLabel" class="px-1.5 text-[11px] font-medium text-stone-500 dark:text-slate-400 select-none">18</span>
+                        <button id="fontPlusBtn" type="button" title="Увеличить шрифт"
+                            class="px-2 py-1 text-xs font-medium rounded-md text-stone-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 hover:shadow-xs transition cursor-pointer">
+                            A+
+                        </button>
+                    </div>
+
+                    <button id="themeToggleBtn" type="button" title="Переключить тему"
+                        class="p-1.5 sm:p-2 rounded-lg bg-stone-100 dark:bg-slate-800 border border-stone-200/80 dark:border-slate-700 text-stone-600 dark:text-amber-300 hover:bg-white dark:hover:bg-slate-700 transition cursor-pointer">
+                        <!-- Иконка луны (для светлой темы) -->
+                        <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                        </svg>
+                        <!-- Иконка солнца (для тёмной темы) -->
+                        <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="5"/>
+                            <path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Поля выбора: всё, что в скобках -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                <div class="flex flex-col gap-1">
+                    <label for="numSelect" class="text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        Номер
+                    </label>
+                    <select id="numSelect"
+                        class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-stone-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition cursor-pointer">
+                    </select>
+                </div>
+
+                <div class="flex flex-col gap-1 sm:col-span-2">
+                    <label for="cosmosSelect" class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                        Космос
+                    </label>
+                    <select id="cosmosSelect"
+                        class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-stone-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition cursor-pointer">
+                    </select>
+                </div>
+
+                <div class="flex flex-col gap-1 sm:col-span-3">
+                    <label for="absolutSelect" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        Цифры Абсолюта
+                    </label>
+                    <select id="absolutSelect"
+                        class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-stone-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition cursor-pointer">
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основное содержимое -->
+    <main class="max-w-3xl mx-auto px-4 py-6 sm:py-8">
+
+        <!-- Панель действий над текстом -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <!-- Переключатель подсветки -->
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-sm text-stone-600 dark:text-slate-300">
+                <input id="highlightToggle" type="checkbox" checked
+                    class="w-4 h-4 rounded border-stone-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                <span>Подсвечивать подстановки</span>
+            </label>
+
+            <!-- Кнопки копирования и редактирования -->
+            <div class="flex items-center gap-2">
+                <button id="copyBtn" type="button"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white shadow-sm transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+                    </svg>
+                    <span>Скопировать текст</span>
+                </button>
+
+                <button id="editModalBtn" type="button"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 border border-stone-200 dark:border-slate-700 shadow-xs transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                    </svg>
+                    <span>Редактировать шаблон и списки</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Карточка с текстом практики -->
+        <article class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200/80 dark:border-slate-800 shadow-sm p-6 sm:p-10">
+            <div id="practiceOutput"
+                class="font-serif leading-relaxed text-stone-800 dark:text-slate-200 whitespace-pre-wrap break-words"
+                style="font-size: 18px; line-height: 1.8;">
+            </div>
+        </article>
+
+        <!-- Подсказка внизу -->
+        <p class="mt-4 text-center text-xs text-stone-400 dark:text-slate-500">
+            Все изменения шаблона и списков автоматически сохраняются в памяти вашего браузера (localStorage).
+        </p>
+    </main>
+
+    <!-- Модальное окно режима редактирования -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/60 backdrop-blur-xs">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-2xl max-h-[90vh] rounded-2xl border border-stone-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
+            
+            <!-- Шапка модального окна -->
+            <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200 dark:border-slate-800">
+                <div>
+                    <h2 class="text-base font-semibold text-stone-900 dark:text-white">Редактирование шаблона и списков</h2>
+                    <p class="text-xs text-stone-500 dark:text-slate-400 mt-0.5">
+                        В скобках меняется всё: <code class="px-1 py-0.5 rounded bg-amber-50 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300">{{num}}</code> — номер, <code class="px-1 py-0.5 rounded bg-indigo-50 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">{{cosmos}}</code> — космос, <code class="px-1 py-0.5 rounded bg-emerald-50 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">{{absolut}}</code> — цифры Абсолюта. Окончания снаружи: ({{num}})-го, ({{absolut}})-ллионов.
+                    </p>
+                </div>
+                <button id="closeModalBtn" type="button" class="p-2 rounded-lg text-stone-400 hover:text-stone-600 dark:hover:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Содержимое с прокруткой -->
+            <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                
+                <!-- Поле шаблона практики -->
+                <div>
+                    <label for="templateInput" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-slate-300 mb-1.5">
+                        Текст шаблона практики
+                    </label>
+                    <textarea id="templateInput" rows="9"
+                        placeholder="Текст практики: {{num}}, {{cosmos}}, {{absolut}} — всё, что в скобках..."
+                        class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 p-3 text-sm leading-relaxed text-stone-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="numListInput" class="block text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1.5">
+                            Номера (по одному на строку)
+                        </label>
+                        <textarea id="numListInput" rows="6"
+                            class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 p-3 text-sm leading-relaxed text-stone-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="cosmosListInput" class="block text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1.5">
+                            Космосы (по одному на строку)
+                        </label>
+                        <textarea id="cosmosListInput" rows="6"
+                            class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 p-3 text-sm leading-relaxed text-stone-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="absolutListInput" class="block text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1.5">
+                            Цифры Абсолюта (по одному на строку)
+                        </label>
+                        <textarea id="absolutListInput" rows="6"
+                            class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 p-3 text-sm leading-relaxed text-stone-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Подвал модального окна -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-t border-stone-200 dark:border-slate-800 bg-stone-50/70 dark:bg-slate-900/70">
+                <button id="resetDefaultsBtn" type="button"
+                    class="text-xs font-medium text-stone-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition cursor-pointer">
+                    Сбросить к примеру по умолчанию
+                </button>
+                <div class="flex items-center gap-2">
+                    <button id="cancelEditBtn" type="button"
+                        class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 dark:text-slate-300 hover:bg-stone-200/70 dark:hover:bg-slate-800 transition cursor-pointer">
+                        Закрыть
+                    </button>
+                    <button id="saveEditBtn" type="button"
+                        class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer">
+                        Сохранить и применить
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомление (Toast) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-stone-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-lg">
+        Скопировано!
+    </div>
+
+    <script>
+        // Ключи для хранения в localStorage
+        const STORAGE_KEYS = {
+            template: 'synthesis_practice_template_v5',
+            numList: 'synthesis_num_list_v5',
+            cosmosList: 'synthesis_cosmos_list_v5',
+            absolutList: 'synthesis_absolut_list_v5',
+            selectedNum: 'synthesis_selected_num_v5',
+            selectedCosmos: 'synthesis_selected_cosmos_v5',
+            selectedAbsolut: 'synthesis_selected_absolut_v5',
+            highlight: 'synthesis_highlight_v1',
+            fontSize: 'synthesis_font_size_v1',
+            theme: 'synthesis_theme_v1'
+        };
+
+        // Всё в скобках меняется: {{num}}, {{cosmos}}, {{absolut}}
+        const DEFAULTS = {
+            cosmosList: [
+                'Космос Метагалактики Фа',
+                'Космос Октавы',
+                'Космос Всеедины',
+                'Космос Извечины',
+                'Космос Метаизвечины',
+                'Космос Октоизвечины',
+                'Космос Всеизвечины',
+                'Космос Суперизвечины',
+                'Космос Высшей Метагалактики',
+                'Космос Высшей Октавы',
+                'Космос Высшей Всеедины',
+                'Космос Высшей Извечины',
+                'Космос Высшей Метаизвечины',
+                'Космос Высшей Октоизвечины',
+                'Космос Высшей Всеизвечины',
+                'Космос Высшей Суперизвечины',
+                'Космос Метагалактики Человек-Ученика Реальности ИВО',
+                'Космос Октавы Фа Человек-Ученика Реальности ИВО',
+                'Космос Всеедины Человек-Ученика Реальности ИВО',
+                'Космос Извечины Человек-Ученика Реальности ИВО',
+                'Космос Метаизвечины Человек-Ученика Реальности ИВО',
+                'Космос Октоизвечины Человек-Ученика Реальности ИВО',
+                'Космос Всеизвечины Человек-Ученика Реальности ИВО',
+                'Космос Суперизвечины Человек-Ученика Реальности ИВО',
+                'Космос Высшей Метагалактики Человек-Ученика Реальности ИВО',
+                'Космос Высшей Октавы Человек-Ученика Реальности ИВО',
+                'Космос Высшей Всеедины Человек-Ученика Реальности ИВО',
+                'Космос Высшей Извечины Человек-Ученика Реальности ИВО',
+                'Космос Высшей Метаизвечины Человек-Ученика Реальности ИВО',
+                'Космос Высшей Октоизвечины Человек-Ученика Реальности ИВО',
+                'Космос Высшей Всеизвечины Человек-Ученика Реальности ИВО',
+                'Космос Высшей Суперизвечины Человек-Ученика Реальности ИВО',
+                'Космос Метагалактики Человек-Архата Реальности ИВО',
+                'Космос Октавы Фа Человек-Архата Реальности ИВО',
+                'Космос Всеедины Человек-Архата Реальности ИВО',
+                'Космос Извечины Человек-Архата Реальности ИВО',
+                'Космос Метаизвечины Человек-Архата Реальности ИВО',
+                'Космос Октоизвечины Человек-Архата Реальности ИВО',
+                'Космос Всеизвечины Человек-Архата Реальности ИВО',
+                'Космос Суперизвечины Человек-Архата Реальности ИВО',
+                'Космос Высшей Метагалактики Человек-Архата Реальности ИВО',
+                'Космос Высшей Октавы Человек-Архата Реальности ИВО',
+                'Космос Высшей Всеедины Человек-Архата Реальности ИВО',
+                'Космос Высшей Извечины Человек-Архата Реальности ИВО',
+                'Космос Высшей Метаизвечины Человек-Архата Реальности ИВО',
+                'Космос Высшей Октоизвечины Человек-Архата Реальности ИВО',
+                'Космос Высшей Всеизвечины Человек-Архата Реальности ИВО',
+                'Космос Высшей Суперизвечины Человек-Архата Реальности ИВО',
+                'Космос Метагалактики Человек-Адепта Реальности ИВО',
+                'Космос Октавы Человек-Адепта Реальности ИВО',
+                'Космос Всеедины Человек-Адепта Реальности ИВО',
+                'Космос Извечины Фа Человек-Адепта Реальности ИВО',
+                'Космос Метаизвечины Человек-Адепта Реальности ИВО',
+                'Космос Октоизвечины Человек-Адепта Реальности ИВО',
+                'Космос Всеизвечины Человек-Адепта Реальности ИВО',
+                'Космос Суперизвечины Человек-Адепта Реальности ИВО',
+                'Космос Высшей Метагалактики Человек-Адепта Реальности ИВО',
+                'Космос Высшей Октавы Человек-Адепта Реальности ИВО',
+                'Космос Высшей Всеедины Человек-Адепта Реальности ИВО',
+                'Космос Высшей Извечины Человек-Адепта Реальности ИВО',
+                'Космос Высшей Метаизвечины Человек-Адепта Реальности ИВО',
+                'Космос Высшей Октоизвечины Человек-Адепта Реальности ИВО',
+                'Космос Высшей Всеизвечины Человек-Адепта Реальности ИВО',
+                'Космос Высшей Суперизвечины Человек-Адепта Реальности ИВО',
+                'Космос Метагалактики Человек-Ману Реальности ИВО',
+                'Космос Октавы Человек-Ману Реальности ИВО',
+                'Космос Всеедины Человек-Ману Реальности ИВО',
+                'Космос Извечины Человек-Ману Реальности ИВО',
+                'Космос Метаизвечины Фа Человек-Ману Реальности ИВО',
+                'Космос Октоизвечины Человек-Ману Реальности ИВО',
+                'Космос Всеизвечины Человек-Ману Реальности ИВО',
+                'Космос Суперизвечины Человек-Ману Реальности ИВО',
+                'Космос Высшей Метагалактики Человек-Ману Реальности ИВО',
+                'Космос Высшей Октавы Человек-Ману Реальности ИВО',
+                'Космос Высшей Всеедины Человек-Ману Реальности ИВО',
+                'Космос Высшей Извечины Человек-Ману Реальности ИВО',
+                'Космос Высшей Метаизвечины Человек-Ману Реальности ИВО',
+                'Космос Высшей Октоизвечины Человек-Ману Реальности ИВО',
+                'Космос Высшей Всеизвечины Человек-Ману Реальности ИВО',
+                'Космос Высшей Суперизвечины Человек-Ману Реальности ИВО',
+                'Космос Метагалактики Человек-Будды Реальности ИВО',
+                'Космос Октавы Человек-Будды Реальности ИВО',
+                'Космос Всеедины Человек-Будды Реальности ИВО',
+                'Космос Извечины Человек-Будды Реальности ИВО',
+                'Космос Метаизвечины Человек-Будды Реальности ИВО',
+                'Космос Октоизвечины Фа Человек-Будды Реальности ИВО',
+                'Космос Всеизвечины Человек-Будды Реальности ИВО',
+                'Космос Суперизвечины Человек-Будды Реальности ИВО',
+                'Космос Высшей Метагалактики Человек-Будды Реальности ИВО',
+                'Космос Высшей Октавы Человек-Будды Реальности ИВО',
+                'Космос Высшей Всеедины Человек-Будды Реальности ИВО',
+                'Космос Высшей Извечины Человек-Будды Реальности ИВО',
+                'Космос Высшей Метаизвечины Человек-Будды Реальности ИВО',
+                'Космос Высшей Октоизвечины Человек-Будды Реальности ИВО',
+                'Космос Высшей Всеизвечины Человек-Будды Реальности ИВО',
+                'Космос Высшей Суперизвечины Человек-Будды Реальности ИВО',
+                'Космос Метагалактики Человек-Майтрейи Реальности ИВО',
+                'Космос Октавы Человек-Майтрейи Реальности ИВО',
+                'Космос Всеедины Человек-Майтрейи Реальности ИВО',
+                'Космос Извечины Человек-Майтрейи Реальности ИВО'
+            ],
+            absolutList: [
+                '4 квинтиллиона 611 квадриллионов 686 триллионов 18 миллиардов 427 миллионов 387 тысяч 904',
+                '9 квинтиллионов 223 квадриллиона 372 триллиона 36 миллиардов 854 миллиона 775 тысяч 808',
+                '13 квинтиллионов 835 квадриллионов 58 триллионов 55 миллиардов 282 миллиона 163 тысячи 712',
+                '18 квинтиллионов 446 квадриллионов 744 триллиона 73 миллиарда 709 миллионов 551 тысяча 616',
+                '23 квинтиллиона 58 квадриллионов 430 триллионов 92 миллиарда 136 миллионов 939 тысяч 520',
+                '27 квинтиллионов 670 квадриллионов 116 триллионов 110 миллиардов 564 миллиона 327 тысяч 424',
+                '32 квинтиллиона 281 квадриллион 802 триллиона 128 миллиардов 991 миллион 715 тысяч 328',
+                '36 квинтиллионов 893 квадриллиона 488 триллионов 147 миллиардов 419 миллионов 103 тысячи 232',
+                '41 квинтиллион 505 квадриллионов 174 триллиона 165 миллиардов 846 миллионов 491 тысяча 136',
+                '46 квинтиллионов 116 квадриллионов 860 триллионов 184 миллиарда 273 миллиона 879 тысяч 40',
+                '50 квинтиллионов 728 квадриллионов 546 триллионов 202 миллиарда 701 миллион 266 тысяч 944',
+                '55 квинтиллионов 340 квадриллионов 232 триллиона 221 миллиард 128 миллионов 654 тысячи 848',
+                '59 квинтиллионов 951 квадриллион 918 триллионов 239 миллиардов 556 миллионов 42 тысячи 752',
+                '64 квинтиллиона 563 квадриллиона 604 триллиона 257 миллиардов 983 миллиона 430 тысяч 656',
+                '69 квинтиллионов 175 квадриллионов 290 триллионов 276 миллиардов 410 миллионов 818 тысяч 560',
+                '73 квинтиллиона 786 квадриллионов 976 триллионов 294 миллиарда 838 миллионов 206 тысяч 464',
+                '78 квинтиллионов 398 квадриллионов 662 триллиона 313 миллиардов 265 миллионов 594 тысячи 368',
+                '83 квинтиллиона 10 квадриллионов 348 триллионов 331 миллиард 692 миллиона 982 тысячи 272',
+                '87 квинтиллионов 622 квадриллиона 34 триллиона 350 миллиардов 120 миллионов 370 тысяч 176',
+                '92 квинтиллиона 233 квадриллиона 720 триллионов 368 миллиардов 547 миллионов 758 тысяч 80',
+                '96 квинтиллионов 845 квадриллионов 406 триллионов 386 миллиардов 975 миллионов 145 тысяч 984',
+                '101 квинтиллион 457 квадриллионов 92 триллиона 405 миллиардов 402 миллиона 533 тысячи 888',
+                '106 квинтиллионов 68 квадриллионов 778 триллионов 423 миллиарда 829 миллионов 921 тысяча 792',
+                '110 квинтиллионов 680 квадриллионов 464 триллиона 442 миллиарда 257 миллионов 309 тысяч 696',
+                '115 квинтиллионов 292 квадриллиона 150 триллионов 460 миллиардов 684 миллиона 697 тысяч 600',
+                '119 квинтиллионов 903 квадриллиона 836 триллионов 479 миллиардов 112 миллионов 85 тысяч 504',
+                '124 квинтиллиона 515 квадриллионов 522 триллиона 497 миллиардов 539 миллионов 473 тысячи 408',
+                '129 квинтиллионов 127 квадриллионов 208 триллионов 515 миллиардов 966 миллионов 861 тысяча 312',
+                '133 квинтиллиона 738 квадриллионов 894 триллиона 534 миллиарда 394 миллиона 249 тысяч 216',
+                '138 квинтиллионов 350 квадриллионов 580 триллионов 552 миллиарда 821 миллион 637 тысяч 120',
+                '142 квинтиллиона 962 квадриллиона 266 триллионов 571 миллиард 249 миллионов 25 тысяч 24',
+                '147 квинтиллионов 573 квадриллиона 952 триллиона 589 миллиардов 676 миллионов 412 тысяч 928',
+                '152 квинтиллиона 185 квадриллионов 638 триллионов 608 миллиардов 103 миллиона 800 тысяч 832',
+                '156 квинтиллионов 797 квадриллионов 324 триллиона 626 миллиардов 531 миллион 188 тысяч 736',
+                '161 квинтиллион 409 квадриллионов 10 триллионов 644 миллиарда 958 миллионов 576 тысяч 640',
+                '166 квинтиллионов 20 квадриллионов 696 триллионов 663 миллиарда 385 миллионов 964 тысячи 544',
+                '170 квинтиллионов 632 квадриллиона 382 триллиона 681 миллиард 813 миллионов 352 тысячи 448',
+                '175 квинтиллионов 244 квадриллиона 68 триллионов 700 миллиардов 240 миллионов 740 тысяч 352',
+                '179 квинтиллионов 855 квадриллионов 754 триллиона 718 миллиардов 668 миллионов 128 тысяч 256',
+                '184 квинтиллиона 467 квадриллионов 440 триллионов 737 миллиардов 95 миллионов 516 тысяч 160',
+                '189 квинтиллионов 79 квадриллионов 126 триллионов 755 миллиардов 522 миллиона 904 тысячи 64',
+                '193 квинтиллиона 690 квадриллионов 812 триллионов 773 миллиарда 950 миллионов 291 тысяча 968',
+                '198 квинтиллионов 302 квадриллиона 498 триллионов 792 миллиарда 377 миллионов 679 тысяч 872',
+                '202 квинтиллиона 914 квадриллионов 184 триллиона 810 миллиардов 805 миллионов 67 тысяч 776',
+                '207 квинтиллионов 525 квадриллионов 870 триллионов 829 миллиардов 232 миллиона 455 тысяч 680',
+                '212 квинтиллионов 137 квадриллионов 556 триллионов 847 миллиардов 659 миллионов 843 тысячи 584',
+                '216 квинтиллионов 749 квадриллионов 242 триллиона 866 миллиардов 87 миллионов 231 тысяча 488',
+                '221 квинтиллион 360 квадриллионов 928 триллионов 884 миллиарда 514 миллионов 619 тысяч 392',
+                '225 квинтиллионов 972 квадриллиона 614 триллионов 902 миллиарда 942 миллиона 7 тысяч 296',
+                '230 квинтиллионов 584 квадриллиона 300 триллионов 921 миллиард 369 миллионов 395 тысяч 200',
+                '235 квинтиллионов 195 квадриллионов 986 триллионов 939 миллиардов 796 миллионов 783 тысячи 104',
+                '239 квинтиллионов 807 квадриллионов 672 триллиона 958 миллиардов 224 миллиона 171 тысяча 8',
+                '244 квинтиллиона 419 квадриллионов 358 триллионов 976 миллиардов 651 миллион 558 тысяч 912',
+                '249 квинтиллионов 31 квадриллион 44 триллиона 995 миллиардов 78 миллионов 946 тысяч 816',
+                '253 квинтиллиона 642 квадриллиона 731 триллион 13 миллиардов 506 миллионов 334 тысячи 720',
+                '258 квинтиллионов 254 квадриллиона 417 триллионов 31 миллиард 933 миллиона 722 тысячи 624',
+                '262 квинтиллиона 866 квадриллионов 103 триллиона 50 миллиардов 361 миллион 110 тысяч 528',
+                '267 квинтиллионов 477 квадриллионов 789 триллионов 68 миллиардов 788 миллионов 498 тысяч 432',
+                '272 квинтиллиона 89 квадриллионов 475 триллионов 87 миллиардов 215 миллионов 886 тысяч 336',
+                '276 квинтиллионов 701 квадриллион 161 триллион 105 миллиардов 643 миллиона 274 тысячи 240',
+                '281 квинтиллион 312 квадриллионов 847 триллионов 124 миллиарда 70 миллионов 662 тысячи 144',
+                '285 квинтиллионов 924 квадриллиона 533 триллиона 142 миллиарда 498 миллионов 50 тысяч 48',
+                '290 квинтиллионов 536 квадриллионов 219 триллионов 160 миллиардов 925 миллионов 437 тысяч 952',
+                '295 квинтиллионов 147 квадриллионов 905 триллионов 179 миллиардов 352 миллиона 825 тысяч 856',
+                '299 квинтиллионов 759 квадриллионов 591 триллион 197 миллиардов 780 миллионов 213 тысяч 760',
+                '304 квинтиллиона 371 квадриллион 277 триллионов 216 миллиардов 207 миллионов 601 тысяча 664',
+                '308 квинтиллионов 982 квадриллиона 963 триллиона 234 миллиарда 634 миллиона 989 тысяч 568',
+                '313 квинтиллионов 594 квадриллиона 649 триллионов 253 миллиарда 62 миллиона 377 тысяч 472',
+                '318 квинтиллионов 206 квадриллионов 335 триллионов 271 миллиард 489 миллионов 765 тысяч 376',
+                '322 квинтиллиона 818 квадриллионов 21 триллион 289 миллиардов 917 миллионов 153 тысячи 280',
+                '327 квинтиллионов 429 квадриллионов 707 триллионов 308 миллиардов 344 миллиона 541 тысяча 184',
+                '332 квинтиллиона 41 квадриллион 393 триллиона 326 миллиардов 771 миллион 929 тысяч 88',
+                '336 квинтиллионов 653 квадриллиона 79 триллионов 345 миллиардов 199 миллионов 316 тысяч 992',
+                '341 квинтиллион 264 квадриллиона 765 триллионов 363 миллиарда 626 миллионов 704 тысячи 896',
+                '345 квинтиллионов 876 квадриллионов 451 триллион 382 миллиарда 54 миллиона 92 тысячи 800',
+                '350 квинтиллионов 488 квадриллионов 137 триллионов 400 миллиардов 481 миллион 480 тысяч 704',
+                '355 квинтиллионов 99 квадриллионов 823 триллиона 418 миллиардов 908 миллионов 868 тысяч 608',
+                '359 квинтиллионов 711 квадриллионов 509 триллионов 437 миллиардов 336 миллионов 256 тысяч 512',
+                '364 квинтиллиона 323 квадриллиона 195 триллионов 455 миллиардов 763 миллиона 644 тысячи 416',
+                '368 квинтиллионов 934 квадриллиона 881 триллион 474 миллиарда 191 миллион 32 тысячи 320',
+                '373 квинтиллиона 546 квадриллионов 567 триллионов 492 миллиарда 618 миллионов 420 тысяч 224',
+                '378 квинтиллионов 158 квадриллионов 253 триллиона 511 миллиардов 45 миллионов 808 тысяч 128',
+                '382 квинтиллиона 769 квадриллионов 939 триллионов 529 миллиардов 473 миллиона 196 тысяч 32',
+                '387 квинтиллионов 381 квадриллион 625 триллионов 547 миллиардов 900 миллионов 583 тысячи 936',
+                '391 квинтиллион 993 квадриллиона 311 триллионов 566 миллиардов 327 миллионов 971 тысяча 840',
+                '396 квинтиллионов 604 квадриллиона 997 триллионов 584 миллиарда 755 миллионов 359 тысяч 744',
+                '401 квинтиллион 216 квадриллионов 683 триллиона 603 миллиарда 182 миллиона 747 тысяч 648',
+                '405 квинтиллионов 828 квадриллионов 369 триллионов 621 миллиард 610 миллионов 135 тысяч 552',
+                '410 квинтиллионов 440 квадриллионов 55 триллионов 640 миллиардов 37 миллионов 523 тысячи 456',
+                '415 квинтиллионов 51 квадриллион 741 триллион 658 миллиардов 464 миллиона 911 тысяч 360',
+                '419 квинтиллионов 663 квадриллиона 427 триллионов 676 миллиардов 892 миллиона 299 тысяч 264',
+                '424 квинтиллиона 275 квадриллионов 113 триллионов 695 миллиардов 319 миллионов 687 тысяч 168',
+                '428 квинтиллионов 886 квадриллионов 799 триллионов 713 миллиардов 747 миллионов 75 тысяч 72',
+                '433 квинтиллиона 498 квадриллионов 485 триллионов 732 миллиарда 174 миллиона 462 тысячи 976',
+                '438 квинтиллионов 110 квадриллионов 171 триллион 750 миллиардов 601 миллион 850 тысяч 880',
+                '442 квинтиллиона 721 квадриллион 857 триллионов 769 миллиардов 29 миллионов 238 тысяч 784',
+                '447 квинтиллионов 333 квадриллиона 543 триллиона 787 миллиардов 456 миллионов 626 тысяч 688',
+                '451 квинтиллион 945 квадриллионов 229 триллионов 805 миллиардов 884 миллиона 14 тысяч 592',
+                '456 квинтиллионов 556 квадриллионов 915 триллионов 824 миллиарда 311 миллионов 402 тысячи 496',
+                '461 квинтиллион 168 квадриллионов 601 триллион 842 миллиарда 738 миллионов 790 тысяч 400'
+            ],
+            template: `Стяжание ({{num}}) ({{cosmos}})
+
+Мы возжигаемся всем Синтезом каждого из нас.
+Синтезируемся с ИВАС Кут Хуми. Переходим в зал ИВДИВО на 34 миллиарда 359 миллионов 737 тысяч 856 живой космос. Становимся телесно пред ИВАС Кут Хуми внутренним масштабом ИВДИВО телом живой материи собою телом Учителя Синтеза в форме ДП.
+И просим ИВАС Кут Хуми развернуть цельное стяжание ({{num}})-го космоса ИВО синтезфизически собою.
+И, синтезируясь с Кут Хуми, стяжаем Синтез Синтеза ИВО. И, возжигаясь, преображаемся ими.
+В этом Огне мы синтезируемся с ИВ Отцом. Переходим в зал ИВО на 34 миллиарда 359 миллионов 738 тысяч 369-й живой космос. Становимся в зале пред ИВ Отцом телом живой материи с внутренним масштабом ИВДИВО Учителем Синтеза в форме ДП пред ИВ Отцом.
+И в этом Огне мы синтезируемся Хум ИВО и стяжаем концентрацию ({{num}})-го космоса ИВО ({{cosmos}}) в каждом из нас синтезфизически собою.
+И, синтезируясь с Хум ИВО, стяжаем Синтез ИВО, и, возжигаясь, преображаемся им.
+В этом Огне мы синтезируемся с ИВ Отцом и стяжаем ({{num}})-й космос ИВО, ({{cosmos}}), проникаясь в его концентрацию каждым из нас. И в этом процессе стяжаем Рождение свыше, стяжая два Образа ИВО: в Совершенную Высшую Монаду и Образ ИВО каждого из нас, аннигилируя их между собой внутри каждого из нас, синтезируя Образ в подобии ({{cosmos}}) и синтезируя Образ и подобие ({{num}})-го космоса ИВО Рождением свыше каждым из нас. Синтезируясь с Хум ИВО, стяжая Синтез ИВО, и, возжигаясь, преображаемся им собою.
+В этом Огне мы синтезируемся с Хум ИВО и стяжаем по 1 миллиарду 073 миллиона 742 тысячи 912
+Ядер Синтеза,
+Ядер Огня,
+Аннигиляционных Синтезов
+и Синтезов ИВО,
+входя в Новое Рождение ({{num}})-го космоса ИВО аннигиляцией и синтезированием 1 миллиарда 73 миллиона 742 тысяч 912 Ядер Синтеза Огня. Возжигаясь Синтезом ИВО, преображаемся ими, синтезируя их в физическое теле Синтез-Ядро Синтез-Огня вокруг-сквозь физическое тело, воскрешаясь его Огнём синтезфизически, вновь рождаясь, входим в Новое Рождение ({{num}})-го космоса ИВО собою. Стяжаем Синтез ИВО, и возжигаясь, преображаемся им.
+В этом Огне, синтезируясь с Хум ИВО, стяжаем по 1 миллиарду 73 миллиона 742 тысячи 912
+космических ИВДИВО,
+космических Домов,
+космических Отделов,
+космических Столпов,
+космических Лучей,
+космических Сил,
+космических Сердечных Мыслей,
+космических Голосов,
+космических Слов,
+космических Образов,
+космических Магнитов,
+космических Сфер, в синтезе стяжая 12 миллиардов 884 миллиона 914 тысячи 944 Синтеза ИВО, и возжигаясь, преображаемся ими.
+В этом Огне мы синтезируем их и ранее стяжённые,
+стяжая по одному каждому из нас космическому ИВДИВО,
+космическому Дому,
+космическому Отделу,
+космическому Столпу,
+космическому Лучу,
+космической Силе,
+космической Сердечной Мысли,
+космическому Голосу,
+космическому Слову,
+космическому Образу,
+космическому Магниту,
+космической Сфере,
+и вспыхивая ими собою, синтезируясь с Хум ИВО, стяжаем 12 Синтезов ИВО, и возжигаясь, преображаемся ими.
+В этом Огне, синтезируясь с ИВ Отцом, мы стяжаем Человека ({{cosmos}}) с 16 384 частями ({{num}})-го космоса ИВО, вспыхивая в синтезе Частей данным Человеком синтезфизически собой. Синтезируясь с Хум ИВО, стяжаем 16 385 Синтезов ИВО, и возжигаясь, преображаемся ими.
+В этом Огне стяжаем количество Синтезов ИВО по Накоплениям, Подготовкам и степени Реализации в трансляции ({{num}})-го космоса ИВО каждого из нас и в расширении их качества ({{num}})-мя космосами собой. И, возжигаясь Синтезами ИВО, преображаемся ими.
+В этом Огне, синтезируясь с Хум ИВО,
+стяжаем 9 ИВДИВО-полисов с 9 частными ИВДИВО-зданиями каждого из нас космических ИВО, ИВАС Кут Хуми и на вершинных реальностях каждого из семи Миров без физического ({{num}})-го космоса ИВО. Стяжаем 18 Синтезов ИВО, и вспыхивая ими,
+стяжаем 9 Ядер Огня, фиксировав в центре Куба Синтеза каждого из 9 зданий 9 Ядер Синтеза, фиксировав в центре кабинет-мансарды на полу на вершине Столпа каждого из зданий. Возжигаясь, преображаемся ими, 18 Синтезами ИВО, развёртываясь с фиксацией зданий и реализацией ИВДИВО-полисов каждого из нас синтезфизически собой ({{num}})-го космоса ИВО.
+И вспыхивая этим, преображаясь этим, синтезируясь с ИВ Отцом, стяжаем Абсолютный субъядерный Синтез ({{num}})-го космоса ИВО, стяжая Абсолют ({{cosmos}}) ИВО Абсолютным субъядерным Синтезом ({{num}})-го космоса ИВО, стяжая 2048 в степени ({{absolut}})-ллионов Капель Абсолютного Огня и Синтезов ИВО)
+И возжигаясь, преображаемся ими. И просим ИВО синтезировать стяжённые капли Абсолютного Огня в Ядро Абсолюта ({{cosmos}}) ИВО, вместив его и синтезировав с Ядром Абсолюта ИВО каждого из нас.
+Синтезируясь с Хум ИВО, стяжаем два Синтеза ИВО. И, возжигаясь, преображаемся ими.
+В этом Огне мы синтезируемся с ИВ Отцом,
+стяжаем 2 миллиарда 147 миллионов 484 тысячи 776 Синтезов ИВО,
+стяжая по 1 миллиарду 73 миллиона 676 тысяч 351 телу реальности в семи Мирах, в 63-х видах материи, в частных ИВДИВО-зданиях для жизни каждому из них и Репликационных Синтезов Должностно Полномочным ИВДИВО каждому из нас, и 65 537 единиц Энергии с концентрацией синтезфизичности ({{num}}) космоса ИВО.
+И входя в Репликационный Синтез каждому из тел, синтезируясь с ИВ Отцом, просим синтезировать и сотворить в медицинских боксах частных ИВДИВО-зданий Репликационным Синтезом каждого из нас соответствующее тело в Реальности или в виде материи ({{num}}) космоса ИВО.
+И, возжигаясь стяжёнными Синтезами ИВО, преображаемся ими, входим в репликативное действие Синтезом каждым из нас. И вспыхивая этим, преображаясь этим, синтезируясь с ИВ Отцом, стяжаем расширение обитания Человек-Землян на ({{num}}) космос ИВО. Синтезируясь с Хум ИВО, стяжаем Синтез ИВО, и возжигаясь, преображаемся ими.
+В этом Огне мы синтезируемся с Хум ИВО и просим преобразить космическую Часть каждого из нас и Ядро Синтеза ИВО каждого из нас. И синтезируясь с Хум ИВО, возжигаясь, преображаемся ими.
+В этом огне мы синтезируемся с ИВАС Кут Хуми, стяжаем космическую Часть, Ядро Синтез Синтеза ИВО ракурсом ({{num}}) космоса ИВО собой, стяжая два Синтез Синтеза ИВО. И возжигаясь, преображаемся ими.
+В этом Огне, синтезируясь с Хум ИВО, стяжаем Синтез ИВО, прося преобразить каждого из нас и синтез нас всем стяжённым, возожжённым собой. И, возжигаясь Синтезом ИВО, преображаемся им.
+Благодарим ИВО, благодарим ИВАС Кут Хуми Фаинь.
+Возвращаемся в физическую реализацию в данный зал синтез-физически собою. Развёртываемся физически. И развертываясь физически, эманируем всё стяжённое, возожжённое в ИВДИВО, в ИВДИВО Москва Россия и ИВДИВО-Синтез каждого из нас.
+И выходим из практики.
+Аминь.`
+        };
+
+        // Состояние приложения
+        let state = {
+            template: '',
+            numList: [],
+            cosmosList: [],
+            absolutList: [],
+            selectedNum: '',
+            selectedCosmos: '',
+            selectedAbsolut: '',
+            highlight: true,
+            fontSize: 18
+        };
+
+        // Ссылки на DOM-элементы
+        const els = {
+            numSelect: document.getElementById('numSelect'),
+            cosmosSelect: document.getElementById('cosmosSelect'),
+            absolutSelect: document.getElementById('absolutSelect'),
+            practiceOutput: document.getElementById('practiceOutput'),
+            highlightToggle: document.getElementById('highlightToggle'),
+            copyBtn: document.getElementById('copyBtn'),
+            editModalBtn: document.getElementById('editModalBtn'),
+            editModal: document.getElementById('editModal'),
+            closeModalBtn: document.getElementById('closeModalBtn'),
+            cancelEditBtn: document.getElementById('cancelEditBtn'),
+            saveEditBtn: document.getElementById('saveEditBtn'),
+            resetDefaultsBtn: document.getElementById('resetDefaultsBtn'),
+            templateInput: document.getElementById('templateInput'),
+            numListInput: document.getElementById('numListInput'),
+            cosmosListInput: document.getElementById('cosmosListInput'),
+            absolutListInput: document.getElementById('absolutListInput'),
+            fontMinusBtn: document.getElementById('fontMinusBtn'),
+            fontPlusBtn: document.getElementById('fontPlusBtn'),
+            fontSizeLabel: document.getElementById('fontSizeLabel'),
+            themeToggleBtn: document.getElementById('themeToggleBtn'),
+            toast: document.getElementById('toast')
+        };
+
+        function loadList(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                const list = raw ? JSON.parse(raw) : [...fallback];
+                return Array.isArray(list) && list.length ? list : [...fallback];
+            } catch (e) {
+                return [...fallback];
+            }
+        }
+
+        // Безопасное чтение из localStorage
+        function loadState() {
+            try {
+                state.template = localStorage.getItem(STORAGE_KEYS.template) ?? DEFAULTS.template;
+                state.cosmosList = loadList(STORAGE_KEYS.cosmosList, DEFAULTS.cosmosList);
+                state.numList = loadList(STORAGE_KEYS.numList, state.cosmosList.map((_, i) => String(i + 1)));
+                state.absolutList = loadList(STORAGE_KEYS.absolutList, DEFAULTS.absolutList);
+
+                const selCosmos = localStorage.getItem(STORAGE_KEYS.selectedCosmos);
+                state.selectedCosmos = (selCosmos && state.cosmosList.includes(selCosmos))
+                    ? selCosmos
+                    : (state.cosmosList[16] || state.cosmosList[0]);
+
+                const selNum = localStorage.getItem(STORAGE_KEYS.selectedNum);
+                const cosmosIndex = Math.max(0, state.cosmosList.indexOf(state.selectedCosmos));
+                state.selectedNum = (selNum && state.numList.includes(selNum))
+                    ? selNum
+                    : (state.numList[cosmosIndex] || String(cosmosIndex + 1));
+
+                const selAbsolut = localStorage.getItem(STORAGE_KEYS.selectedAbsolut);
+                state.selectedAbsolut = (selAbsolut && state.absolutList.includes(selAbsolut))
+                    ? selAbsolut
+                    : (state.absolutList[cosmosIndex] || state.absolutList[16] || state.absolutList[0]);
+
+                const savedHighlight = localStorage.getItem(STORAGE_KEYS.highlight);
+                state.highlight = savedHighlight === null ? true : savedHighlight === 'true';
+
+                const savedFont = parseInt(localStorage.getItem(STORAGE_KEYS.fontSize), 10);
+                state.fontSize = (!isNaN(savedFont) && savedFont >= 14 && savedFont <= 28) ? savedFont : 18;
+
+                const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+                if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {
+                state.template = DEFAULTS.template;
+                state.cosmosList = [...DEFAULTS.cosmosList];
+                state.numList = state.cosmosList.map((_, i) => String(i + 1));
+                state.absolutList = [...DEFAULTS.absolutList];
+                state.selectedCosmos = state.cosmosList[16] || state.cosmosList[0];
+                state.selectedNum = '17';
+                state.selectedAbsolut = state.absolutList[16] || state.absolutList[0];
+                state.highlight = true;
+                state.fontSize = 18;
+            }
+        }
+
+        // Экранирование HTML для безопасного рендера текста
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function fillSelect(selectEl, list, selected, labelFn) {
+            selectEl.innerHTML = list
+                .map((item, i) => {
+                    const label = labelFn ? labelFn(item, i) : item;
+                    return `<option value="${escapeHtml(item)}">${escapeHtml(label)}</option>`;
+                })
+                .join('');
+            selectEl.value = selected;
+        }
+
+        function syncPairByIndex(fromList, toList, value) {
+            const idx = fromList.indexOf(value);
+            if (idx < 0) return null;
+            return toList[idx] || null;
+        }
+
+        // Заполнение выпадающих списков
+        function renderSelects() {
+            fillSelect(els.numSelect, state.numList, state.selectedNum);
+            fillSelect(els.cosmosSelect, state.cosmosList, state.selectedCosmos, (item, i) => {
+                const num = state.numList[i] || String(i + 1);
+                return num + '. ' + item;
+            });
+            fillSelect(els.absolutSelect, state.absolutList, state.selectedAbsolut, (item, i) => {
+                const num = state.numList[i] || String(i + 1);
+                return num + '. ' + item;
+            });
+        }
+
+        // Отрисовка текста практики с подстановкой и подсветкой
+        function renderPractice() {
+            const safeTemplate = escapeHtml(state.template);
+            const safeNum = escapeHtml(state.selectedNum || '');
+            const safeCosmos = escapeHtml(state.selectedCosmos || '');
+            const safeAbsolut = escapeHtml(state.selectedAbsolut || '');
+
+            const rendered = safeTemplate
+                .replace(/\{\{num\}\}/g, `<span class="highlight-num">${safeNum}</span>`)
+                .replace(/\{\{cosmos\}\}/g, `<span class="highlight-cosmos">${safeCosmos}</span>`)
+                .replace(/\{\{absolut\}\}/g, `<span class="highlight-absolut">${safeAbsolut}</span>`);
+
+            els.practiceOutput.innerHTML = rendered;
+            els.practiceOutput.style.fontSize = `${state.fontSize}px`;
+            els.fontSizeLabel.textContent = state.fontSize;
+
+            if (state.highlight) {
+                els.practiceOutput.classList.remove('no-highlight');
+            } else {
+                els.practiceOutput.classList.add('no-highlight');
+            }
+            els.highlightToggle.checked = state.highlight;
+        }
+
+        // Показать уведомление
+        let toastTimer = null;
+        function showToast(message) {
+            els.toast.textContent = message;
+            els.toast.classList.remove('hidden', 'toast-animate');
+            void els.toast.offsetWidth;
+            els.toast.classList.add('toast-animate');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                els.toast.classList.add('hidden');
+            }, 2200);
+        }
+
+        // Копирование чистого текста (совместимо с iFrame / iOS Safari)
+        function copyPracticeText() {
+            const plainText = state.template
+                .replace(/\{\{num\}\}/g, state.selectedNum || '')
+                .replace(/\{\{cosmos\}\}/g, state.selectedCosmos || '')
+                .replace(/\{\{absolut\}\}/g, state.selectedAbsolut || '');
+
+            const textarea = document.createElement('textarea');
+            textarea.value = plainText;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('Скопировано!');
+            } catch (err) {
+                showToast('Не удалось скопировать');
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        // Открытие / закрытие модального окна редактирования
+        function openEditModal() {
+            els.templateInput.value = state.template;
+            els.numListInput.value = state.numList.join('\n');
+            els.cosmosListInput.value = state.cosmosList.join('\n');
+            els.absolutListInput.value = state.absolutList.join('\n');
+            els.editModal.classList.remove('hidden');
+            els.editModal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            els.editModal.classList.add('hidden');
+            els.editModal.classList.remove('flex');
+        }
+
+        function parseList(raw) {
+            return raw.split('\n').map(s => s.trim()).filter(Boolean);
+        }
+
+        // Сохранение правок из модального окна
+        function saveEdits() {
+            const newTemplate = els.templateInput.value;
+            const newNum = parseList(els.numListInput.value);
+            const newCosmos = parseList(els.cosmosListInput.value);
+            const newAbsolut = parseList(els.absolutListInput.value);
+
+            if (newNum.length === 0 || newCosmos.length === 0 || newAbsolut.length === 0) {
+                showToast('Списки не должны быть пустыми');
+                return;
+            }
+
+            state.template = newTemplate;
+            state.numList = newNum;
+            state.cosmosList = newCosmos;
+            state.absolutList = newAbsolut;
+
+            if (!state.cosmosList.includes(state.selectedCosmos)) state.selectedCosmos = state.cosmosList[16] || state.cosmosList[0];
+            const savedIndex = Math.max(0, state.cosmosList.indexOf(state.selectedCosmos));
+            state.selectedNum = state.numList[savedIndex] || state.numList[0];
+            state.selectedAbsolut = state.absolutList[savedIndex] || state.absolutList[0];
+
+            try {
+                localStorage.setItem(STORAGE_KEYS.template, state.template);
+                localStorage.setItem(STORAGE_KEYS.numList, JSON.stringify(state.numList));
+                localStorage.setItem(STORAGE_KEYS.cosmosList, JSON.stringify(state.cosmosList));
+                localStorage.setItem(STORAGE_KEYS.absolutList, JSON.stringify(state.absolutList));
+                localStorage.setItem(STORAGE_KEYS.selectedNum, state.selectedNum);
+                localStorage.setItem(STORAGE_KEYS.selectedCosmos, state.selectedCosmos);
+                localStorage.setItem(STORAGE_KEYS.selectedAbsolut, state.selectedAbsolut);
+            } catch (e) {}
+
+            renderSelects();
+            renderPractice();
+            closeEditModal();
+            showToast('Сохранено!');
+        }
+
+        // Сброс к демонстрационным значениям
+        function resetDefaults() {
+            els.templateInput.value = DEFAULTS.template;
+            els.cosmosListInput.value = DEFAULTS.cosmosList.join('\n');
+            els.numListInput.value = DEFAULTS.cosmosList.map((_, i) => String(i + 1)).join('\n');
+            els.absolutListInput.value = DEFAULTS.absolutList.join('\n');
+            showToast('Подставлен пример. Нажмите «Сохранить».');
+        }
+
+        // Навешивание обработчиков событий
+        function bindEvents() {
+            els.numSelect.addEventListener('change', (e) => {
+                state.selectedNum = e.target.value;
+                const pairedCosmos = syncPairByIndex(state.numList, state.cosmosList, state.selectedNum);
+                const pairedAbsolut = syncPairByIndex(state.numList, state.absolutList, state.selectedNum);
+                if (pairedCosmos) state.selectedCosmos = pairedCosmos;
+                if (pairedAbsolut) state.selectedAbsolut = pairedAbsolut;
+                try {
+                    localStorage.setItem(STORAGE_KEYS.selectedNum, state.selectedNum);
+                    localStorage.setItem(STORAGE_KEYS.selectedCosmos, state.selectedCosmos);
+                    localStorage.setItem(STORAGE_KEYS.selectedAbsolut, state.selectedAbsolut);
+                } catch (err) {}
+                renderSelects();
+                renderPractice();
+            });
+
+            els.cosmosSelect.addEventListener('change', (e) => {
+                state.selectedCosmos = e.target.value;
+                const pairedNum = syncPairByIndex(state.cosmosList, state.numList, state.selectedCosmos);
+                const pairedAbsolut = syncPairByIndex(state.cosmosList, state.absolutList, state.selectedCosmos);
+                if (pairedNum) state.selectedNum = pairedNum;
+                if (pairedAbsolut) state.selectedAbsolut = pairedAbsolut;
+                try {
+                    localStorage.setItem(STORAGE_KEYS.selectedCosmos, state.selectedCosmos);
+                    localStorage.setItem(STORAGE_KEYS.selectedNum, state.selectedNum);
+                    localStorage.setItem(STORAGE_KEYS.selectedAbsolut, state.selectedAbsolut);
+                } catch (err) {}
+                renderSelects();
+                renderPractice();
+            });
+
+            els.absolutSelect.addEventListener('change', (e) => {
+                state.selectedAbsolut = e.target.value;
+                const pairedNum = syncPairByIndex(state.absolutList, state.numList, state.selectedAbsolut);
+                const pairedCosmos = syncPairByIndex(state.absolutList, state.cosmosList, state.selectedAbsolut);
+                if (pairedNum) state.selectedNum = pairedNum;
+                if (pairedCosmos) state.selectedCosmos = pairedCosmos;
+                try {
+                    localStorage.setItem(STORAGE_KEYS.selectedAbsolut, state.selectedAbsolut);
+                    localStorage.setItem(STORAGE_KEYS.selectedNum, state.selectedNum);
+                    localStorage.setItem(STORAGE_KEYS.selectedCosmos, state.selectedCosmos);
+                } catch (err) {}
+                renderSelects();
+                renderPractice();
+            });
+
+            els.highlightToggle.addEventListener('change', (e) => {
+                state.highlight = e.target.checked;
+                try { localStorage.setItem(STORAGE_KEYS.highlight, String(state.highlight)); } catch (err) {}
+                renderPractice();
+            });
+
+            els.copyBtn.addEventListener('click', copyPracticeText);
+            els.editModalBtn.addEventListener('click', openEditModal);
+            els.closeModalBtn.addEventListener('click', closeEditModal);
+            els.cancelEditBtn.addEventListener('click', closeEditModal);
+            els.saveEditBtn.addEventListener('click', saveEdits);
+            els.resetDefaultsBtn.addEventListener('click', resetDefaults);
+
+            // Закрытие по клику на фон модалки
+            els.editModal.addEventListener('click', (e) => {
+                if (e.target === els.editModal) closeEditModal();
+            });
+
+            // Размер шрифта
+            els.fontMinusBtn.addEventListener('click', () => {
+                if (state.fontSize > 14) {
+                    state.fontSize -= 2;
+                    try { localStorage.setItem(STORAGE_KEYS.fontSize, String(state.fontSize)); } catch (err) {}
+                    renderPractice();
+                }
+            });
+
+            els.fontPlusBtn.addEventListener('click', () => {
+                if (state.fontSize < 28) {
+                    state.fontSize += 2;
+                    try { localStorage.setItem(STORAGE_KEYS.fontSize, String(state.fontSize)); } catch (err) {}
+                    renderPractice();
+                }
+            });
+
+            // Переключение темы
+            els.themeToggleBtn.addEventListener('click', () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                try { localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light'); } catch (err) {}
+            });
+        }
+
+        // Инициализация приложения
+        loadState();
+        renderSelects();
+        renderPractice();
+        bindEvents();
+    </script>
+</body>
+</html>
