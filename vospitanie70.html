@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Воспитание 70 тел Живого Космоса</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Lora', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { transition: background-color 0.3s ease, color 0.3s ease; }
+        .highlight-cosmos, .highlight-num, .highlight-part, .highlight-date, .highlight-units {
+            padding: 0.08rem 0.35rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .highlight-cosmos {
+            background-color: rgba(99, 102, 241, 0.14);
+            color: #4338ca;
+            border-bottom: 1.5px solid rgba(99, 102, 241, 0.4);
+        }
+        .dark .highlight-cosmos {
+            background-color: rgba(129, 140, 248, 0.2);
+            color: #c7d2fe;
+            border-bottom-color: rgba(129, 140, 248, 0.5);
+        }
+        .highlight-num, .highlight-units {
+            background-color: rgba(217, 119, 6, 0.14);
+            color: #b45309;
+            border-bottom: 1.5px solid rgba(217, 119, 6, 0.4);
+        }
+        .dark .highlight-num, .dark .highlight-units {
+            background-color: rgba(251, 191, 36, 0.2);
+            color: #fde68a;
+            border-bottom-color: rgba(251, 191, 36, 0.5);
+        }
+        .highlight-part {
+            background-color: rgba(5, 150, 105, 0.14);
+            color: #047857;
+            border-bottom: 1.5px solid rgba(5, 150, 105, 0.4);
+        }
+        .dark .highlight-part {
+            background-color: rgba(52, 211, 153, 0.2);
+            color: #a7f3d0;
+            border-bottom-color: rgba(52, 211, 153, 0.5);
+        }
+        .highlight-date {
+            background-color: rgba(190, 24, 93, 0.12);
+            color: #be185d;
+            border-bottom: 1.5px solid rgba(190, 24, 93, 0.35);
+        }
+        .dark .highlight-date {
+            background-color: rgba(244, 114, 182, 0.18);
+            color: #f9a8d4;
+            border-bottom-color: rgba(244, 114, 182, 0.45);
+        }
+        .no-highlight .highlight-cosmos,
+        .no-highlight .highlight-num,
+        .no-highlight .highlight-part,
+        .no-highlight .highlight-date,
+        .no-highlight .highlight-units {
+            background-color: transparent !important;
+            color: inherit !important;
+            padding: 0 !important;
+            border-bottom: none !important;
+            font-weight: inherit !important;
+        }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translate(-50%, 16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-animate { animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased">
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-stone-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-3xl mx-auto px-4 py-3 sm:py-4">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2 min-w-0">
+                    <a href="./" class="inline-flex items-center justify-center px-2 py-1 rounded-lg text-xs font-medium text-stone-600 dark:text-slate-300 bg-stone-100 dark:bg-slate-800 border border-stone-200/80 dark:border-slate-700">← Доска</a>
+                    <h1 class="text-sm sm:text-base font-semibold tracking-tight text-stone-900 dark:text-white truncate">Воспитание 70 тел</h1>
+                </div>
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <div class="flex items-center bg-stone-100 dark:bg-slate-800 rounded-lg p-0.5 border border-stone-200/80 dark:border-slate-700">
+                        <button id="fontMinusBtn" type="button" class="px-2 py-1 text-xs font-medium rounded-md text-stone-600 dark:text-slate-300">A−</button>
+                        <span id="fontSizeLabel" class="px-1.5 text-[11px] font-medium text-stone-500 dark:text-slate-400">18</span>
+                        <button id="fontPlusBtn" type="button" class="px-2 py-1 text-xs font-medium rounded-md text-stone-600 dark:text-slate-300">A+</button>
+                    </div>
+                    <button id="themeToggleBtn" type="button" class="px-2 py-1.5 rounded-lg bg-stone-100 dark:bg-slate-800 border border-stone-200/80 dark:border-slate-700 text-xs">Тема</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="flex flex-col gap-1">
+                    <label for="numSelect" class="text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Номер</label>
+                    <select id="numSelect" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2.5 text-sm"></select>
+                </div>
+                <div class="flex flex-col gap-1 sm:col-span-2">
+                    <label for="cosmosSelect" class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Живой космос</label>
+                    <select id="cosmosSelect" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2.5 text-sm"></select>
+                </div>
+                <div class="flex flex-col gap-1 sm:col-span-2">
+                    <label for="partInput" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Часть</label>
+                    <input id="partInput" type="text" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2.5 text-sm">
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label for="dateInput" class="text-[11px] font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">Дата стяжания</label>
+                    <input id="dateInput" type="text" placeholder="дата" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2.5 text-sm">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 py-6 sm:py-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-sm text-stone-600 dark:text-slate-300">
+                <input id="highlightToggle" type="checkbox" checked class="w-4 h-4 rounded">
+                <span>Подсвечивать подстановки</span>
+            </label>
+            <div class="flex items-center gap-2">
+                <button id="copyBtn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white">Скопировать текст</button>
+                <button id="editModalBtn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-700">Редактировать шаблон</button>
+            </div>
+        </div>
+
+        <article class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200/80 dark:border-slate-800 shadow-sm p-6 sm:p-10">
+            <div id="practiceOutput" class="font-serif leading-relaxed text-stone-800 dark:text-slate-200 whitespace-pre-wrap break-words" style="font-size: 18px; line-height: 1.8;"></div>
+        </article>
+        <p class="mt-4 text-center text-xs text-stone-400 dark:text-slate-500">Выбор номера, космоса, части и даты сохраняется только в этом браузере.</p>
+    </main>
+
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/60">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-2xl max-h-[90vh] rounded-2xl border border-stone-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-stone-200 dark:border-slate-800">
+                <h2 class="text-base font-semibold">Редактирование шаблона</h2>
+                <p class="text-xs text-stone-500 dark:text-slate-400 mt-1">Подстановки: {{num}} — номер, {{cosmos}} — живой космос, {{units}} — 16.385 плюс номер, {{part}} — часть, {{date}} — дата.</p>
+            </div>
+            <div class="p-5 overflow-y-auto">
+                <textarea id="templateInput" rows="16" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 p-3 text-sm leading-relaxed"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 px-5 py-3.5 border-t border-stone-200 dark:border-slate-800">
+                <button id="resetDefaultsBtn" type="button" class="px-4 py-2 text-sm">Вернуть исходный текст</button>
+                <button id="closeModalBtn" type="button" class="px-4 py-2 text-sm">Закрыть</button>
+                <button id="saveEditBtn" type="button" class="px-4 py-2 rounded-xl text-sm bg-indigo-600 text-white">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-stone-900 text-white text-sm">Скопировано!</div>
+
+    <script>
+        const STORAGE = {
+            template: 'vospitanie70_template_v1',
+            selectedNum: 'vospitanie70_num_v1',
+            selectedCosmos: 'vospitanie70_cosmos_v1',
+            part: 'vospitanie70_part_v1',
+            date: 'vospitanie70_date_v1',
+            highlight: 'vospitanie70_highlight_v1',
+            fontSize: 'vospitanie70_font_v1',
+            theme: 'vospitanie70_theme_v1'
+        };
+
+        const COSMOS_LIST = [
+            'Космос Метагалактики Фа',
+            'Космос Октавы',
+            'Космос Всеедины',
+            'Космос Извечины',
+            'Космос Метаизвечины',
+            'Космос Октоизвечины',
+            'Космос Всеизвечины',
+            'Космос Суперизвечины',
+            'Космос Высшей Метагалактики',
+            'Космос Высшей Октавы',
+            'Космос Высшей Всеедины',
+            'Космос Высшей Извечины',
+            'Космос Высшей Метаизвечины',
+            'Космос Высшей Октоизвечины',
+            'Космос Высшей Всеизвечины',
+            'Космос Высшей Суперизвечины',
+            'Космос Метагалактики Человек-Ученика Реальности ИВО',
+            'Космос Октавы Фа Человек-Ученика Реальности ИВО',
+            'Космос Всеедины Человек-Ученика Реальности ИВО',
+            'Космос Извечины Человек-Ученика Реальности ИВО',
+            'Космос Метаизвечины Человек-Ученика Реальности ИВО',
+            'Космос Октоизвечины Человек-Ученика Реальности ИВО',
+            'Космос Всеизвечины Человек-Ученика Реальности ИВО',
+            'Космос Суперизвечины Человек-Ученика Реальности ИВО',
+            'Космос Высшей Метагалактики Человек-Ученика Реальности ИВО',
+            'Космос Высшей Октавы Человек-Ученика Реальности ИВО',
+            'Космос Высшей Всеедины Человек-Ученика Реальности ИВО',
+            'Космос Высшей Извечины Человек-Ученика Реальности ИВО',
+            'Космос Высшей Метаизвечины Человек-Ученика Реальности ИВО',
+            'Космос Высшей Октоизвечины Человек-Ученика Реальности ИВО',
+            'Космос Высшей Всеизвечины Человек-Ученика Реальности ИВО',
+            'Космос Высшей Суперизвечины Человек-Ученика Реальности ИВО',
+            'Космос Метагалактики Человек-Архата Реальности ИВО',
+            'Космос Октавы Фа Человек-Архата Реальности ИВО',
+            'Космос Всеедины Человек-Архата Реальности ИВО',
+            'Космос Извечины Человек-Архата Реальности ИВО',
+            'Космос Метаизвечины Человек-Архата Реальности ИВО',
+            'Космос Октоизвечины Человек-Архата Реальности ИВО',
+            'Космос Всеизвечины Человек-Архата Реальности ИВО',
+            'Космос Суперизвечины Человек-Архата Реальности ИВО',
+            'Космос Высшей Метагалактики Человек-Архата Реальности ИВО',
+            'Космос Высшей Октавы Человек-Архата Реальности ИВО',
+            'Космос Высшей Всеедины Человек-Архата Реальности ИВО',
+            'Космос Высшей Извечины Человек-Архата Реальности ИВО',
+            'Космос Высшей Метаизвечины Человек-Архата Реальности ИВО',
+            'Космос Высшей Октоизвечины Человек-Архата Реальности ИВО',
+            'Космос Высшей Всеизвечины Человек-Архата Реальности ИВО',
+            'Космос Высшей Суперизвечины Человек-Архата Реальности ИВО',
+            'Космос Метагалактики Человек-Адепта Реальности ИВО',
+            'Космос Октавы Человек-Адепта Реальности ИВО',
+            'Космос Всеедины Человек-Адепта Реальности ИВО',
+            'Космос Извечины Фа Человек-Адепта Реальности ИВО',
+            'Космос Метаизвечины Человек-Адепта Реальности ИВО',
+            'Космос Октоизвечины Человек-Адепта Реальности ИВО',
+            'Космос Всеизвечины Человек-Адепта Реальности ИВО',
+            'Космос Суперизвечины Человек-Адепта Реальности ИВО',
+            'Космос Высшей Метагалактики Человек-Адепта Реальности ИВО',
+            'Космос Высшей Октавы Человек-Адепта Реальности ИВО',
+            'Космос Высшей Всеедины Человек-Адепта Реальности ИВО',
+            'Космос Высшей Извечины Человек-Адепта Реальности ИВО',
+            'Космос Высшей Метаизвечины Человек-Адепта Реальности ИВО',
+            'Космос Высшей Октоизвечины Человек-Адепта Реальности ИВО',
+            'Космос Высшей Всеизвечины Человек-Адепта Реальности ИВО',
+            'Космос Высшей Суперизвечины Человек-Адепта Реальности ИВО',
+            'Космос Метагалактики Человек-Ману Реальности ИВО',
+            'Космос Октавы Человек-Ману Реальности ИВО',
+            'Космос Всеедины Человек-Ману Реальности ИВО',
+            'Космос Извечины Человек-Ману Реальности ИВО',
+            'Космос Метаизвечины Фа Человек-Ману Реальности ИВО',
+            'Космос Октоизвечины Человек-Ману Реальности ИВО',
+            'Космос Всеизвечины Человек-Ману Реальности ИВО',
+            'Космос Суперизвечины Человек-Ману Реальности ИВО',
+            'Космос Высшей Метагалактики Человек-Ману Реальности ИВО',
+            'Космос Высшей Октавы Человек-Ману Реальности ИВО',
+            'Космос Высшей Всеедины Человек-Ману Реальности ИВО',
+            'Космос Высшей Извечины Человек-Ману Реальности ИВО',
+            'Космос Высшей Метаизвечины Человек-Ману Реальности ИВО',
+            'Космос Высшей Октоизвечины Человек-Ману Реальности ИВО',
+            'Космос Высшей Всеизвечины Человек-Ману Реальности ИВО',
+            'Космос Высшей Суперизвечины Человек-Ману Реальности ИВО',
+            'Космос Метагалактики Человек-Будды Реальности ИВО',
+            'Космос Октавы Человек-Будды Реальности ИВО',
+            'Космос Всеедины Человек-Будды Реальности ИВО',
+            'Космос Извечины Человек-Будды Реальности ИВО',
+            'Космос Метаизвечины Человек-Будды Реальности ИВО',
+            'Космос Октоизвечины Фа Человек-Будды Реальности ИВО',
+            'Космос Всеизвечины Человек-Будды Реальности ИВО',
+            'Космос Суперизвечины Человек-Будды Реальности ИВО',
+            'Космос Высшей Метагалактики Человек-Будды Реальности ИВО',
+            'Космос Высшей Октавы Человек-Будды Реальности ИВО',
+            'Космос Высшей Всеедины Человек-Будды Реальности ИВО',
+            'Космос Высшей Извечины Человек-Будды Реальности ИВО',
+            'Космос Высшей Метаизвечины Человек-Будды Реальности ИВО',
+            'Космос Высшей Октоизвечины Человек-Будды Реальности ИВО',
+            'Космос Высшей Всеизвечины Человек-Будды Реальности ИВО',
+            'Космос Высшей Суперизвечины Человек-Будды Реальности ИВО',
+            'Космос Метагалактики Человек-Майтрейи Реальности ИВО',
+            'Космос Октавы Человек-Майтрейи Реальности ИВО',
+            'Космос Всеедины Человек-Майтрейи Реальности ИВО',
+            'Космос Извечины Человек-Майтрейи Реальности ИВО'
+        ];
+
+        const DEFAULT_TEMPLATE = `Воспитание 70 тел Живого Космоса
+
+Мы возжигаемся всем Синтезом каждого из нас.
+Физически синтезируемся с ИВ Аватаром Синтеза Кут Хуми.
+Возжигая синтез всех 221.184-х Частей кин с системами, аппаратами и частностями, в синтезе вспыхиваем 2048 рицей ИВ Частей ИВО каждого из нас синтезфизически в концентрации Огня и Синтеза Должностно Полномочным ИВДИВО.
+Вспыхиваем Я-Настоящего кин. Возжигаемся Ядром Синтез Синтеза и живокосмической Частью ИВАС Кут Хуми, Ядром Синтеза и живокосмической Частью ИВО ракурсом ({{num}})-го Живого космоса ИВО.
+Вспыхиваем 8-рицей Совершенного Сердца и, возжигаясь всем Синтезом между Сердцами, развёртываемся Совершенным Сердцем ИВДИВО каждым из нас.
+Возжигаемся Ядром Синтеза Должностной Полномочности кин (называем).
+Вспыхиваем всеми Ядрами Синтеза ИВО каждого из нас, проникаясь Синтезом Кут Хуми собою. Раскрываем Ядра Синтеза ИВО в каждом из нас, все тотально, в максимальном количестве. Развёртываем весь Синтез из Ядер Синтеза в физическом теле. Синтезируя, смешивая все виды Синтеза всех Ядер Синтеза между собою, входим в однородный Синтез ИВО физического тела кин. И в синтезе всех видов Синтеза из Ядер Синтеза каждого из нас вводим однородный Синтез каждого из нас в Реализованное тело.
+Развёртываемся Реализованным телом с однородным Синтезом каждого из нас. Вспыхиваем восемью Реализациями в выражении восьми Путей:
+Человеческой реализацией,
+Иерархической реализацией,
+Синархической реализацией,
+ИВДИВО-реализацией,
+Реализацией Синтезом ИВО,
+Реализацией ИВ Аватарами Синтеза,
+Реализацией Отцами ИВО и
+Реализацией ИВ Отцом.
+Возжигаемся стяжённым ФА кин ракурсом четырёх видов космичности: реальностно, космически, архетипически и метакосмически.
+Возжигаемся всеми стяжёнными Высшими Ипостасными телами, Высшими Трансвизорными телами, Высшими Синтезтелами, Реализованными мировыми телами, Синтезными мировыми телами, Огненными мировыми телами, Тонкими мировым телами и 63-мя телами видов материи кин (({{cosmos}}) ИВО).
+Синт-ся с ИВАС Кут Хуми, проникаемся его Синтезом и Огнём и переходим в зал ИВДИВО на 68.719.476.224 живую материю (или по подготовке). Становимся пред ИВАС Кут Хуми телесно Реализованным телом степенью подготовки кин в форме ДП. Приветствуем ИВАС Кут Хуми.
+И синтезируясь с ИВАС Кут Хуми, просим преобразить каждого из нас и синтез нас на воспитание и разработку семи видов тел октокосмосов в семи мирах, за исключением Физического, и 63-х тел живокосмических видов материи ({{num}})-го ({{cosmos}}), стяжённых {{date}}.
+И, синтезируясь с Хум ИВАС Кут Хуми, стяжаем 70 Синтез Синтезов ИВО и, возжигаясь, преображаемся ими.
+В этом Огне мы синтезируемся с Изначально Вышестоящим Отцом, устремляемся и переходим в зал Изначально Вышестоящего Отца на 68.719.476.737 живую материю (или по подготовке). Становимся телесно Реализованным телом степенью подготовки кин в форме ДП пред Изначально Вышестоящим Отцом. Приветствуем ИВО.
+Синтезируемся с Хум Изначально Вышестоящего Отца, стяжаем Синтез Изначально Вышестоящего Отца, прося развернуть координацию и фиксацию ({{num}})-го Живого космоса ИВО – ({{cosmos}}), на каждом из нас. Возжигаемся Ядром Синтеза ({{num}})-го Живого космоса ИВО.
+И проникаясь концентрацией ({{cosmos}}) в явлении концентрации каждым из нас, возжигаемся Рождением Свыше и Новым Рождением в {{num}}-ом живом космосе ИВО, Человеком ({{cosmos}}) 16.384-рицей частей кин.
+Синтезируемся с Хум ИВО и стяжаем 34.357.641.279 Синтезов ИВО, прося преобразить и скоординировать с кин 34.357.641.279 живокосмических тел семи миров и 63-х видов материи всех октокосмосов всего ({{cosmos}}) ИВО, стяжённые {{date}}. И вспыхивая Синтезами ИВО, просим ИВО открыть порталы: в семь миров и 63 вида материи ({{num}})-го живого космоса ИВО. Каждый из нас синтезируется со своим 34.357.641.279 репликационными телами ({{cosmos}}).
+Приветствуем свои тела и, вспыхивая Синтезами ИВО и Репликационным Синтезом кин, транслируем, реплицируем и эманируем Синтез ИВО каждому
+Высшему Ипостасному телу,
+Высшему Трансвизорному телу,
+Высшему Синтезтелу,
+Реализованному мировому,
+Синтезному мировому,
+Огненному мировому
+и Тонкому мировому телам, а также каждому телу вида материи из 63-х каждого из нас ({{cosmos}}) ИВО.
+Возжигаем одновременно восемь видов жизни постоянной реализации единой жизни кин, возжигая:
+• Жизнь Человека,
+• Жизнь Иерархичного,
+• Жизнь Синархичного,
+• Жизнь Ивдивного,
+• Жизнь Синтезного,
+• Жизнь Подготовленного,
+• Жизнь Полномочного и
+• Жизнь Реализованного.
+И реплицируем одновременно восемь видов жизни кин каждому стяжённому телу семи миров и 63-х живокосмических видов материи кин.
+И синтезируясь с ИВО, стяжаем по восемь ядер концентрации восьми Жизней восьми путей восьми Реализаций:
+− Синтез-синтеза в каждое Высшее Ипостасное тело,
+− ИВДИВО-синтеза в каждое Высшее Трансвизорное тело,
+− Суперсинтеза в каждое Высшее Синтезтело,
+− Сверхсинтеза в каждое Реализованное мировое тело,
+− Огня в каждое Синтезное мировое тело,
+− Духа в каждое Огненное мировое тело,
+− Света в каждое Тонкое мировое тело и
+− живокосмических видов материи в каждое тело вида материи из 63-ёх каждого из нас ({{cosmos}}) ИВО.
+И, вспыхивая ими, мы синтезируемся с ИВО и:
+синтезируясь со своими Высшими Ипостасными телами, стяжаем каждому из них по ({{num}}) ядер Синтез-синтеза ИВО ({{cosmos}}), стяжая в каждое ядро по ({{units}}) (16.385+{{num}}ЖК) единице Синтез-синтеза ИВО;
+синтезируясь со своими Высшими Трансвизорными телами, стяжаем каждому из них по ({{num}}) ядер ИВДИВО-синтеза ИВО ({{cosmos}}), стяжая в каждое ядро по ({{units}}) (16.385+{{num}}ЖК) единице ИВДИВО-синтеза ИВО;
+синтезируясь со своими Высшими Синтезтелами, каждому из них стяжаем по ({{num}}) ядер Суперсинтеза ИВО ({{cosmos}}), стяжая в каждое ядро по ({{units}}) (16.385+{{num}}ЖК) единице Суперсинтеза ИВО;
+синтезируясь со своими Реализованными мировыми телами, каждому из них стяжаем по ({{num}}) ядер Сверхсинтеза ИВО ({{cosmos}}), стяжая в каждое ядро по ({{units}}) (16.385+{{num}}ЖК) единице Сверхсинтеза ИВО;
+синтезируясь со своими Синтезными мировыми телами, стяжаем каждому из них по ({{num}}) ядер Огня ИВО ({{cosmos}}), стяжая в каждое ядро Огня по ({{units}}) (16.385+{{num}}ЖК) единице Синтеза ИВО;
+синтезируясь со своими Огненными мировыми телами, каждому из них стяжаем по ({{num}}) ядер Духа ИВО ({{cosmos}}), стяжая в каждое ядро Духа по ({{units}}) (16.385+{{num}}ЖК) единице Воли ИВО;
+синтезируясь со своими Тонкими мировыми телами, стяжаем каждому из них по ({{num}}) ядер Света ИВО ({{cosmos}}), стяжая в каждое ядро Света по ({{units}}) (16.385+{{num}}ЖК) единице Мудрости ИВО
+и синтезируясь со своими 63-мя телами видов материи, стяжаем каждому из них по ({{num}}) ядер соответствующего вида материи ИВО ({{cosmos}}), стяжая в каждое ядро по ({{units}}) (16.385+{{num}}ЖК) единице Синтеза ИВО живокосмических видов материи, соответственно.
+И вспыхивая стяжёнными Ядрами Синтез-синтеза, ИВДИВО-синтеза, Суперсинтеза, Сверхсинтеза, Огня, Духа, Света и живокосмических видов материи ИВО, с соответствующими фундаментальными единицами, в каждом теле соответственно, синтезируемся с Хум ИВО и стяжаем 34.357.641.279 Синтезов ИВО, по одному каждому телу кин и, вспыхивая, преображаемся Синтезами ИВО вместе со своими телами.
+Возжигаемся Ядром Синтеза ИВО 12-ти организаций ({{num}})-го живого космоса ИВО. И вспыхивая 12-рицей организаций ИВО, синтезируемся с Хум ИВО, стяжаем 12 Синтезов ИВО и, возжигаясь ими, одновременно стяжаем синтез 12-ти организаций ({{num}})-го живого космоса ИВО в каждом
+Высшем Ипостасном теле,
+Высшем Трансвизорном теле,
+Высшем Синтезтеле,
+Реализованном мировом теле,
+Синтезном мировом теле,
+Огненном мировом теле,
+Тонком мировом теле и в каждом теле вида материи из 63-ёх ({{cosmos}}) ИВО.
+Синтезируемся с Хум ИВО, стяжаем 24 Си ИВО, одномоментно стяжая фиксацию синтеза 24-ёх профессий ИВДИВО на каждом Высшем Ипостасном теле, Высшем Трансвизорном теле, Высшем Синтезтеле, Реализованном, Синтезном, Огненном и Тонком мировых телах и каждом теле вида материи кин ({{cosmos}}). И мы стяжаем:
+1. Регулятор Прав ИВО
+2. Повелитель Времени ИВО
+3. Служащий Конфедерации ИВО
+4. Ипостась космоса ИВО
+5. Учитель Метагалактики ИВО
+6. Владыка восьми жизней ИВО
+7. Аватар Мира ИВО
+8. Аннигиляционный Аматик ИВО
+9. Посвящённый Синтеза ИВО
+10. Служащий Синтеза ИВО
+11. Ипостась Синтеза ИВО
+12. Учитель Синтеза ИВО
+13. Учёный Синтеза ИВО
+14. Философ Синтеза ИВО
+15. Парадигмолог Синтеза ИВО
+16. Энциклопедист Синтеза ИВО
+17. Человек Учения Синтеза ИВО
+18. Посвящённый ИВО
+19. Служащий ИВО
+20. Ипостась ИВО
+21. Учитель ИВО
+22. Владыка ИВО
+23. Аватар ИВО
+24. Отец ИВО
+каждому телу кин, развёрнутому данной практикой.
+Синтезируемся с ИВО и стяжаем Синтез Должностной Компетенции в ИВДИВО у ИВАС Кут Хуми каждым телом ({{num}})-го живого космоса ИВО, развёрнутым в данной практике. Синтезируемся с ИВАС Кут Хуми ({{cosmos}}) и просим ИВАС Кут Хуми принять все тела каждого из нас семи миров и 63-ёх видов материи на подготовку, переподготовку и компетентное служение в ИВДИВО ({{cosmos}}) ИВО. И направляем тела каждого из нас на реализацию в ИВДИВО у ИВ Аватара Синтеза Кут Хуми.
+И синтезируясь с Хум ИВО, стяжаем 34.357.641.279 Синтезов ИВО, по одному каждому телу кин и, возжигаясь, преображаемся Синтезами ИВО вместе со своими телами.
+И далее синтезируемся с Хум ИВО и стяжаем лично-ориентированный Синтез ({{cosmos}}) каждому телу и каждым телом, развёрнутым в данной практике, каждого из нас, а также каждому из нас.
+И, вспыхивая Синтезами ИВО, преображаемся этим вместе со своими телами.
+
+Синтезируемся с Хум ИВО, стяжаем 34.359.738.432 Синтеза ИВО и, возжигаясь, развёртываясь Синтезами ИВО, просим преобразить этим каждое Высшее Ипостасное тело, Высшее Трансвизорное тело, Высшее Синтезтело, Реализованное мировое тело, Синтезное мировое тело, Огненное мировое тело, Тонкое мировое тело и каждое тело вида материи каждого из нас ({{cosmos}}) ИВО.
+И мы проникаемся:
+Синтез-синтезом ИВО каждым Высшим Ипостасным телом и физически собою,
+ИВДИВО-синтезом ИВО каждым Высшим Трансвизорным телом и физически собою,
+Суперсинтезом ИВО каждым Высшим Синтезтелом и физически собою,
+Сверхсинтезом ИВО каждым Реализованным мировым телом и физически собою,
+Огнём и Синтезом ИВО каждым Синтезным мировым телом и физически собою,
+Духом и Волей ИВО каждым Огненным мировым телом и физически собою,
+Светом и Мудростью ИВО каждым Тонким мировым телом и физически собою.
+А также проникаемся каждым видом живокосмической материи из 63-ёх каждым телом вида материи, соответственно, и физически проникаемся синтезом всех 63-х видов материи собою.
+Завершаем практику с 70-ю видами тел кин ({{cosmos}}) ИВО, благодарим их за участие в практике. Порталы закрываются.
+Возжигаемся синтезфизической концентрацией Физического мира ({{cosmos}}) ИВО с 2.097.152-мя единицами Энергии 2.097.152-х живокосмических октокосмосов Физического мира и физическим видом материи ({{num}})-го живого космоса ИВО, проникаясь Энергией и Любовью ИВО физически собою.
+И в реализации физичности кин возжигаемся 2.097.153-мя синтезфизическими концентрациями ({{num}})-го живого космоса ИВО синтезфизически каждым из нас. Преображаемся ими, входя в их освоение и усвоение, в разработку ({{num}})-й живокосмической Части – ({{part}}) ИВО и в развёртывание ({{cosmos}}) ИВО физически собою.
+И, синтезируясь с Хум ИВО, стяжаем Си ИВО, возжигаемся и преображаемся им.
+=================
+Вспыхиваем ИВ Отцом, синтезируемся с Хум ИВО, стяжаем Синтез ИВО, прося преобразить каждого из нас и синтез нас всем стяжённым, возожжённым и реализованным в данной практике собою. И, возжигаясь Синтезом ИВО, преображаемся им.
+Благодарим ИВО, благодарим ИВАС Кут Хуми. Переходим в физическую реализацию масштабом ({{cosmos}}) ИВО. Вспыхиваем синтезфизической связью с каждым Высшим Ипостасным телом, Высшим Трансвизорным телом, Высшим Синтезтелом, Реализованным, Синтезным, Огненным и Тонким мировыми телами и с каждым телом вида материи ({{num}})-го Живого космоса ИВО каждого из нас синтезфизически собою и вспыхиваем физичностью в каждом из них.
+Развёртываемся физически, эманируем и развёртываем Физический мир ({{cosmos}}) ИВО на Планете Земля, концентрируя его собою, вокруг себя, устанавливая его на Планете Земля физическим действием физического тела каждым из нас, развёртывая 2.097.153 синтезфизические концентрации ({{cosmos}}) ИВО синтезфизически каждым из нас собою.
+И эманируем всё стяжённое, возожжённое в ИВДИВО, в подразделения ИВДИВО участников данной практики и в ИВДИВО-Синтез каждого из нас.
+И выходим из практики. Аминь.`;
+
+        const state = {
+            template: DEFAULT_TEMPLATE,
+            numList: COSMOS_LIST.map((_, i) => String(i + 1)),
+            selectedNum: '7',
+            selectedCosmos: COSMOS_LIST[6] || COSMOS_LIST[0],
+            part: 'Идейность',
+            date: '',
+            highlight: true,
+            fontSize: 18
+        };
+
+        const els = {
+            numSelect: document.getElementById('numSelect'),
+            cosmosSelect: document.getElementById('cosmosSelect'),
+            partInput: document.getElementById('partInput'),
+            dateInput: document.getElementById('dateInput'),
+            highlightToggle: document.getElementById('highlightToggle'),
+            practiceOutput: document.getElementById('practiceOutput'),
+            fontSizeLabel: document.getElementById('fontSizeLabel'),
+            copyBtn: document.getElementById('copyBtn'),
+            editModalBtn: document.getElementById('editModalBtn'),
+            editModal: document.getElementById('editModal'),
+            templateInput: document.getElementById('templateInput'),
+            closeModalBtn: document.getElementById('closeModalBtn'),
+            saveEditBtn: document.getElementById('saveEditBtn'),
+            resetDefaultsBtn: document.getElementById('resetDefaultsBtn'),
+            fontMinusBtn: document.getElementById('fontMinusBtn'),
+            fontPlusBtn: document.getElementById('fontPlusBtn'),
+            themeToggleBtn: document.getElementById('themeToggleBtn'),
+            toast: document.getElementById('toast')
+        };
+
+        function livingName(cosmos) {
+            return cosmos.indexOf('Космос ') === 0 ? 'Живого космоса ' + cosmos.slice(7) : cosmos;
+        }
+
+        function formatDots(n) {
+            return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        function unitsFor(num) {
+            const n = parseInt(num, 10);
+            return formatDots(16385 + (isNaN(n) ? 0 : n));
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function dateText() {
+            return state.date.trim() || '________';
+        }
+
+        function values() {
+            return {
+                num: state.selectedNum,
+                cosmos: livingName(state.selectedCosmos),
+                units: unitsFor(state.selectedNum),
+                part: state.part.trim() || '________',
+                date: dateText()
+            };
+        }
+
+        function renderSelects() {
+            els.numSelect.innerHTML = state.numList.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+            els.numSelect.value = state.selectedNum;
+            els.cosmosSelect.innerHTML = COSMOS_LIST.map((item, i) => {
+                const label = (state.numList[i] || String(i + 1)) + '. ' + livingName(item);
+                return `<option value="${escapeHtml(item)}">${escapeHtml(label)}</option>`;
+            }).join('');
+            els.cosmosSelect.value = state.selectedCosmos;
+            els.partInput.value = state.part;
+            els.dateInput.value = state.date;
+        }
+
+        function renderPractice() {
+            const v = values();
+            const html = escapeHtml(state.template)
+                .replace(/\{\{num\}\}/g, `<span class="highlight-num">${escapeHtml(v.num)}</span>`)
+                .replace(/\{\{cosmos\}\}/g, `<span class="highlight-cosmos">${escapeHtml(v.cosmos)}</span>`)
+                .replace(/\{\{units\}\}/g, `<span class="highlight-units">${escapeHtml(v.units)}</span>`)
+                .replace(/\{\{part\}\}/g, `<span class="highlight-part">${escapeHtml(v.part)}</span>`)
+                .replace(/\{\{date\}\}/g, `<span class="highlight-date">${escapeHtml(v.date)}</span>`);
+            els.practiceOutput.innerHTML = html;
+            els.practiceOutput.style.fontSize = state.fontSize + 'px';
+            els.fontSizeLabel.textContent = state.fontSize;
+            els.practiceOutput.classList.toggle('no-highlight', !state.highlight);
+            els.highlightToggle.checked = state.highlight;
+        }
+
+        function plainText() {
+            const v = values();
+            return state.template
+                .replace(/\{\{num\}\}/g, v.num)
+                .replace(/\{\{cosmos\}\}/g, v.cosmos)
+                .replace(/\{\{units\}\}/g, v.units)
+                .replace(/\{\{part\}\}/g, v.part)
+                .replace(/\{\{date\}\}/g, v.date);
+        }
+
+        function save(key, value) {
+            try { localStorage.setItem(key, value); } catch (e) {}
+        }
+
+        function showToast(message) {
+            els.toast.textContent = message;
+            els.toast.classList.remove('hidden');
+            els.toast.classList.add('toast-animate');
+            setTimeout(() => els.toast.classList.add('hidden'), 1600);
+        }
+
+        function syncFromNum() {
+            const idx = state.numList.indexOf(state.selectedNum);
+            if (idx >= 0 && COSMOS_LIST[idx]) state.selectedCosmos = COSMOS_LIST[idx];
+        }
+
+        function syncFromCosmos() {
+            const idx = COSMOS_LIST.indexOf(state.selectedCosmos);
+            if (idx >= 0) state.selectedNum = state.numList[idx] || String(idx + 1);
+        }
+
+        function loadState() {
+            state.template = localStorage.getItem(STORAGE.template) || DEFAULT_TEMPLATE;
+            const cosmos = localStorage.getItem(STORAGE.selectedCosmos);
+            state.selectedCosmos = (cosmos && COSMOS_LIST.includes(cosmos)) ? cosmos : (COSMOS_LIST[6] || COSMOS_LIST[0]);
+            syncFromCosmos();
+            const num = localStorage.getItem(STORAGE.selectedNum);
+            if (num && state.numList.includes(num)) {
+                state.selectedNum = num;
+                syncFromNum();
+            }
+            state.part = localStorage.getItem(STORAGE.part) || 'Идейность';
+            state.date = localStorage.getItem(STORAGE.date) || '';
+            const highlight = localStorage.getItem(STORAGE.highlight);
+            state.highlight = highlight === null ? true : highlight === 'true';
+            const font = parseInt(localStorage.getItem(STORAGE.fontSize), 10);
+            state.fontSize = (!isNaN(font) && font >= 14 && font <= 28) ? font : 18;
+            const theme = localStorage.getItem(STORAGE.theme);
+            if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        function bind() {
+            els.numSelect.addEventListener('change', (e) => {
+                state.selectedNum = e.target.value;
+                syncFromNum();
+                save(STORAGE.selectedNum, state.selectedNum);
+                save(STORAGE.selectedCosmos, state.selectedCosmos);
+                renderSelects();
+                renderPractice();
+            });
+            els.cosmosSelect.addEventListener('change', (e) => {
+                state.selectedCosmos = e.target.value;
+                syncFromCosmos();
+                save(STORAGE.selectedNum, state.selectedNum);
+                save(STORAGE.selectedCosmos, state.selectedCosmos);
+                renderSelects();
+                renderPractice();
+            });
+            els.partInput.addEventListener('input', (e) => {
+                state.part = e.target.value;
+                save(STORAGE.part, state.part);
+                renderPractice();
+            });
+            els.dateInput.addEventListener('input', (e) => {
+                state.date = e.target.value;
+                save(STORAGE.date, state.date);
+                renderPractice();
+            });
+            els.highlightToggle.addEventListener('change', (e) => {
+                state.highlight = e.target.checked;
+                save(STORAGE.highlight, String(state.highlight));
+                renderPractice();
+            });
+            els.fontMinusBtn.addEventListener('click', () => {
+                state.fontSize = Math.max(14, state.fontSize - 1);
+                save(STORAGE.fontSize, String(state.fontSize));
+                renderPractice();
+            });
+            els.fontPlusBtn.addEventListener('click', () => {
+                state.fontSize = Math.min(28, state.fontSize + 1);
+                save(STORAGE.fontSize, String(state.fontSize));
+                renderPractice();
+            });
+            els.themeToggleBtn.addEventListener('click', () => {
+                const dark = !document.documentElement.classList.contains('dark');
+                document.documentElement.classList.toggle('dark', dark);
+                save(STORAGE.theme, dark ? 'dark' : 'light');
+            });
+            els.copyBtn.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(plainText());
+                    showToast('Скопировано!');
+                } catch (e) {
+                    showToast('Не удалось скопировать');
+                }
+            });
+            els.editModalBtn.addEventListener('click', () => {
+                els.templateInput.value = state.template;
+                els.editModal.classList.remove('hidden');
+                els.editModal.classList.add('flex');
+            });
+            const closeModal = () => {
+                els.editModal.classList.add('hidden');
+                els.editModal.classList.remove('flex');
+            };
+            els.closeModalBtn.addEventListener('click', closeModal);
+            els.resetDefaultsBtn.addEventListener('click', () => {
+                els.templateInput.value = DEFAULT_TEMPLATE;
+            });
+            els.saveEditBtn.addEventListener('click', () => {
+                state.template = els.templateInput.value;
+                save(STORAGE.template, state.template);
+                renderPractice();
+                closeModal();
+                showToast('Сохранено!');
+            });
+        }
+
+        loadState();
+        bind();
+        renderSelects();
+        renderPractice();
+    </script>
+</body>
+</html>
