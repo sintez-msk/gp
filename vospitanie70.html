@@ -115,8 +115,8 @@
                     <select id="cosmosSelect" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2.5 text-sm"></select>
                 </div>
                 <div class="flex flex-col gap-1 sm:col-span-3">
-                    <label for="partInput" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Часть</label>
-                    <input id="partInput" type="text" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2.5 text-sm">
+                    <label for="partSelect" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Часть</label>
+                    <select id="partSelect" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2.5 text-sm"></select>
                 </div>
             </div>
         </div>
@@ -274,6 +274,17 @@
             'Космос Извечины Человек-Майтрейи Реальности ИВО'
         ];
 
+        const PARTS_IVO = [
+            'Образ ИВО','Слово ИВО','Душа ИВО','Размышление ИВО','Осмысленность ИВО','Сообразительность ИВО','Идейность ИВО','Компетенция жизни ИВО',
+            'Тонкое мировое тело ИВО','Вера ИВО','Головерсум ИВО','Логика ИВО','Грааль ИВО','Рацио ИВО','Синтезтело ИВО','Посвящение репликации ИВО',
+            'Огненное мировое тело ИВО','Пламя ИВО','Куб Синтеза ИВО','Интуиция ИВО','Голос полномочий ИВО','Наблюдатель ИВО','Восприятие ИВО','Статус созидания ИВО',
+            'Синтезное мировое тело ИВО','Образ-тип ИВО','Эталонность ИВО','Диалектика ИВО','Стратагемия ИВО','Интеллект ИВО','Транзистор ИВО','Творящий синтез ИВО',
+            'Реализованное мировое тело ИВО','Мероощущение ИВО','Чувствознание ИВО','Мышление ИВО','Престол ИВО','Нить синтеза ИВО','Столп ИВО','Совершенство любви ИВО',
+            'Иерархическое мировое тело ИВО','Проницание ИВО','Провидение ИВО','Прозрение ИВО','Око ИВО','Истина ИВО','Ипостасное тело ИВО','Иерархизация мудрости ИВО',
+            'Сверхмировое тело ИВО','Поядающий огонь ИВО','Виртуозность ИВО','Ум ИВО','Память ИВО','Сознание ИВО','Синтезообраз ИВО','Ивдивость воли ИВО',
+            'Монада ИВО','Омега ИВО','Абсолют ИВО','Хум ИВО','Сердце ИВО','Разум ИВО','Физическое тело ИВО','ИВДИВО реальностного Человека ИВО'
+        ];
+
         const DEFAULT_TEMPLATE = `Воспитание 70 тел Живого Космоса
 
 Мы возжигаемся всем Синтезом каждого из нас.
@@ -411,7 +422,7 @@
         const els = {
             numSelect: document.getElementById('numSelect'),
             cosmosSelect: document.getElementById('cosmosSelect'),
-            partInput: document.getElementById('partInput'),
+            partSelect: document.getElementById('partSelect'),
             highlightToggle: document.getElementById('highlightToggle'),
             practiceOutput: document.getElementById('practiceOutput'),
             fontSizeLabel: document.getElementById('fontSizeLabel'),
@@ -430,6 +441,15 @@
 
         function livingName(cosmos) {
             return cosmos.indexOf('Космос ') === 0 ? 'Живого космоса ' + cosmos.slice(7) : cosmos;
+        }
+
+        function partName(item) {
+            return item.replace(/ ИВО$/, '');
+        }
+
+        function partForNum(num) {
+            const idx = parseInt(num, 10) - 1;
+            return (idx >= 0 && idx < PARTS_IVO.length) ? partName(PARTS_IVO[idx]) : null;
         }
 
         function formatDots(n) {
@@ -467,7 +487,11 @@
                 return `<option value="${escapeHtml(item)}">${escapeHtml(label)}</option>`;
             }).join('');
             els.cosmosSelect.value = state.selectedCosmos;
-            els.partInput.value = state.part;
+            els.partSelect.innerHTML = PARTS_IVO.map((item, i) => {
+                const name = partName(item);
+                return `<option value="${escapeHtml(name)}">${i + 1}. ${escapeHtml(item)}</option>`;
+            }).join('');
+            els.partSelect.value = state.part;
         }
 
         function renderPractice() {
@@ -507,11 +531,15 @@
         function syncFromNum() {
             const idx = state.numList.indexOf(state.selectedNum);
             if (idx >= 0 && COSMOS_LIST[idx]) state.selectedCosmos = COSMOS_LIST[idx];
+            const part = partForNum(state.selectedNum);
+            if (part) state.part = part;
         }
 
         function syncFromCosmos() {
             const idx = COSMOS_LIST.indexOf(state.selectedCosmos);
             if (idx >= 0) state.selectedNum = state.numList[idx] || String(idx + 1);
+            const part = partForNum(state.selectedNum);
+            if (part) state.part = part;
         }
 
         function loadState() {
@@ -524,7 +552,9 @@
                 state.selectedNum = num;
                 syncFromNum();
             }
-            state.part = localStorage.getItem(STORAGE.part) || 'Идейность';
+            const savedPart = localStorage.getItem(STORAGE.part);
+            const knownParts = PARTS_IVO.map(partName);
+            state.part = (savedPart && knownParts.includes(savedPart)) ? savedPart : (partForNum(state.selectedNum) || 'Идейность');
             const highlight = localStorage.getItem(STORAGE.highlight);
             state.highlight = highlight === null ? true : highlight === 'true';
             const font = parseInt(localStorage.getItem(STORAGE.fontSize), 10);
@@ -541,6 +571,7 @@
                 syncFromNum();
                 save(STORAGE.selectedNum, state.selectedNum);
                 save(STORAGE.selectedCosmos, state.selectedCosmos);
+                save(STORAGE.part, state.part);
                 renderSelects();
                 renderPractice();
             });
@@ -549,10 +580,11 @@
                 syncFromCosmos();
                 save(STORAGE.selectedNum, state.selectedNum);
                 save(STORAGE.selectedCosmos, state.selectedCosmos);
+                save(STORAGE.part, state.part);
                 renderSelects();
                 renderPractice();
             });
-            els.partInput.addEventListener('input', (e) => {
+            els.partSelect.addEventListener('change', (e) => {
                 state.part = e.target.value;
                 save(STORAGE.part, state.part);
                 renderPractice();
