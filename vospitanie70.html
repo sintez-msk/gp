@@ -114,13 +114,9 @@
                     <label for="cosmosSelect" class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Живой космос</label>
                     <select id="cosmosSelect" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2.5 text-sm"></select>
                 </div>
-                <div class="flex flex-col gap-1 sm:col-span-2">
+                <div class="flex flex-col gap-1 sm:col-span-3">
                     <label for="partInput" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Часть</label>
                     <input id="partInput" type="text" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2.5 text-sm">
-                </div>
-                <div class="flex flex-col gap-1">
-                    <label for="dateInput" class="text-[11px] font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">Дата стяжания</label>
-                    <input id="dateInput" type="text" placeholder="дата" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2.5 text-sm">
                 </div>
             </div>
         </div>
@@ -141,14 +137,14 @@
         <article class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200/80 dark:border-slate-800 shadow-sm p-6 sm:p-10">
             <div id="practiceOutput" class="font-serif leading-relaxed text-stone-800 dark:text-slate-200 whitespace-pre-wrap break-words" style="font-size: 18px; line-height: 1.8;"></div>
         </article>
-        <p class="mt-4 text-center text-xs text-stone-400 dark:text-slate-500">Выбор номера, космоса, части и даты сохраняется только в этом браузере.</p>
+        <p class="mt-4 text-center text-xs text-stone-400 dark:text-slate-500">Выбор номера, космоса и части сохраняется только в этом браузере.</p>
     </main>
 
     <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/60">
         <div class="bg-white dark:bg-slate-900 w-full max-w-2xl max-h-[90vh] rounded-2xl border border-stone-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
             <div class="px-5 py-4 border-b border-stone-200 dark:border-slate-800">
                 <h2 class="text-base font-semibold">Редактирование шаблона</h2>
-                <p class="text-xs text-stone-500 dark:text-slate-400 mt-1">Подстановки: {{num}} — номер, {{cosmos}} — живой космос, {{units}} — 16.385 плюс номер, {{part}} — часть, {{date}} — дата.</p>
+                <p class="text-xs text-stone-500 dark:text-slate-400 mt-1">Подстановки: {{num}} — номер, {{cosmos}} — живой космос, {{units}} — 16.385 плюс номер, {{part}} — часть.</p>
             </div>
             <div class="p-5 overflow-y-auto">
                 <textarea id="templateInput" rows="16" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 p-3 text-sm leading-relaxed"></textarea>
@@ -165,7 +161,7 @@
 
     <script>
         const STORAGE = {
-            template: 'vospitanie70_template_v1',
+            template: 'vospitanie70_template_v2',
             selectedNum: 'vospitanie70_num_v1',
             selectedCosmos: 'vospitanie70_cosmos_v1',
             part: 'vospitanie70_part_v1',
@@ -297,14 +293,14 @@
 Реализацией Отцами ИВО и
 Реализацией ИВ Отцом.
 Возжигаемся стяжённым ФА кин ракурсом четырёх видов космичности: реальностно, космически, архетипически и метакосмически.
-Возжигаемся всеми стяжёнными Высшими Ипостасными телами, Высшими Трансвизорными телами, Высшими Синтезтелами, Реализованными мировыми телами, Синтезными мировыми телами, Огненными мировыми телами, Тонкими мировым телами и 63-мя телами видов материи кин (({{cosmos}}) ИВО).
+Возжигаемся всеми стяжёнными Высшими Ипостасными телами, Высшими Трансвизорными телами, Высшими Синтезтелами, Реализованными мировыми телами, Синтезными мировыми телами, Огненными мировыми телами, Тонкими мировым телами и 63-мя телами видов материи кин ({{cosmos}}) ИВО.
 Синт-ся с ИВАС Кут Хуми, проникаемся его Синтезом и Огнём и переходим в зал ИВДИВО на 68.719.476.224 живую материю (или по подготовке). Становимся пред ИВАС Кут Хуми телесно Реализованным телом степенью подготовки кин в форме ДП. Приветствуем ИВАС Кут Хуми.
-И синтезируясь с ИВАС Кут Хуми, просим преобразить каждого из нас и синтез нас на воспитание и разработку семи видов тел октокосмосов в семи мирах, за исключением Физического, и 63-х тел живокосмических видов материи ({{num}})-го ({{cosmos}}), стяжённых {{date}}.
+И синтезируясь с ИВАС Кут Хуми, просим преобразить каждого из нас и синтез нас на воспитание и разработку семи видов тел октокосмосов в семи мирах, за исключением Физического, и 63-х тел живокосмических видов материи ({{num}})-го ({{cosmos}}).
 И, синтезируясь с Хум ИВАС Кут Хуми, стяжаем 70 Синтез Синтезов ИВО и, возжигаясь, преображаемся ими.
 В этом Огне мы синтезируемся с Изначально Вышестоящим Отцом, устремляемся и переходим в зал Изначально Вышестоящего Отца на 68.719.476.737 живую материю (или по подготовке). Становимся телесно Реализованным телом степенью подготовки кин в форме ДП пред Изначально Вышестоящим Отцом. Приветствуем ИВО.
 Синтезируемся с Хум Изначально Вышестоящего Отца, стяжаем Синтез Изначально Вышестоящего Отца, прося развернуть координацию и фиксацию ({{num}})-го Живого космоса ИВО – ({{cosmos}}), на каждом из нас. Возжигаемся Ядром Синтеза ({{num}})-го Живого космоса ИВО.
 И проникаясь концентрацией ({{cosmos}}) в явлении концентрации каждым из нас, возжигаемся Рождением Свыше и Новым Рождением в {{num}}-ом живом космосе ИВО, Человеком ({{cosmos}}) 16.384-рицей частей кин.
-Синтезируемся с Хум ИВО и стяжаем 34.357.641.279 Синтезов ИВО, прося преобразить и скоординировать с кин 34.357.641.279 живокосмических тел семи миров и 63-х видов материи всех октокосмосов всего ({{cosmos}}) ИВО, стяжённые {{date}}. И вспыхивая Синтезами ИВО, просим ИВО открыть порталы: в семь миров и 63 вида материи ({{num}})-го живого космоса ИВО. Каждый из нас синтезируется со своим 34.357.641.279 репликационными телами ({{cosmos}}).
+Синтезируемся с Хум ИВО и стяжаем 34.357.641.279 Синтезов ИВО, прося преобразить и скоординировать с кин 34.357.641.279 живокосмических тел семи миров и 63-х видов материи всех октокосмосов всего ({{cosmos}}) ИВО. И вспыхивая Синтезами ИВО, просим ИВО открыть порталы: в семь миров и 63 вида материи ({{num}})-го живого космоса ИВО. Каждый из нас синтезируется со своим 34.357.641.279 репликационными телами ({{cosmos}}).
 Приветствуем свои тела и, вспыхивая Синтезами ИВО и Репликационным Синтезом кин, транслируем, реплицируем и эманируем Синтез ИВО каждому
 Высшему Ипостасному телу,
 Высшему Трансвизорному телу,
@@ -408,7 +404,6 @@
             selectedNum: '7',
             selectedCosmos: COSMOS_LIST[6] || COSMOS_LIST[0],
             part: 'Идейность',
-            date: '',
             highlight: true,
             fontSize: 18
         };
@@ -417,7 +412,6 @@
             numSelect: document.getElementById('numSelect'),
             cosmosSelect: document.getElementById('cosmosSelect'),
             partInput: document.getElementById('partInput'),
-            dateInput: document.getElementById('dateInput'),
             highlightToggle: document.getElementById('highlightToggle'),
             practiceOutput: document.getElementById('practiceOutput'),
             fontSizeLabel: document.getElementById('fontSizeLabel'),
@@ -456,17 +450,12 @@
                 .replace(/'/g, '&#039;');
         }
 
-        function dateText() {
-            return state.date.trim() || '________';
-        }
-
         function values() {
             return {
                 num: state.selectedNum,
                 cosmos: livingName(state.selectedCosmos),
                 units: unitsFor(state.selectedNum),
-                part: state.part.trim() || '________',
-                date: dateText()
+                part: state.part.trim() || '________'
             };
         }
 
@@ -479,7 +468,6 @@
             }).join('');
             els.cosmosSelect.value = state.selectedCosmos;
             els.partInput.value = state.part;
-            els.dateInput.value = state.date;
         }
 
         function renderPractice() {
@@ -488,8 +476,7 @@
                 .replace(/\{\{num\}\}/g, `<span class="highlight-num">${escapeHtml(v.num)}</span>`)
                 .replace(/\{\{cosmos\}\}/g, `<span class="highlight-cosmos">${escapeHtml(v.cosmos)}</span>`)
                 .replace(/\{\{units\}\}/g, `<span class="highlight-units">${escapeHtml(v.units)}</span>`)
-                .replace(/\{\{part\}\}/g, `<span class="highlight-part">${escapeHtml(v.part)}</span>`)
-                .replace(/\{\{date\}\}/g, `<span class="highlight-date">${escapeHtml(v.date)}</span>`);
+                .replace(/\{\{part\}\}/g, `<span class="highlight-part">${escapeHtml(v.part)}</span>`);
             els.practiceOutput.innerHTML = html;
             els.practiceOutput.style.fontSize = state.fontSize + 'px';
             els.fontSizeLabel.textContent = state.fontSize;
@@ -503,8 +490,7 @@
                 .replace(/\{\{num\}\}/g, v.num)
                 .replace(/\{\{cosmos\}\}/g, v.cosmos)
                 .replace(/\{\{units\}\}/g, v.units)
-                .replace(/\{\{part\}\}/g, v.part)
-                .replace(/\{\{date\}\}/g, v.date);
+                .replace(/\{\{part\}\}/g, v.part);
         }
 
         function save(key, value) {
@@ -539,7 +525,6 @@
                 syncFromNum();
             }
             state.part = localStorage.getItem(STORAGE.part) || 'Идейность';
-            state.date = localStorage.getItem(STORAGE.date) || '';
             const highlight = localStorage.getItem(STORAGE.highlight);
             state.highlight = highlight === null ? true : highlight === 'true';
             const font = parseInt(localStorage.getItem(STORAGE.fontSize), 10);
@@ -570,11 +555,6 @@
             els.partInput.addEventListener('input', (e) => {
                 state.part = e.target.value;
                 save(STORAGE.part, state.part);
-                renderPractice();
-            });
-            els.dateInput.addEventListener('input', (e) => {
-                state.date = e.target.value;
-                save(STORAGE.date, state.date);
                 renderPractice();
             });
             els.highlightToggle.addEventListener('change', (e) => {
